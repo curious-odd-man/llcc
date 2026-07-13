@@ -481,7 +481,7 @@ Suggested replacements
 
 ✓ bar-lib (Apache-2.0)
 
-✓ baz-lib (MIT)
+✓ baz-lib (MIT)~~~~
 ```
 
 ---
