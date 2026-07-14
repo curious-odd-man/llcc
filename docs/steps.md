@@ -1,11 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 3 -- Policy Model
-
--   YAML loader.
--   Validation.
--   In-memory policy objects.
-
 ## Phase 4 -- Policy Evaluation
 
 -   Implement allow/deny/warn/unknown.
