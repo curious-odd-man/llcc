@@ -1,11 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 4 -- Policy Evaluation
-
--   Implement allow/deny/warn/unknown.
--   Rule precedence.
--   Aggregate results.
-
 ## Phase 5 -- Dependency Resolution API
 
 -   Define build-tool-independent resolver interfaces.
