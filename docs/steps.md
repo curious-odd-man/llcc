@@ -1,10 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 5 -- Dependency Resolution API
-
--   Define build-tool-independent resolver interfaces.
--   Stub adapters.
-
 ## Phase 6 -- Gradle Adapter
 
 -   Resolve dependency graph.
