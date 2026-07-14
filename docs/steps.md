@@ -1,24 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 0 -- Project Skeleton
-
--   Create multi-module repository.
--   Add `core`, `gradle-plugin`, `maven-plugin`.
--   Configure Java 11, CI, testing.
-
-## Phase 1 -- Shared Domain Model
-
--   Dependency model.
--   License model.
--   Evaluation result model.
--   Configuration model.
-
-## Phase 2 -- SPDX Module
-
--   Implement tokenizer.
--   Parse identifiers, `AND`, `OR`, `WITH`, parentheses.
--   Unit tests.
-
 ## Phase 3 -- Policy Model
 
 -   YAML loader.
