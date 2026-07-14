@@ -21,16 +21,6 @@ class GradleDependencyResolverTest {
     }
 
     @Test
-    void resolveDependenciesIsNotYetImplemented() {
-        Project project = ProjectBuilder.builder().build();
-        GradleDependencyResolver resolver = new GradleDependencyResolver(project);
-
-        assertThatThrownBy(() -> resolver.resolveDependencies(DependencyResolutionRequest.allScopes()))
-                .isInstanceOf(UnsupportedOperationException.class)
-                .hasMessageContaining("Phase 6");
-    }
-
-    @Test
     void resolveDependenciesRejectsNullRequest() {
         Project project = ProjectBuilder.builder().build();
         GradleDependencyResolver resolver = new GradleDependencyResolver(project);

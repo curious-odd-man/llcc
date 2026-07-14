@@ -1,4 +1,3 @@
-
 plugins {
     id("java-gradle-plugin")
 }
@@ -8,10 +7,20 @@ dependencies {
     testImplementation(project(":core"))
 }
 
+val functionalTest = sourceSets.create("functionalTest")
+
+configurations[functionalTest.implementationConfigurationName]
+    .extendsFrom(configurations.testImplementation.get())
+
+configurations[functionalTest.runtimeOnlyConfigurationName]
+    .extendsFrom(configurations.testRuntimeOnly.get())
+
 gradlePlugin {
+    testSourceSets(functionalTest)
+
     plugins {
         create("licenseCompatibilityChecker") {
-            id = "com.github.curious-odd-man.llc.license-checker"
+            id = "com.github.curiousoddman.llc"
             implementationClass = "com.github.curiousoddman.llc.gradle.LicenseCheckerPlugin"
             displayName = "License Compatibility Checker"
             description = "Validates dependency licenses against a configurable policy."
@@ -20,7 +29,6 @@ gradlePlugin {
 }
 
 // Gradle TestKit functional tests (prompt1.md Section 10)
-val functionalTest by sourceSets.creating
 
 dependencies {
     "functionalTestImplementation"(project(":core"))
@@ -38,6 +46,7 @@ val functionalTestTask = tasks.register<Test>("functionalTest") {
     classpath = functionalTest.runtimeClasspath
     useJUnitPlatform()
     mustRunAfter(tasks.test)
+    dependsOn(tasks.pluginUnderTestMetadata)
 }
 
 tasks.named("check") {

@@ -1,10 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 6 -- Gradle Adapter
-
--   Resolve dependency graph.
--   Map into core model.
-
 ## Phase 7 -- Maven Adapter
 
 -   Resolve dependency graph.
