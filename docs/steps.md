@@ -1,10 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 7 -- Maven Adapter
-
--   Resolve dependency graph.
--   Map into core model.
-
 ## Phase 8 -- License Discovery
 
 Implement independently: 1. Manual overrides. 2. SPDX metadata. 3. Maven
