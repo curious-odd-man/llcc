@@ -1,11 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 8 -- License Discovery
-
-Implement independently: 1. Manual overrides. 2. SPDX metadata. 3. Maven
-POM. 4. Gradle metadata. 5. JAR manifest. 6. LICENSE/COPYING scanning.
-7. Conflict resolution.
-
 ## Phase 9 -- Reporting Model
 
 -   Stable report DTOs.
