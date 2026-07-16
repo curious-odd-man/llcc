@@ -26,7 +26,7 @@ public final class DiscoveryResult {
     public DiscoveryResult(Dependency dependency, List<License> candidates) {
         this.dependency = Objects.requireNonNull(dependency, "dependency must not be null");
         Objects.requireNonNull(candidates, "candidates must not be null");
-        this.candidates = Collections.unmodifiableList(new ArrayList<>(candidates));
+        this.candidates = List.copyOf(candidates);
         this.resolvedLicense = this.candidates.isEmpty() ? null : this.candidates.get(0);
         this.conflicting = computeConflicting(this.candidates);
     }

@@ -1,6 +1,5 @@
 package com.github.curiousoddman.llc.gradle;
 
-import com.github.curiousoddman.llc.core.resolution.DependencyResolutionRequest;
 import org.gradle.api.Project;
 import org.gradle.testfixtures.ProjectBuilder;
 import org.junit.jupiter.api.Test;

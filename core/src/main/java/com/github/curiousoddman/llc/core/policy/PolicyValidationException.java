@@ -23,7 +23,7 @@ public class PolicyValidationException extends RuntimeException {
     public PolicyValidationException(String source, List<String> errors) {
         super(buildMessage(source, errors));
         this.source = source;
-        this.errors = Collections.unmodifiableList(new ArrayList<>(errors));
+        this.errors = List.copyOf(errors);
     }
 
     private static String buildMessage(String source, List<String> errors) {

@@ -36,8 +36,8 @@ public final class LicenseDiscoveryContext {
 
     private LicenseDiscoveryContext(Builder builder) {
         this.dependency = Objects.requireNonNull(builder.dependency, "dependency must not be null");
-        this.pomLicenseNames = Collections.unmodifiableList(new ArrayList<>(builder.pomLicenseNames));
-        this.gradleMetadataLicenseNames = Collections.unmodifiableList(new ArrayList<>(builder.gradleMetadataLicenseNames));
+        this.pomLicenseNames = List.copyOf(builder.pomLicenseNames);
+        this.gradleMetadataLicenseNames = List.copyOf(builder.gradleMetadataLicenseNames);
         this.manifestAttributes = Collections.unmodifiableMap(new LinkedHashMap<>(builder.manifestAttributes));
         this.artifactFile = builder.artifactFile;
     }

@@ -17,8 +17,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void parsesTheRequirementsDocExamplePolicy() {
-        String yaml = "" +
-                "projectLicense: Apache-2.0\n" +
+        String yaml = "projectLicense: Apache-2.0\n" +
                 "\n" +
                 "allow:\n" +
                 "  - Apache-2.0\n" +
@@ -48,8 +47,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void parsesOverridesExample() {
-        String yaml = "" +
-                "overrides:\n" +
+        String yaml = "overrides:\n" +
                 "  org.foo:legacy-lib:\n" +
                 "    license: Apache-2.0\n" +
                 "  org.bar:broken-lib:\n" +
@@ -65,8 +63,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void rejectsOverrideKeyNotInGroupArtifactForm() {
-        String yaml = "" +
-                "overrides:\n" +
+        String yaml = "overrides:\n" +
                 "  not-a-ga-key:\n" +
                 "    license: MIT\n";
 
@@ -77,8 +74,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void rejectsOverrideWithBothLicenseAndIgnore() {
-        String yaml = "" +
-                "overrides:\n" +
+        String yaml = "overrides:\n" +
                 "  org.foo:bar:\n" +
                 "    license: MIT\n" +
                 "    ignore: true\n";
@@ -90,8 +86,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void rejectsOverrideWithNeitherLicenseNorIgnore() {
-        String yaml = "" +
-                "overrides:\n" +
+        String yaml = "overrides:\n" +
                 "  org.foo:bar:\n" +
                 "    reason: because\n";
 
@@ -104,8 +99,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void parsesAliasesExample() {
-        String yaml = "" +
-                "aliases:\n" +
+        String yaml = "aliases:\n" +
                 "  Apache License 2.0: Apache-2.0\n" +
                 "  Apache 2: Apache-2.0\n" +
                 "  Apache Software License 2.0: Apache-2.0\n";
@@ -217,8 +211,7 @@ class YamlPolicyLoaderTest {
 
     @Test
     void collectsMultipleValidationErrorsInOnePass() {
-        String yaml = "" +
-                "denny:\n" +
+        String yaml = "denny:\n" +
                 "  - GPL-3.0\n" +
                 "allow: MIT\n" +
                 "unknown: not-a-real-action\n";

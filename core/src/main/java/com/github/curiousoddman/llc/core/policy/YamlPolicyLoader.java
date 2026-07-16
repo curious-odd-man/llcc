@@ -82,7 +82,7 @@ public final class YamlPolicyLoader implements PolicyLoader {
         Objects.requireNonNull(policyFile, "policyFile must not be null");
         String content;
         try {
-            content = new String(Files.readAllBytes(policyFile), StandardCharsets.UTF_8);
+            content = Files.readString(policyFile);
         } catch (NoSuchFileException e) {
             throw new PolicyLoadException("Policy file does not exist: " + policyFile, e);
         } catch (IOException e) {

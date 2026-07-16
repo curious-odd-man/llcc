@@ -28,7 +28,7 @@ public final class StaticDependencyResolver implements DependencyResolver {
 
     public StaticDependencyResolver(List<Dependency> dependencies) {
         Objects.requireNonNull(dependencies, "dependencies must not be null");
-        this.dependencies = Collections.unmodifiableList(new ArrayList<>(dependencies));
+        this.dependencies = List.copyOf(dependencies);
     }
 
     @Override

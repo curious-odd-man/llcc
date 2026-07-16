@@ -29,8 +29,8 @@ public final class DependencyResolutionRequest {
     private final List<DependencyScope> excludeScopes;
 
     private DependencyResolutionRequest(Builder builder) {
-        this.includeScopes = Collections.unmodifiableList(new ArrayList<>(builder.includeScopes));
-        this.excludeScopes = Collections.unmodifiableList(new ArrayList<>(builder.excludeScopes));
+        this.includeScopes = List.copyOf(builder.includeScopes);
+        this.excludeScopes = List.copyOf(builder.excludeScopes);
     }
 
     /**

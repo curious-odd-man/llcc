@@ -39,10 +39,8 @@ public final class DefaultLicenseDiscoveryEngine implements LicenseDiscoveryEngi
      *                          {@link LicenseDiscoveryProvider})
      */
     public DefaultLicenseDiscoveryEngine(List<LicenseDiscoverySource> sources, List<LicenseDiscoveryProvider> externalProviders) {
-        this.sources = Collections.unmodifiableList(new ArrayList<>(
-                Objects.requireNonNull(sources, "sources must not be null")));
-        this.externalProviders = Collections.unmodifiableList(new ArrayList<>(
-                Objects.requireNonNull(externalProviders, "externalProviders must not be null")));
+        this.sources = List.copyOf(Objects.requireNonNull(sources, "sources must not be null"));
+        this.externalProviders = List.copyOf(Objects.requireNonNull(externalProviders, "externalProviders must not be null"));
     }
 
     private static List<LicenseDiscoverySource> defaultSources() {

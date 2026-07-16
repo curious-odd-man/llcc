@@ -48,9 +48,9 @@ public final class Policy {
 
     private Policy(Builder builder) {
         this.projectLicense = builder.projectLicense;
-        this.allow = Collections.unmodifiableList(new ArrayList<>(builder.allow));
-        this.deny = Collections.unmodifiableList(new ArrayList<>(builder.deny));
-        this.warn = Collections.unmodifiableList(new ArrayList<>(builder.warn));
+        this.allow = List.copyOf(builder.allow);
+        this.deny = List.copyOf(builder.deny);
+        this.warn = List.copyOf(builder.warn);
         this.allowLookup = toLookupSet(this.allow);
         this.denyLookup = toLookupSet(this.deny);
         this.warnLookup = toLookupSet(this.warn);

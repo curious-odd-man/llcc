@@ -26,8 +26,8 @@ public final class Dependency {
         this.coordinates = Objects.requireNonNull(builder.coordinates, "coordinates must not be null");
         this.scope = Objects.requireNonNull(builder.scope, "scope must not be null");
         this.direct = builder.direct;
-        this.exclusions = Collections.unmodifiableList(new ArrayList<>(builder.exclusions));
-        this.path = Collections.unmodifiableList(new ArrayList<>(builder.path));
+        this.exclusions = List.copyOf(builder.exclusions);
+        this.path = List.copyOf(builder.path);
     }
 
     public DependencyCoordinates getCoordinates() {

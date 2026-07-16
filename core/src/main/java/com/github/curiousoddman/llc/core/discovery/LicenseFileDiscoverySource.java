@@ -59,7 +59,7 @@ public final class LicenseFileDiscoverySource implements LicenseDiscoverySource 
         Objects.requireNonNull(policy, "policy must not be null");
 
         Optional<Path> artifactFile = context.getArtifactFile();
-        if (!artifactFile.isPresent()) {
+        if (artifactFile.isEmpty()) {
             return Optional.empty();
         }
 

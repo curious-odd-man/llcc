@@ -46,9 +46,9 @@ public final class LicenseCheckerConfig {
         this.projectLicense = builder.projectLicense;
         this.policyFile = builder.policyFile;
         this.failOnUnknown = builder.failOnUnknown;
-        this.includeScopes = Collections.unmodifiableList(new ArrayList<>(builder.includeScopes));
-        this.excludeScopes = Collections.unmodifiableList(new ArrayList<>(builder.excludeScopes));
-        this.reportFormats = Collections.unmodifiableList(new ArrayList<>(builder.reportFormats));
+        this.includeScopes = List.copyOf(builder.includeScopes);
+        this.excludeScopes = List.copyOf(builder.excludeScopes);
+        this.reportFormats = List.copyOf(builder.reportFormats);
         this.overrides = Collections.unmodifiableMap(new LinkedHashMap<>(builder.overrides));
     }
 

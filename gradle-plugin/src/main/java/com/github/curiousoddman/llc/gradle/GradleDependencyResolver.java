@@ -169,9 +169,9 @@ public final class GradleDependencyResolver implements DependencyResolver {
         Object group   = project.getGroup();
         Object version = project.getVersion();
         return new DependencyCoordinates(
-                group == null ? "" : group.toString(),
+                group.toString(),
                 project.getName(),
-                version == null ? "" : version.toString()
+                version.toString()
         );
     }
 
