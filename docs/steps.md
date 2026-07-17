@@ -1,9 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 10 -- Report Generators
-
-Separate tasks: - Console - JSON - XML - Markdown - HTML
-
 ## Phase 11 -- Plugin Integration
 
 Gradle: - Extension - Task - Failure handling

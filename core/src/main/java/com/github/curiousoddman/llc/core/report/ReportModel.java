@@ -18,7 +18,8 @@ import java.util.Objects;
  * consistent by construction and means adding a new format never needs new plumbing back through
  * earlier pipeline stages.
  *
- * <p><b>Determinism (requirements.md Section 11 / Section 14):</b> {@link #getEntries()} is
+ * <p><b>Determinism (requirements.md Section 14 "Deterministic results" / Section 16 "Deterministic
+ * behavior"):</b> {@link #getEntries()} is
  * always sorted the same way regardless of input order — by GAV, matching
  * {@link com.github.curiousoddman.llc.core.evaluation.EvaluationResult}'s own ordering — and this
  * model intentionally carries no wall-clock timestamp or other non-reproducible field. Identical
