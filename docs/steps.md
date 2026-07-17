@@ -1,10 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 9 -- Reporting Model
-
--   Stable report DTOs.
--   Sorting and deterministic output.
-
 ## Phase 10 -- Report Generators
 
 Separate tasks: - Console - JSON - XML - Markdown - HTML
