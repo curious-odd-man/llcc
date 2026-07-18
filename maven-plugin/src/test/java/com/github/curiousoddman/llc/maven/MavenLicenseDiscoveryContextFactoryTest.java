@@ -14,8 +14,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Unit-level only: exercises graceful degradation when a dependency isn't found among the
- * project's resolved artifacts. Real POM/manifest resolution against an actual local repository
- * is a {@code maven-plugin-testing-harness} concern (steps.md Phase 13).
+ * project's resolved artifacts. Real POM/manifest resolution against fixture jars is exercised by
+ * {@link CheckLicensesMojoFixtureIntegrationTest} (steps.md Phase 13) instead.
  */
 class MavenLicenseDiscoveryContextFactoryTest {
 

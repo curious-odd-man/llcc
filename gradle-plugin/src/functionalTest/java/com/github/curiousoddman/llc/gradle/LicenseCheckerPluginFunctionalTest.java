@@ -13,9 +13,9 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Phase 0 smoke test: the plugin applies without error and the
- * {@code licenseChecker} extension is available. Replaced by real
- * {@code checkLicenses} behavioral tests in Phase 13 of steps.md.
+ * Minimal smoke test: the plugin applies without error and the {@code licenseChecker} extension
+ * is available. Real {@code checkLicenses} behavioral tests against the shared fixture roster
+ * live in {@link CheckLicensesTaskFunctionalTest} (steps.md Phase 13).
  */
 class LicenseCheckerPluginFunctionalTest {
 

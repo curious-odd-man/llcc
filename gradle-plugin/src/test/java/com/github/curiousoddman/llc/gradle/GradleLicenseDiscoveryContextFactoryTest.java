@@ -14,8 +14,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * Unit-level only: a {@link ProjectBuilder} project has no resolvable configurations wired to a
  * real repository, so these tests confirm the factory degrades gracefully (empty context) rather
- * than exercising real POM/manifest resolution — that needs a real dependency graph, which is a
- * Gradle TestKit concern (steps.md Phase 13).
+ * than exercising real POM/manifest resolution — that's what
+ * {@link CheckLicensesTaskFunctionalTest} (steps.md Phase 13) exercises, against the shared
+ * fixture roster via a real Gradle TestKit build.
  */
 class GradleLicenseDiscoveryContextFactoryTest {
 

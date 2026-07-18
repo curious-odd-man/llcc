@@ -33,6 +33,11 @@
             <version>0.2.0-SNAPSHOT</version>
         </dependency>
 
+        <!--
+            Shared fixture roster / repository builder / golden policy (steps.md Phase 12),
+            published from core's `java-test-fixtures` source set under this classifier by
+            the same `./gradlew :core:publishToMavenLocal` step as the main "core" jar above.
+        -->
         <dependency>
             <groupId>com.github.curious-odd-man.llc</groupId>
             <artifactId>core</artifactId>
