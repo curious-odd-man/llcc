@@ -1,0 +1,51 @@
+package com.github.curiousoddman.llc.gradle;
+
+import com.github.curiousoddman.llc.core.dependency.Dependency;
+import com.github.curiousoddman.llc.core.dependency.DependencyCoordinates;
+import com.github.curiousoddman.llc.core.dependency.DependencyScope;
+import com.github.curiousoddman.llc.core.discovery.LicenseDiscoveryContext;
+import org.gradle.api.Project;
+import org.gradle.testfixtures.ProjectBuilder;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/**
+ * Unit-level only: a {@link ProjectBuilder} project has no resolvable configurations wired to a
+ * real repository, so these tests confirm the factory degrades gracefully (empty context) rather
+ * than exercising real POM/manifest resolution — that needs a real dependency graph, which is a
+ * Gradle TestKit concern (steps.md Phase 13).
+ */
+class GradleLicenseDiscoveryContextFactoryTest {
+
+    @Test
+    void constructorRejectsNullProject() {
+        assertThatThrownBy(() -> new GradleLicenseDiscoveryContextFactory(null))
+                .isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void applyRejectsNullDependency() {
+        Project project = ProjectBuilder.builder().build();
+        GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
+
+        assertThatThrownBy(() -> factory.apply(null)).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void returnsEmptyContextWhenDependencyIsNotInAnyResolvableConfiguration() {
+        Project project = ProjectBuilder.builder().build();
+        GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
+        Dependency dependency = Dependency.builder(
+                new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
+        ).build();
+
+        LicenseDiscoveryContext context = factory.apply(dependency);
+
+        assertThat(context.getDependency()).isEqualTo(dependency);
+        assertThat(context.getPomLicenseNames()).isEmpty();
+        assertThat(context.getManifestAttributes()).isEmpty();
+        assertThat(context.getArtifactFile()).isEmpty();
+    }
+}

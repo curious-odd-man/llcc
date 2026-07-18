@@ -20,11 +20,12 @@
 
     <dependencies>
         <!--
-            "core" is not a Maven-published artifact yet in Phase 0. Until the
-            root Gradle build publishes core to a local/shared repo (or this
-            reactor is wired into the Gradle build via an included build),
-            this dependency will not resolve. Wiring that up is a Phase 11 task.
-            Left explicit here so the intended dependency is documented from day one.
+            "core" is a Gradle-built module, published to the local Maven repository
+            (~/.m2/repository) via `./gradlew :core:publishToMavenLocal` before this
+            reactor builds — see .github/workflows/ci.yml's "maven-build" job, and
+            docs/prompt1.md Section 3's "Gradle-as-root, Maven-plugin-as-sibling-reactor"
+            decision. Running `mvn verify` here in isolation, without that publish step
+            having run first (locally or in CI), will fail to resolve this dependency.
         -->
         <dependency>
             <groupId>com.github.curious-odd-man.llc</groupId>

@@ -91,4 +91,28 @@ class PolicyTest {
         assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(different);
     }
+
+    @Test
+    void withUnknownActionReplacesOnlyThatFieldAndLeavesOriginalUnchanged() {
+        Policy original = Policy.builder()
+                .projectLicense("Apache-2.0")
+                .allow(List.of("MIT"))
+                .deny(List.of("GPL-3.0"))
+                .warn(List.of("MPL-2.0"))
+                .unknownAction(UnknownLicenseAction.WARN)
+                .overrides(Map.of("org.foo:legacy-lib", OverrideConfig.license("Apache-2.0")))
+                .aliases(Map.of("Apache License 2.0", "Apache-2.0"))
+                .build();
+
+        Policy withForcedFail = original.withUnknownAction(UnknownLicenseAction.FAIL);
+
+        assertThat(withForcedFail.getUnknownAction()).isEqualTo(UnknownLicenseAction.FAIL);
+        assertThat(withForcedFail.getProjectLicense()).isEqualTo(original.getProjectLicense());
+        assertThat(withForcedFail.getAllow()).isEqualTo(original.getAllow());
+        assertThat(withForcedFail.getDeny()).isEqualTo(original.getDeny());
+        assertThat(withForcedFail.getWarn()).isEqualTo(original.getWarn());
+        assertThat(withForcedFail.getOverrides()).isEqualTo(original.getOverrides());
+        assertThat(withForcedFail.getAliases()).isEqualTo(original.getAliases());
+        assertThat(original.getUnknownAction()).isEqualTo(UnknownLicenseAction.WARN);
+    }
 }

@@ -1,11 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 11 -- Plugin Integration
-
-Gradle: - Extension - Task - Failure handling
-
-Maven: - Mojo - Configuration - Failure handling
-
 ## Phase 12 -- Test Fixtures
 
 -   Fake repository.

@@ -2,19 +2,44 @@ package com.github.curiousoddman.llc.gradle;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.plugins.BasePlugin;
+import org.gradle.api.tasks.TaskProvider;
+
+import java.util.List;
 
 /**
  * Registers the {@code licenseChecker} extension and the {@code checkLicenses}
- * task (requirements.md Section 8, Section 6.8).
- *
- * <p>Phase 0 placeholder — task wiring and extension mapping into
- * {@code core.config} happen in Phase 11 of steps.md.
+ * task (requirements.md Section 8, Section 6.8; steps.md Phase 11).
  */
 public class LicenseCheckerPlugin implements Plugin<Project> {
 
     @Override
     public void apply(Project project) {
-        project.getExtensions().create("licenseChecker", LicenseCheckerExtension.class);
-        // checkLicenses task registration: Phase 11.
+        LicenseCheckerExtension extension = project.getExtensions().create("licenseChecker", LicenseCheckerExtension.class);
+        applyConventions(project, extension);
+
+        TaskProvider<CheckLicensesTask> checkLicenses = project.getTasks().register(
+                "checkLicenses", CheckLicensesTask.class, task -> {
+                    task.setGroup("verification");
+                    task.setDescription("Validates dependency licenses against the configured policy.");
+                });
+
+        // Standard "verification task participates in ./gradlew check" wiring, guarded on
+        // BasePlugin (which supplies the "check" lifecycle task) rather than assuming any
+        // particular language plugin is applied.
+        project.getPlugins().withType(BasePlugin.class, plugin ->
+                project.getTasks().named("check").configure(check -> check.dependsOn(checkLicenses)));
+    }
+
+    private void applyConventions(Project project, LicenseCheckerExtension extension) {
+        extension.getFailOnUnknown().convention(false);
+        extension.getIncludeScopes().convention(List.of());
+        extension.getExcludeScopes().convention(List.of());
+        extension.getReportFormats().convention(List.of());
+
+        // Convention only: a project without a licenses.yml at this path must set
+        // policyFile explicitly, or LicenseCheckEngine fails fast with a clear configuration error.
+        extension.getPolicyFile().convention(project.getLayout().getProjectDirectory().file("licenses.yml"));
+        extension.getOutputDirectory().convention(project.getLayout().getBuildDirectory().dir("reports/license-checker"));
     }
 }

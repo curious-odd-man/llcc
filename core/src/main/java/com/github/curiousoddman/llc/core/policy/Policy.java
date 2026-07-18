@@ -157,6 +157,26 @@ public final class Policy {
         return Optional.ofNullable(aliases.get(rawLicenseName));
     }
 
+    /**
+     * Returns a copy of this policy with {@link #getUnknownAction()} replaced, everything else
+     * unchanged. Used by {@code core.engine.LicenseCheckEngine} to let a build tool's
+     * {@code failOnUnknown} extension/parameter (a per-run boolean, requirements.md Section 8)
+     * force {@link UnknownLicenseAction#FAIL} even when the policy YAML itself declares a
+     * different {@code unknown:} action — without this, there'd be no way to reconcile the two
+     * configuration layers without mutating or rebuilding the whole {@link Policy} by hand.
+     */
+    public Policy withUnknownAction(UnknownLicenseAction unknownAction) {
+        return builder()
+                .projectLicense(this.projectLicense)
+                .allow(this.allow)
+                .deny(this.deny)
+                .warn(this.warn)
+                .unknownAction(unknownAction)
+                .overrides(this.overrides)
+                .aliases(this.aliases)
+                .build();
+    }
+
     public static Builder builder() {
         return new Builder();
     }

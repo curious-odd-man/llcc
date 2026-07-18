@@ -1,5 +1,8 @@
 package com.github.curiousoddman.llc.core.dependency;
 
+import java.util.Locale;
+import java.util.Objects;
+
 /**
  * Build-tool-agnostic dependency scope (requirements.md Section 6.1).
  *
@@ -15,5 +18,25 @@ public enum DependencyScope {
     RUNTIME,
     TEST,
     PROVIDED,
-    OPTIONAL
+    OPTIONAL;
+
+    /**
+     * Parses one entry of the {@code includeScopes}/{@code excludeScopes} config lists
+     * (requirements.md Section 8, e.g. {@code listOf("compile", "runtime")}), case-insensitively.
+     *
+     * @throws IllegalArgumentException if {@code raw} doesn't match any known scope; the message
+     *                                   lists the accepted values, for use directly in a plugin
+     *                                   configuration validation error (steps.md Phase 11).
+     */
+    public static DependencyScope fromConfigValue(String raw) {
+        Objects.requireNonNull(raw, "raw must not be null");
+        String normalized = raw.trim().toUpperCase(Locale.ROOT);
+        for (DependencyScope scope : values()) {
+            if (scope.name().equals(normalized)) {
+                return scope;
+            }
+        }
+        throw new IllegalArgumentException(
+                "Unknown dependency scope '" + raw + "'; expected one of: compile, runtime, test, provided, optional");
+    }
 }
