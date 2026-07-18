@@ -5,6 +5,9 @@ plugins {
 dependencies {
     implementation(project(":core"))
     testImplementation(project(":core"))
+    // Shared fixture roster / repository builder / golden policy (steps.md Phase 12),
+    // for both this module's own tests and Phase 13's TestKit functional tests.
+    testImplementation(testFixtures(project(":core")))
 }
 
 val functionalTest = sourceSets.create("functionalTest")
@@ -32,6 +35,7 @@ gradlePlugin {
 
 dependencies {
     "functionalTestImplementation"(project(":core"))
+    "functionalTestImplementation"(testFixtures(project(":core")))
     "functionalTestImplementation"(gradleTestKit())
     "functionalTestImplementation"(platform("org.junit:junit-bom:5.10.2"))
     "functionalTestImplementation"("org.junit.jupiter:junit-jupiter")

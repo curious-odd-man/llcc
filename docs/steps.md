@@ -1,11 +1,5 @@
 # Incremental Implementation Plan
 
-## Phase 12 -- Test Fixtures
-
--   Fake repository.
--   Fixture jars.
--   Shared golden outputs.
-
 ## Phase 13 -- Functional Tests
 
 -   Core
