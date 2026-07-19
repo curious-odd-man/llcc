@@ -46,6 +46,8 @@ lineage in the report (`requirements-policy-packs.md` §14).
 produce that output. The plan below assumes Option B; flag now if you'd
 rather do Option A (faster, weaker reports) instead.
 
+**Decision: Option B**
+
 ---
 
 # Phase 15 — Knowledge Pack model
