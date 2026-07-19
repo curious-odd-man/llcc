@@ -75,4 +75,39 @@ class GradleConfigMapperTest {
 
         assertThat(config.getPolicyFile()).contains(expected);
     }
+
+    @Test
+    void plainValuesOverloadMapsNullsToEmptyDefaults() {
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(null, null, false, null, null, null);
+
+        assertThat(config.getProjectLicense()).isEmpty();
+        assertThat(config.getPolicyFile()).isEmpty();
+        assertThat(config.isFailOnUnknown()).isFalse();
+        assertThat(config.getIncludeScopes()).isEmpty();
+        assertThat(config.getExcludeScopes()).isEmpty();
+        assertThat(config.getReportFormats()).isEmpty();
+    }
+
+    @Test
+    void plainValuesOverloadMapsEveryValueWhenProvided() {
+        java.io.File policyFile = project.file("licenses.yml");
+
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(
+                "Apache-2.0", policyFile, true,
+                List.of("compile", "runtime"), List.of("test"), List.of("json", "html"));
+
+        assertThat(config.getProjectLicense()).contains("Apache-2.0");
+        assertThat(config.getPolicyFile()).contains(policyFile.toPath());
+        assertThat(config.isFailOnUnknown()).isTrue();
+        assertThat(config.getIncludeScopes()).containsExactly(DependencyScope.COMPILE, DependencyScope.RUNTIME);
+        assertThat(config.getExcludeScopes()).containsExactly(DependencyScope.TEST);
+        assertThat(config.getReportFormats()).containsExactly("json", "html");
+    }
+
+    @Test
+    void plainValuesOverloadTreatsBlankProjectLicenseAsUnset() {
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig("   ", null, false, null, null, null);
+
+        assertThat(config.getProjectLicense()).isEmpty();
+    }
 }

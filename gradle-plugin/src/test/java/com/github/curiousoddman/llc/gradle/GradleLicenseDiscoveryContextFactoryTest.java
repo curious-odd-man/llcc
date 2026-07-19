@@ -49,4 +49,23 @@ class GradleLicenseDiscoveryContextFactoryTest {
         assertThat(context.getManifestAttributes()).isEmpty();
         assertThat(context.getArtifactFile()).isEmpty();
     }
+
+    @Test
+    void repeatedApplyCallsForDifferentDependenciesAllDegradeGracefully() {
+        // Exercises the lazily-built, cached indexes (steps.md Phase 14 performance) across
+        // multiple calls on the same factory instance, not just a single one-shot lookup.
+        Project project = ProjectBuilder.builder().build();
+        GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
+
+        for (int i = 0; i < 3; i++) {
+            Dependency dependency = Dependency.builder(
+                    new DependencyCoordinates("org.unknown", "not-a-dependency-" + i, "1.0.0"), DependencyScope.COMPILE
+            ).build();
+
+            LicenseDiscoveryContext context = factory.apply(dependency);
+
+            assertThat(context.getDependency()).isEqualTo(dependency);
+            assertThat(context.getArtifactFile()).isEmpty();
+        }
+    }
 }

@@ -1,60 +1,296 @@
 # License Compatibility Checker
 
-Gradle and Maven plugin that validates dependency licenses against a
-configurable policy. See `docs/requirements.md`, `docs/prompt1.md`,
-`docs/steps.md` for product requirements, implementation design, and the
-build plan.
+A Gradle plugin and Maven plugin that validate your project's dependency
+licenses against a configurable policy, and fail the build when a
+dependency's license isn't allowed.
 
-## Status
+Both plugins share a single build-tool-agnostic engine (`core`): dependency
+resolution → license discovery → policy evaluation → reports, so the two
+build tools behave identically given the same policy and the same
+dependencies.
 
-Phase 0 — project skeleton only. No dependency resolution, discovery,
-parsing, or policy evaluation logic exists yet.
+> **Not legal advice.** This tool enforces the policy *you* configure; it
+> doesn't determine your legal obligations under any license.
 
-## Structure
+## Contents
 
+- [Quick start](#quick-start)
+- [How it works](#how-it-works)
+- [Writing a policy](#writing-a-policy)
+- [Gradle configuration reference](#gradle-configuration-reference)
+- [Maven configuration reference](#maven-configuration-reference)
+- [Report formats](#report-formats)
+- [Project structure](#project-structure)
+- [Building and testing](#building-and-testing)
+- [Design decisions and known limitations](#design-decisions-and-known-limitations)
+
+## Quick start
+
+### Gradle
+
+```kotlin
+plugins {
+    id("com.github.curiousoddman.llc") version "0.2.0-SNAPSHOT"
+}
+
+licenseChecker {
+    policyFile.set(file("licenses.yml"))   // default: <project dir>/licenses.yml
+    reportFormats.set(listOf("json"))      // console always runs in addition to this
+}
 ```
-license-compatibility-checker/
-├── settings.gradle.kts      # Gradle root: includes core, gradle-plugin
-├── build.gradle.kts         # Shared Java 11 toolchain / JUnit5 config
-├── core/                    # Build-tool-agnostic engine (Gradle module)
-├── gradle-plugin/           # Gradle module: applies core, checkLicenses task
-├── maven-plugin/            # STANDALONE Maven reactor (own pom.xml) — see below
-├── .github/workflows/ci.yml # Two CI jobs: Gradle reactor, Maven reactor
-└── docs/                    # Copies of the source requirement documents
-```
-
-## Why `maven-plugin` isn't in the Gradle build
-
-Per the implementation design (prompt1.md Section 3), the root build is
-Gradle, because it's the more common/better-tooled choice for a dual-target
-project. `maven-plugin`, however, needs real Maven Mojo annotation
-processing (`maven-plugin-plugin`) and `maven-plugin-testing-harness`, which
-expect a native Maven build. So `maven-plugin/` is its own Maven reactor
-with its own `pom.xml`, built and tested independently, and published from
-the same release pipeline (not the same build invocation).
-
-**Known Phase-0 gap:** `maven-plugin/pom.xml` declares a dependency on
-`com.github.curiousoddman.llc:core:0.1.0-SNAPSHOT`, but nothing yet publishes `core` to a
-repository the Maven reactor can see. Resolving this (e.g. `core`
-publishing to `mavenLocal()` as a pre-step, or a composite/included build)
-is deferred to Phase 11 (Plugin Integration) per steps.md — flagged here so
-it isn't forgotten.
-
-## Building
 
 ```bash
-# core + gradle-plugin
+./gradlew checkLicenses
+```
+
+`checkLicenses` also runs as part of `./gradlew check` automatically (it's
+wired in as a standard verification task).
+
+### Maven
+
+```xml
+<build>
+  <plugins>
+    <plugin>
+      <groupId>com.github.curiousoddman.llc</groupId>
+      <artifactId>license-checker-maven-plugin</artifactId>
+      <version>0.1.0-SNAPSHOT</version>
+      <configuration>
+        <policyFile>${project.basedir}/licenses.yml</policyFile>
+        <reportFormats>
+          <reportFormat>json</reportFormat>
+        </reportFormats>
+      </configuration>
+      <executions>
+        <execution>
+          <goals>
+            <goal>check</goal>
+          </goals>
+        </execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+```
+
+```bash
+mvn com.github.curiousoddman.llc:license-checker-maven-plugin:0.1.0-SNAPSHOT:check
+```
+
+(or just `mvn verify`, since the `check` goal binds to the `verify` phase by
+default once the execution above is configured).
+
+## How it works
+
+```
+Dependency Resolution → License Discovery → Policy Evaluation → Reports / Build Failure
+```
+
+1. **Dependency resolution** — each build tool's own adapter
+   (`GradleDependencyResolver` / `MavenDependencyResolver`) resolves the
+   project's dependency graph into a build-tool-agnostic `Dependency` list,
+   honoring `includeScopes`/`excludeScopes`.
+2. **License discovery** — for each dependency, up to five sources are tried
+   in priority order, and every one of them is consulted (not just the
+   first hit), so a disagreement between sources is reported as a conflict
+   even though evaluation proceeds with the highest-priority answer:
+   1. A syntactically-valid SPDX expression found directly in the POM/Gradle
+      metadata license field
+   2. Free-text POM license name, resolved through the policy's `aliases:`
+      table
+   3. Free-text Gradle module metadata license name (same alias resolution;
+      see [known limitations](#design-decisions-and-known-limitations) —
+      the Gradle plugin doesn't currently populate this one)
+   4. The jar's `META-INF/MANIFEST.MF` (`Bundle-License`, `License`,
+      `Implementation-License` headers)
+   5. A bundled `LICENSE`/`LICENSE.txt`/`COPYING` file, matched against a
+      small set of known license text fingerprints
+
+   A manual `overrides:` entry (see below) isn't part of this discovery
+   chain at all — it's applied afterwards, during policy evaluation, and
+   always wins over whatever discovery found.
+3. **Policy evaluation** — the resolved license is checked against the
+   policy's `allow`/`deny`/`warn` lists (exact string match; a compound
+   expression like `"MIT OR Apache-2.0"` needs to appear in the policy
+   verbatim — it isn't decomposed into its parts). No match falls back to
+   the policy's `unknown:` action.
+4. **Reports** — a stable, sorted `ReportModel` is rendered into every
+   requested format. Console output always runs (it's what drives the
+   build failure); JSON, XML, Markdown, and HTML are written to disk when
+   requested.
+
+Every stage above lives in `core` and has no compile-time dependency on
+either build tool's API — only the two adapters ("how do I resolve
+dependencies" / "how do I build a discovery context from a real resolved
+artifact") are build-tool-specific.
+
+## Writing a policy
+
+A policy is a single YAML file (`licenses.yml` by default):
+
+```yaml
+allow:
+  - Apache-2.0
+  - MIT
+  - MIT OR Apache-2.0        # compound expressions need an exact match too
+
+deny:
+  - GPL-3.0-only
+
+warn:
+  - MPL-2.0                  # neither pass nor fail the build; flagged for review
+
+unknown: unknown              # fail | warn | allow | unknown (default: unknown)
+
+overrides:
+  org.foo:legacy-lib:
+    license: Apache-2.0       # force a specific license, bypassing discovery entirely
+  org.bar:vendored-lib:
+    ignore: true              # exclude this dependency from evaluation (still shown in reports)
+
+aliases:
+  Apache License 2.0: Apache-2.0   # map a free-text POM license name to its SPDX identifier
+```
+
+- `allow` / `deny` / `warn` / `unknown`'s value / every alias *target* must
+  be a syntactically valid SPDX expression — invalid entries fail policy
+  loading immediately, with a clear error, rather than silently never
+  matching anything.
+- `overrides` are keyed by `group:artifact` (no version — an override
+  applies to every version of that module) and always win over whatever
+  discovery found.
+- `aliases` map exact, case-sensitive free-text strings (as they appear in
+  a POM or Gradle metadata) to the SPDX identifier they mean.
+
+## Gradle configuration reference
+
+All properties live under the `licenseChecker { }` extension block.
+
+| Property | Type | Default | Notes |
+|---|---|---|---|
+| `projectLicense` | `Property<String>` | unset | Informational only in this version — not yet used in evaluation; reserved for a future project-vs-dependency compatibility check. |
+| `policyFile` | `RegularFileProperty` | `<project dir>/licenses.yml` | Required to exist — `checkLicenses` fails fast (a standard Gradle input-validation error) if it doesn't. |
+| `failOnUnknown` | `Property<Boolean>` | `false` | When `true`, forces every otherwise-`unknown` dependency to `FAIL`, regardless of what the policy's own `unknown:` says. |
+| `includeScopes` | `ListProperty<String>` | `[]` (= all scopes) | One or more of `compile`, `runtime`, `test`, `provided`, `optional`. |
+| `excludeScopes` | `ListProperty<String>` | `[]` (= none excluded) | Same values as `includeScopes`. |
+| `reportFormats` | `ListProperty<String>` | `[]` | One or more of `json`, `xml`, `markdown` (or `md`), `html`. Console always runs in addition, whether or not it's listed. |
+| `outputDirectory` | `DirectoryProperty` | `build/reports/license-checker` | Where file-based report formats are written, as `license-report.<ext>`. |
+
+`checkLicenses` is a real Gradle task with `@Input`/`@InputFile`/
+`@OutputDirectory`-annotated properties (plus the resolved dependency
+classpath as an extra lazily-registered input), so Gradle can mark it
+`UP-TO-DATE` and skip re-running it when neither the policy file, the
+config above, nor the resolved dependencies have changed.
+
+## Maven configuration reference
+
+All parameters can be set via `<configuration>` or the matching
+`-DlicenseChecker.*` system property.
+
+| Parameter | Property | Default | Notes |
+|---|---|---|---|
+| `projectLicense` | `licenseChecker.projectLicense` | unset | Same "informational only" caveat as Gradle's. |
+| `policyFile` | `licenseChecker.policyFile` | `${project.basedir}/licenses.yml` | |
+| `failOnUnknown` | `licenseChecker.failOnUnknown` | `false` | |
+| `includeScopes` | `licenseChecker.includeScopes` | empty (= all scopes) | |
+| `excludeScopes` | `licenseChecker.excludeScopes` | empty (= none excluded) | |
+| `reportFormats` | `licenseChecker.reportFormats` | empty | Console always runs in addition. |
+| `outputDirectory` | `licenseChecker.outputDirectory` | `${project.build.directory}/license-checker` | |
+| `skip` | `licenseChecker.skip` | `false` | Skips the goal entirely — no resolution, no reports. Gradle has no direct equivalent; use `-x checkLicenses` instead. |
+
+The `check` goal binds to the `verify` lifecycle phase by default and
+requires dependency resolution up to `test` scope.
+
+## Report formats
+
+- **Console** — one line per dependency (✔/⚠/?/✖ + license), a build
+  verdict, violation counts, then a "Details" section (dependency, license,
+  reason, dependency path, suggested remediation) for anything that isn't a
+  clean pass. This is what's printed to the build log and drives the build
+  failure.
+- **JSON** — a stable, pretty-printed document: overall `status`, a
+  `summary` of counts by status, and a `dependencies` array with every
+  field from the console details section.
+- **XML** — the same data via plain StAX (no XML binding framework).
+- **Markdown** — a summary table, a per-dependency table, and an expanded
+  "Details" section, suitable for pasting into a PR comment or CI summary.
+- **HTML** — a single, self-contained file (inline CSS, no external
+  resources), safe to open straight from disk or publish as a CI artifact.
+
+All five are pure functions of the same underlying report model: identical
+input always produces byte-identical output in every format (no
+timestamps, no non-deterministic ordering).
+
+## Project structure
+
+```
+core/                          Build-tool-agnostic engine (Gradle module)
+  src/main/java/…/core/
+    dependency/                 Coordinates, scope, the Dependency model
+    resolution/                 DependencyResolver contract (adapters implement it)
+    discovery/                  The 5-source license discovery chain
+    license/                     License / LicenseSource model
+    spdx/                       Minimal hand-rolled SPDX expression parser
+    policy/                     Policy model + YAML loader
+    evaluation/                 Policy evaluation engine
+    report/                     Report model + the 5 report generators
+    engine/                     LicenseCheckEngine — ties everything together
+    config/                     LicenseCheckerConfig, the shared config surface
+  src/testFixtures/java/…/core/fixtures/
+                                Shared fixture dependency roster + fake repo builder,
+                                reused by core's own tests and both plugins' functional tests
+
+gradle-plugin/                  Gradle module: extension, checkLicenses task, adapters
+maven-plugin/                   STANDALONE Maven reactor (own pom.xml) — see below
+
+.github/workflows/ci.yml        Two CI jobs: Gradle reactor, Maven reactor
+docs/                           Product requirements, implementation design, build plan
+```
+
+### Why `maven-plugin` isn't in the Gradle build
+
+`maven-plugin` needs real Maven Mojo annotation processing
+(`maven-plugin-plugin`), so it's its own Maven reactor with its own
+`pom.xml`, not a Gradle subproject. It depends on `core` (including its
+shared test fixtures, published under a `test-fixtures` classifier) as a
+regular Maven artifact — see [Building and testing](#building-and-testing)
+for how that dependency actually gets resolved.
+
+## Building and testing
+
+```bash
+# core + gradle-plugin (unit tests, Gradle TestKit functional tests)
 ./gradlew build
 
-# maven-plugin (separately, until the Phase 11 wiring above is resolved)
+# maven-plugin — core must be published to ~/.m2 first, since maven-plugin
+# is a separate Maven reactor that resolves it as a regular dependency
+./gradlew :core:publishToMavenLocal
 cd maven-plugin && mvn verify
 ```
 
-## Generating the Gradle wrapper
+CI (`.github/workflows/ci.yml`) runs both of the above, across JDK 11/17/21,
+in separate jobs — the Maven job publishes `core` to Maven local before
+running `mvn verify`, exactly as above.
 
-This skeleton does not include wrapper binaries. Generate them locally with
-a system Gradle install before first use:
+## Design decisions and known limitations
 
-```bash
-gradle wrapper --gradle-version 8.8
-```
+A few deliberate v1 scope decisions, documented here so they're easy to
+find rather than buried in code comments:
+
+- **No bundled license-fact database.** Every license is discovered from the
+  dependency's own metadata at build time — there's no "Knowledge Pack" of
+  known-good answers for popular libraries (that's an explicitly
+  out-of-scope idea for a future version).
+- **No SBOM input.** Dependencies come from build-tool resolution only, not
+  from a CycloneDX/SPDX document.
+- **Gradle Module Metadata license text isn't resolved.** Unlike a
+  dependency's POM (which Gradle can resolve as a single artifact via
+  `ArtifactResolutionQuery`), its Gradle Module Metadata license field has
+  no equivalent single-artifact resolution path in the public Gradle API.
+  POM, manifest, and bundled-license-file discovery all still work
+  normally for Gradle projects.
+- **No online license metadata providers.** Everything resolves from
+  already-downloaded local artifacts; no extra network calls.
+- **Compound SPDX expressions need an exact policy match.** `"MIT OR
+  Apache-2.0"` in a policy's `allow:` list matches that exact compound
+  expression, not `MIT` and `Apache-2.0` independently.

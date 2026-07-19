@@ -22,6 +22,17 @@ public class LicenseCheckerPlugin implements Plugin<Project> {
                 "checkLicenses", CheckLicensesTask.class, task -> {
                     task.setGroup("verification");
                     task.setDescription("Validates dependency licenses against the configured policy.");
+
+                    // Wired as Provider-to-Property, not read eagerly: the task stays lazily
+                    // configured, and picks up any conventions/values set on the extension after
+                    // this registration block runs too (steps.md Phase 14, incremental build).
+                    task.getPolicyFile().set(extension.getPolicyFile());
+                    task.getProjectLicense().set(extension.getProjectLicense());
+                    task.getFailOnUnknown().set(extension.getFailOnUnknown());
+                    task.getIncludeScopes().set(extension.getIncludeScopes());
+                    task.getExcludeScopes().set(extension.getExcludeScopes());
+                    task.getReportFormats().set(extension.getReportFormats());
+                    task.getOutputDirectory().set(extension.getOutputDirectory());
                 });
 
         // Standard "verification task participates in ./gradlew check" wiring, guarded on
@@ -38,7 +49,8 @@ public class LicenseCheckerPlugin implements Plugin<Project> {
         extension.getReportFormats().convention(List.of());
 
         // Convention only: a project without a licenses.yml at this path must set
-        // policyFile explicitly, or LicenseCheckEngine fails fast with a clear configuration error.
+        // policyFile explicitly, or the checkLicenses task fails fast (see CheckLicensesTask's
+        // javadoc on why that's now a Gradle input-validation error rather than a custom one).
         extension.getPolicyFile().convention(project.getLayout().getProjectDirectory().file("licenses.yml"));
         extension.getOutputDirectory().convention(project.getLayout().getBuildDirectory().dir("reports/license-checker"));
     }

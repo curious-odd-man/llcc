@@ -8,6 +8,7 @@ import org.apache.maven.artifact.Artifact;
 import org.apache.maven.project.MavenProject;
 
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -29,10 +30,20 @@ import java.util.function.Function;
  * if the sibling {@code .pom} file isn't there (e.g. it was pruned from a minimal local repo
  * mirror), {@link PomLicenseParser#parseLicenseNames(Path)} simply returns no candidates and
  * discovery falls through to manifest/license-file scanning instead.
+ *
+ * <h2>Performance (requirements.md Section 13, "2,000+ dependencies")</h2>
+ * A single instance of this class is created per {@code check} execution and reused for every
+ * {@link Dependency} in the graph. {@link #artifactsByGav} indexes {@link MavenProject#getArtifacts()}
+ * by GAV exactly once, on first use, so looking up a dependency's {@link Artifact} is O(1)
+ * amortized instead of a fresh linear scan of the whole artifact set per dependency (which would
+ * make discovery quadratic in the size of the dependency graph).
  */
 public final class MavenLicenseDiscoveryContextFactory implements Function<Dependency, LicenseDiscoveryContext> {
 
     private final MavenProject mavenProject;
+
+    // Lazily built on first use, then reused for the rest of this factory's lifetime.
+    private Map<String, Artifact> artifactsByGav;
 
     public MavenLicenseDiscoveryContextFactory(MavenProject mavenProject) {
         this.mavenProject = Objects.requireNonNull(mavenProject, "mavenProject must not be null");
@@ -63,18 +74,27 @@ public final class MavenLicenseDiscoveryContextFactory implements Function<Depen
     }
 
     private Optional<Artifact> findArtifact(Dependency dependency) {
-        String gav = dependency.getCoordinates().toGav();
+        return Optional.ofNullable(artifactsByGav().get(dependency.getCoordinates().toGav()));
+    }
+
+    private Map<String, Artifact> artifactsByGav() {
+        if (artifactsByGav == null) {
+            artifactsByGav = buildArtifactIndex();
+        }
+        return artifactsByGav;
+    }
+
+    private Map<String, Artifact> buildArtifactIndex() {
         Set<Artifact> artifacts = mavenProject.getArtifacts();
         if (artifacts == null) {
-            return Optional.empty();
+            return Map.of();
         }
+        Map<String, Artifact> index = new HashMap<>();
         for (Artifact artifact : artifacts) {
-            String candidateGav = artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion();
-            if (candidateGav.equals(gav)) {
-                return Optional.of(artifact);
-            }
+            String gav = artifact.getGroupId() + ":" + artifact.getArtifactId() + ":" + artifact.getVersion();
+            index.putIfAbsent(gav, artifact);
         }
-        return Optional.empty();
+        return index;
     }
 
     private static Path siblingPomFile(Path jarFile) {

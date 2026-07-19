@@ -19,6 +19,7 @@ import org.gradle.maven.MavenModule;
 import org.gradle.maven.MavenPomArtifact;
 
 import java.io.File;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -46,6 +47,17 @@ import java.util.function.Function;
  * resolve a POM for) simply leaves the corresponding context field empty, letting discovery fall
  * through to whatever lower-priority sources can still find something, rather than failing the
  * whole build over one dependency's metadata being awkward to fetch.
+ *
+ * <h2>Performance (requirements.md Section 13, "2,000+ dependencies" / "Cache license lookups")</h2>
+ * A single instance of this class is created per {@code checkLicenses} execution and reused for
+ * every {@link Dependency} in the graph, so each candidate configuration's resolved artifact/
+ * component set is only walked <em>once</em> per run — indexed into {@link #artifactFilesByGav}
+ * and {@link #componentIdsByGav} on first use — rather than re-scanned from scratch for every
+ * single dependency (which would make the whole discovery phase quadratic in the number of
+ * dependencies). {@link #resolvePomLicenseNames}, the one operation here that can trigger real
+ * artifact resolution work, is additionally memoized per GAV in {@link #pomLicenseNamesByGav}, so
+ * a module appearing in more than one configuration (e.g. both {@code compileClasspath} and
+ * {@code runtimeClasspath}) only has its POM resolved and parsed once.
  */
 public final class GradleLicenseDiscoveryContextFactory implements Function<Dependency, LicenseDiscoveryContext> {
 
@@ -54,6 +66,13 @@ public final class GradleLicenseDiscoveryContextFactory implements Function<Depe
 
     private final Project project;
 
+    // Lazily built on first use, then reused for the rest of this factory's lifetime (see class
+    // javadoc "Performance" section) — null until first needed, since building them touches
+    // Gradle's resolution machinery and shouldn't happen for a project with nothing to check.
+    private Map<String, File> artifactFilesByGav;
+    private Map<String, ComponentIdentifier> componentIdsByGav;
+    private final Map<String, List<String>> pomLicenseNamesByGav = new HashMap<>();
+
     public GradleLicenseDiscoveryContextFactory(Project project) {
         this.project = Objects.requireNonNull(project, "project must not be null");
     }
@@ -61,14 +80,16 @@ public final class GradleLicenseDiscoveryContextFactory implements Function<Depe
     @Override
     public LicenseDiscoveryContext apply(Dependency dependency) {
         Objects.requireNonNull(dependency, "dependency must not be null");
+        String gav = dependency.getCoordinates().toGav();
 
-        Optional<File> artifactFile = findArtifactFile(dependency);
+        Optional<File> artifactFile = Optional.ofNullable(artifactFilesByGav().get(gav));
         Map<String, String> manifestAttributes = artifactFile
                 .map(file -> JarManifestReader.readMainAttributes(file.toPath()))
                 .orElse(Map.of());
-        List<String> pomLicenseNames = findComponentIdentifier(dependency)
-                .map(this::resolvePomLicenseNames)
-                .orElse(List.of());
+        List<String> pomLicenseNames = pomLicenseNamesByGav.computeIfAbsent(gav, key -> {
+            ComponentIdentifier componentId = componentIdsByGav().get(key);
+            return componentId == null ? List.of() : resolvePomLicenseNames(componentId);
+        });
 
         LicenseDiscoveryContext.Builder builder = LicenseDiscoveryContext.builder(dependency)
                 .manifestAttributes(manifestAttributes)
@@ -77,8 +98,22 @@ public final class GradleLicenseDiscoveryContextFactory implements Function<Depe
         return builder.build();
     }
 
-    private Optional<File> findArtifactFile(Dependency dependency) {
-        String gav = dependency.getCoordinates().toGav();
+    private Map<String, File> artifactFilesByGav() {
+        if (artifactFilesByGav == null) {
+            artifactFilesByGav = buildArtifactFileIndex();
+        }
+        return artifactFilesByGav;
+    }
+
+    private Map<String, ComponentIdentifier> componentIdsByGav() {
+        if (componentIdsByGav == null) {
+            componentIdsByGav = buildComponentIdentifierIndex();
+        }
+        return componentIdsByGav;
+    }
+
+    private Map<String, File> buildArtifactFileIndex() {
+        Map<String, File> index = new HashMap<>();
         for (String configurationName : CANDIDATE_CONFIGURATIONS) {
             Configuration configuration = project.getConfigurations().findByName(configurationName);
             if (configuration == null || !configuration.isCanBeResolved()) {
@@ -86,20 +121,18 @@ public final class GradleLicenseDiscoveryContextFactory implements Function<Depe
             }
             try {
                 for (ResolvedArtifact artifact : configuration.getResolvedConfiguration().getResolvedArtifacts()) {
-                    if (gav.equals(gavOf(artifact.getModuleVersion().getId()))) {
-                        return Optional.of(artifact.getFile());
-                    }
+                    index.putIfAbsent(gavOf(artifact.getModuleVersion().getId()), artifact.getFile());
                 }
             } catch (ResolveException e) {
                 // Already resolved successfully during dependency resolution; a failure here would
                 // be surprising, but isn't this adapter's problem to report a second time.
             }
         }
-        return Optional.empty();
+        return index;
     }
 
-    private Optional<ComponentIdentifier> findComponentIdentifier(Dependency dependency) {
-        String gav = dependency.getCoordinates().toGav();
+    private Map<String, ComponentIdentifier> buildComponentIdentifierIndex() {
+        Map<String, ComponentIdentifier> index = new HashMap<>();
         for (String configurationName : CANDIDATE_CONFIGURATIONS) {
             Configuration configuration = project.getConfigurations().findByName(configurationName);
             if (configuration == null || !configuration.isCanBeResolved()) {
@@ -109,15 +142,15 @@ public final class GradleLicenseDiscoveryContextFactory implements Function<Depe
                 for (ResolvedComponentResult component :
                         configuration.getIncoming().getResolutionResult().getAllComponents()) {
                     ModuleVersionIdentifier moduleVersion = component.getModuleVersion();
-                    if (moduleVersion != null && gav.equals(gavOf(moduleVersion))) {
-                        return Optional.of(component.getId());
+                    if (moduleVersion != null) {
+                        index.putIfAbsent(gavOf(moduleVersion), component.getId());
                     }
                 }
             } catch (ResolveException e) {
-                // Same reasoning as findArtifactFile: best-effort only.
+                // Same reasoning as buildArtifactFileIndex: best-effort only.
             }
         }
-        return Optional.empty();
+        return index;
     }
 
     private List<String> resolvePomLicenseNames(ComponentIdentifier componentId) {
