@@ -2,7 +2,6 @@ package com.github.curiousoddman.llc.core.resolution;
 
 import com.github.curiousoddman.llc.core.dependency.DependencyScope;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;

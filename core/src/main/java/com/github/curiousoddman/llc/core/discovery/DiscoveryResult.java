@@ -3,8 +3,6 @@ package com.github.curiousoddman.llc.core.discovery;
 import com.github.curiousoddman.llc.core.dependency.Dependency;
 import com.github.curiousoddman.llc.core.license.License;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;

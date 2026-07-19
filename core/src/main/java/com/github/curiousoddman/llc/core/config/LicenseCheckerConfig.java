@@ -3,7 +3,6 @@ package com.github.curiousoddman.llc.core.config;
 import com.github.curiousoddman.llc.core.dependency.DependencyScope;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
