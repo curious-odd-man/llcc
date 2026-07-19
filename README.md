@@ -20,6 +20,7 @@ dependencies.
 - [Gradle configuration reference](#gradle-configuration-reference)
 - [Maven configuration reference](#maven-configuration-reference)
 - [Report formats](#report-formats)
+- [Checking multiple repositories at once](#checking-multiple-repositories-at-once)
 - [Project structure](#project-structure)
 - [Building and testing](#building-and-testing)
 - [Design decisions and known limitations](#design-decisions-and-known-limitations)
@@ -255,6 +256,26 @@ docs/                           Product requirements, implementation design, bui
 shared test fixtures, published under a `test-fixtures` classifier) as a
 regular Maven artifact — see [Building and testing](#building-and-testing)
 for how that dependency actually gets resolved.
+
+## Checking multiple repositories at once
+
+`scripts/run-license-check.sh` sequentially clones a list of repositories
+and runs whichever license-checker command matches each one's build tool
+(Gradle's `checkLicenses`, or the Maven plugin's `check` goal) — useful for
+auditing a whole organization's repos from one place rather than wiring the
+plugin into each one's CI individually.
+
+```bash
+cp scripts/repos.txt.example scripts/repos.txt   # one git URL (+ optional branch) per line
+./scripts/run-license-check.sh
+```
+
+Run `./scripts/run-license-check.sh --help` for options (custom repo list
+location, clone destination, continue-past-failures, reusing existing
+checkouts instead of re-cloning, and overriding the Gradle task / Maven
+goal invoked). The target repositories need the plugin applied/configured
+themselves — this script just automates cloning them and invoking the
+right command for each.
 
 ## Building and testing
 

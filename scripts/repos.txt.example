@@ -1,0 +1,14 @@
+# List of repositories to check, one per line.
+#
+# Format:
+#   <git-url> [branch]
+#
+# - Lines starting with # (after optional leading whitespace) are comments.
+# - Blank lines are ignored.
+# - The branch is optional; if omitted, the repository's default branch is used.
+#
+# Examples:
+
+git@github.com:example-org/service-a.git
+git@github.com:example-org/service-b.git main
+https://github.com/example-org/service-c.git release/2.x
