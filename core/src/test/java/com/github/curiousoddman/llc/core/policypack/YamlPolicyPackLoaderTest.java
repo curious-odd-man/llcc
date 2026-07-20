@@ -196,28 +196,31 @@ class YamlPolicyPackLoaderTest {
     void parsesUnknownActionAllow() {
         PolicyPack pack = loader.loadFromString("unknown:\n  action: allow\n", "<test>");
 
-        assertThat(pack.getUnknown()).isEqualTo(UnknownLicenseAction.ALLOW);
+        assertThat(pack.getUnknown()).contains(UnknownLicenseAction.ALLOW);
     }
 
     @Test
     void parsesUnknownActionWarn() {
         PolicyPack pack = loader.loadFromString("unknown:\n  action: warn\n", "<test>");
 
-        assertThat(pack.getUnknown()).isEqualTo(UnknownLicenseAction.WARN);
+        assertThat(pack.getUnknown()).contains(UnknownLicenseAction.WARN);
     }
 
     @Test
     void parsesUnknownActionDenyAsFail() {
         PolicyPack pack = loader.loadFromString("unknown:\n  action: deny\n", "<test>");
 
-        assertThat(pack.getUnknown()).isEqualTo(UnknownLicenseAction.FAIL);
+        assertThat(pack.getUnknown()).contains(UnknownLicenseAction.FAIL);
     }
 
     @Test
-    void defaultsUnknownActionWhenOmitted() {
+    void unknownActionIsAbsentWhenOmitted() {
+        // Deliberately not defaulted at the model level - see PolicyPack.getUnknown()
+        // javadoc: PolicyPackResolver needs to tell "not specified" apart from
+        // "explicitly specified as unknown" to correctly fall through to a parent pack.
         PolicyPack pack = loader.loadFromString("id: some-pack\n", "<test>");
 
-        assertThat(pack.getUnknown()).isEqualTo(UnknownLicenseAction.UNKNOWN);
+        assertThat(pack.getUnknown()).isEmpty();
     }
 
     @Test

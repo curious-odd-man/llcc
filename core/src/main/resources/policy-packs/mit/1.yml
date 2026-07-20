@@ -1,0 +1,64 @@
+# mit Policy Pack
+#
+# Bundled with the plugin itself (docs/implementation-plan-packs.md Phase 18)
+# as a reasonable default compatibility policy for MIT-licensed projects.
+# `reason:` text draws on the license facts in the bundled spdx-core
+# Knowledge Pack (Phase 16): permissive licenses are allowed outright, weak
+# (file-level) copyleft is a warning, strong and network copyleft are denied.
+
+id: mit
+
+name: MIT License
+
+version: 1
+
+description: Default compatibility policy for MIT-licensed projects.
+
+licenses:
+
+  MIT:
+    action: allow
+    reason: MIT is a permissive license with no copyleft obligations; compatible with this project's own MIT license.
+
+  Apache-2.0:
+    action: allow
+    reason: Apache-2.0 is a permissive license with an explicit patent grant and no copyleft obligations; compatible with this project's permissive license.
+
+  BSD-2-Clause:
+    action: allow
+    reason: BSD-2-Clause is a permissive license with no copyleft obligations; compatible with this project's permissive license.
+
+  BSD-3-Clause:
+    action: allow
+    reason: BSD-3-Clause is a permissive license with no copyleft obligations (beyond a non-endorsement clause); compatible with this project's permissive license.
+
+  MPL-2.0:
+    action: warn
+    reason: MPL-2.0 is a weak, file-level copyleft license; its obligations apply only to modified MPL-2.0 files, so it is usually fine as a dependency, but review before use.
+
+  EPL-2.0:
+    action: warn
+    reason: EPL-2.0 is a weak, file-level copyleft license; its obligations apply only to modified EPL-2.0 files, so it is usually fine as a dependency, but review before use.
+
+  LGPL-2.1:
+    action: warn
+    reason: LGPL-2.1 is a weak copyleft license whose obligations apply at the library level; usually fine as a dependency via dynamic linking, but review before use.
+
+  LGPL-3.0:
+    action: warn
+    reason: LGPL-3.0 is a weak copyleft license whose obligations apply at the library level; usually fine as a dependency via dynamic linking, but review before use.
+
+  GPL-2.0:
+    action: deny
+    reason: GPL-2.0 is strong-copyleft; denied by this policy because it would require this project's own source to be redistributable under GPL-2.0.
+
+  GPL-3.0:
+    action: deny
+    reason: GPL-3.0 is strong-copyleft; denied by this policy because it would require this project's own source to be redistributable under GPL-3.0.
+
+  AGPL-3.0:
+    action: deny
+    reason: AGPL-3.0 is network-copyleft, the strongest form; denied by this policy because it would require this project's source to be made available even for network-only (SaaS) use.
+
+unknown:
+  action: warn

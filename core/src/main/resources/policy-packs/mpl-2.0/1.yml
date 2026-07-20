@@ -1,0 +1,70 @@
+# mpl-2.0 Policy Pack
+#
+# Bundled with the plugin itself (docs/implementation-plan-packs.md Phase 18)
+# as a reasonable default compatibility policy for MPL-2.0-licensed
+# projects. `reason:` text draws on the license facts in the bundled
+# spdx-core Knowledge Pack (Phase 16). Unlike the permissive-project packs,
+# other weak-copyleft licenses get a warning rather than an outright allow,
+# since combining two different file-level-copyleft licenses can still have
+# obligations worth reviewing per-file. Strong and network copyleft are
+# conservatively denied by default, even though MPL-2.0 does have some
+# official compatibility provisions with GPL-family licenses (its Section
+# 3.3 "Secondary Licenses" mechanism) - actually relying on that safely
+# needs a deliberate, reviewed decision, not a silent default allow.
+
+id: mpl-2.0
+
+name: Mozilla Public License 2.0
+
+version: 1
+
+description: Default compatibility policy for MPL-2.0-licensed projects.
+
+licenses:
+
+  MIT:
+    action: allow
+    reason: MIT is a permissive license with no copyleft obligations; compatible with this project's MPL-2.0 license.
+
+  Apache-2.0:
+    action: allow
+    reason: Apache-2.0 is a permissive license with an explicit patent grant and no copyleft obligations; compatible with this project's MPL-2.0 license.
+
+  BSD-2-Clause:
+    action: allow
+    reason: BSD-2-Clause is a permissive license with no copyleft obligations; compatible with this project's MPL-2.0 license.
+
+  BSD-3-Clause:
+    action: allow
+    reason: BSD-3-Clause is a permissive license with no copyleft obligations (beyond a non-endorsement clause); compatible with this project's MPL-2.0 license.
+
+  MPL-2.0:
+    action: allow
+    reason: MPL-2.0 is this project's own license; obligations apply per modified file and are already accounted for.
+
+  EPL-2.0:
+    action: warn
+    reason: EPL-2.0 is a different weak, file-level copyleft license; combining two file-level-copyleft licenses usually works, but review before use.
+
+  LGPL-2.1:
+    action: warn
+    reason: LGPL-2.1 is a weak copyleft license whose obligations apply at the library level; usually fine to combine with MPL-2.0, but review before use.
+
+  LGPL-3.0:
+    action: warn
+    reason: LGPL-3.0 is a weak copyleft license whose obligations apply at the library level; usually fine to combine with MPL-2.0, but review before use.
+
+  GPL-2.0:
+    action: deny
+    reason: GPL-2.0 is strong-copyleft; denied by this default policy because combining it with MPL-2.0 needs a deliberate, reviewed decision rather than a silent default.
+
+  GPL-3.0:
+    action: deny
+    reason: GPL-3.0 is strong-copyleft; denied by this default policy because combining it with MPL-2.0 needs a deliberate, reviewed decision rather than a silent default, even though MPL-2.0 has a "Secondary Licenses" compatibility mechanism with GPL-family licenses.
+
+  AGPL-3.0:
+    action: deny
+    reason: AGPL-3.0 is network-copyleft, the strongest form; denied by this policy because it would require this project's source to be made available even for network-only (SaaS) use.
+
+unknown:
+  action: warn

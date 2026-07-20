@@ -105,12 +105,16 @@ public final class PolicyPack {
     /**
      * What to do with a dependency whose license matches none of this
      * pack's (or, once resolved, its ancestors') {@link #getLicenses()}
-     * rules. Defaults to {@link UnknownLicenseAction#UNKNOWN} when the pack
-     * YAML omits the {@code unknown:} key, matching {@code core.policy.Policy}'s
-     * default.
+     * rules. Empty when the pack YAML omits the {@code unknown:} key
+     * entirely — deliberately <em>not</em> defaulted to
+     * {@link UnknownLicenseAction#UNKNOWN} here (unlike {@code core.policy.Policy}),
+     * so {@code PolicyPackResolver} can tell "this pack didn't say" apart
+     * from "this pack explicitly said unknown", and only fall through to a
+     * parent pack's {@code unknown:} setting (or the final UNKNOWN default)
+     * in the former case.
      */
-    public UnknownLicenseAction getUnknown() {
-        return unknown;
+    public Optional<UnknownLicenseAction> getUnknown() {
+        return Optional.ofNullable(unknown);
     }
 
     /**
@@ -173,7 +177,7 @@ public final class PolicyPack {
         private String description;
         private String extendsId;
         private Map<String, LicenseRule> licenses = Collections.emptyMap();
-        private UnknownLicenseAction unknown = UnknownLicenseAction.UNKNOWN;
+        private UnknownLicenseAction unknown;
         private Map<String, String> aliases = Collections.emptyMap();
 
         private Builder() {
