@@ -50,7 +50,7 @@ rather do Option A (faster, weaker reports) instead.
 
 ---
 
-    # Phase 15 — Knowledge Pack model
+# Phase 15 — Knowledge Pack model
 
 New module path: `core/src/main/java/com/github/curiousoddman/llc/core/knowledgepack/`
 
