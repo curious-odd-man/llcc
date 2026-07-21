@@ -2,7 +2,9 @@ package com.github.curiousoddman.llc.gradle;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.file.RegularFile;
 import org.gradle.api.plugins.BasePlugin;
+import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
 
 import java.util.List;
@@ -27,6 +29,8 @@ public class LicenseCheckerPlugin implements Plugin<Project> {
                     // configured, and picks up any conventions/values set on the extension after
                     // this registration block runs too (steps.md Phase 14, incremental build).
                     task.getPolicyFile().set(extension.getPolicyFile());
+                    task.getPolicyPack().set(extension.getPolicyPack());
+                    task.getKnowledgePacks().set(extension.getKnowledgePacks());
                     task.getProjectLicense().set(extension.getProjectLicense());
                     task.getFailOnUnknown().set(extension.getFailOnUnknown());
                     task.getIncludeScopes().set(extension.getIncludeScopes());
@@ -47,11 +51,25 @@ public class LicenseCheckerPlugin implements Plugin<Project> {
         extension.getIncludeScopes().convention(List.of());
         extension.getExcludeScopes().convention(List.of());
         extension.getReportFormats().convention(List.of());
+        extension.getKnowledgePacks().convention(List.of());
 
-        // Convention only: a project without a licenses.yml at this path must set
-        // policyFile explicitly, or the checkLicenses task fails fast (see CheckLicensesTask's
-        // javadoc on why that's now a Gradle input-validation error rather than a custom one).
-        extension.getPolicyFile().convention(project.getLayout().getProjectDirectory().file("licenses.yml"));
+        // Convention only, and conditional: docs/implementation-plan-packs.md Phase 20 makes
+        // policyFile and policyPack mutually exclusive, so defaulting policyFile unconditionally
+        // would make policyPack impossible to use (policyFile would never be "absent"). If the
+        // person configured policyPack, policyFile's convention resolves to absent instead of
+        // licenses.yml; otherwise behavior is unchanged from v1 - a project without a licenses.yml
+        // at this path must set policyFile (or policyPack) explicitly, or checkLicenses fails fast
+        // (see CheckLicensesTask's javadoc on why that's a Gradle input-validation error).
+        RegularFile asFile = project.getLayout()
+                             .getProjectDirectory()
+                             .file("licenses.yml");
+        Provider<RegularFile> provider = project.getProviders()
+                                                .provider(() ->
+                                              extension.getPolicyPack()
+                                                       .isPresent()
+                                                      ? null
+                                                      : asFile);
+        extension.getPolicyFile().convention(provider);
         extension.getOutputDirectory().convention(project.getLayout().getBuildDirectory().dir("reports/license-checker"));
     }
 }

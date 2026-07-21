@@ -41,6 +41,9 @@ public final class XmlReportGenerator implements ReportGenerator {
             writer.writeAttribute("status", model.getSummary().getOverallStatus().name());
 
             writeSummary(writer, model.getSummary());
+            if (model.getPolicyPackInfo().isPresent()) {
+                writePolicyPackInfo(writer, model.getPolicyPackInfo().get());
+            }
             writeDependencies(writer, model.getEntries());
 
             newLine(writer, 0);
@@ -52,6 +55,19 @@ public final class XmlReportGenerator implements ReportGenerator {
             throw new ReportGenerationException("Failed to render XML report", e);
         }
         return out.toString();
+    }
+
+    private void writePolicyPackInfo(XMLStreamWriter writer, ReportPolicyPackInfo info) throws XMLStreamException {
+        newLine(writer, 1);
+        writer.writeStartElement("policyPack");
+        writer.writeAttribute("id", info.getId());
+        writer.writeAttribute("version", info.getVersion());
+        for (String ancestor : info.getLineage()) {
+            newLine(writer, 2);
+            writeTextElement(writer, "lineage", ancestor);
+        }
+        newLine(writer, 1);
+        writer.writeEndElement(); // policyPack
     }
 
     private void writeSummary(XMLStreamWriter writer, ReportSummary summary) throws XMLStreamException {
@@ -107,6 +123,11 @@ public final class XmlReportGenerator implements ReportGenerator {
         newLine(writer, 3);
         writeTextElement(writer, "reason", entry.getReason());
 
+        if (entry.getPolicyAttribution().isPresent()) {
+            newLine(writer, 3);
+            writePolicyAttribution(writer, entry.getPolicyAttribution().get());
+        }
+
         if (!entry.getDependencyPath().isEmpty()) {
             newLine(writer, 3);
             writer.writeStartElement("dependencyPath");
@@ -131,6 +152,15 @@ public final class XmlReportGenerator implements ReportGenerator {
 
         newLine(writer, 2);
         writer.writeEndElement(); // dependency
+    }
+
+    private void writePolicyAttribution(XMLStreamWriter writer, ReportPolicyAttribution attribution) throws XMLStreamException {
+        writer.writeEmptyElement("policyAttribution");
+        writer.writeAttribute("policyId", attribution.getPolicyId());
+        writer.writeAttribute("policyVersion", attribution.getPolicyVersion());
+        writer.writeAttribute("matchedPolicyId", attribution.getMatchedPolicyId());
+        writer.writeAttribute("matchedPolicyVersion", attribution.getMatchedPolicyVersion());
+        writer.writeAttribute("inherited", Boolean.toString(attribution.isInherited()));
     }
 
     private void writeTextElement(XMLStreamWriter writer, String name, String text) throws XMLStreamException {

@@ -44,11 +44,12 @@ import java.util.function.Function;
  * <p>Declared as Gradle-managed {@code @Input}/{@code @InputFile}/{@code @OutputDirectory}
  * properties, rather than reading the extension directly at execution time, so Gradle can skip
  * re-running this task when nothing it depends on has changed (requirements.md Section 13
- * "Incremental execution where supported"). {@link #getPolicyFile()} being {@code @InputFile}
- * (not {@code @Optional}) means a missing policy file now surfaces as Gradle's own input
- * validation error before this task's action ever runs, rather than the
- * {@code LicenseCheckerConfigurationException} the engine would otherwise throw — a deliberate
- * fail-fast improvement, consistent with how every other required Gradle task input behaves.
+ * "Incremental execution where supported"). {@link #getPolicyFile()} is {@code @Optional} since
+ * docs/implementation-plan-packs.md Phase 20 made it mutually exclusive with {@link #getPolicyPack()}
+ * — exactly one must resolve to a value, which {@code core.engine.LicenseCheckEngine} validates
+ * (surfacing as a {@code LicenseCheckerConfigurationException}, caught below and rethrown as a
+ * {@link GradleException}) rather than Gradle's own task-input validation, since which one is
+ * required depends on the other property's value rather than being fixed.
  */
 public abstract class CheckLicensesTask extends DefaultTask {
 
@@ -67,8 +68,16 @@ public abstract class CheckLicensesTask extends DefaultTask {
     }
 
     @InputFile
+    @Optional
     @PathSensitive(PathSensitivity.NONE)
     public abstract RegularFileProperty getPolicyFile();
+
+    @Input
+    @Optional
+    public abstract Property<String> getPolicyPack();
+
+    @Input
+    public abstract ListProperty<String> getKnowledgePacks();
 
     @Input
     @Optional
@@ -124,6 +133,8 @@ public abstract class CheckLicensesTask extends DefaultTask {
         return GradleConfigMapper.toConfig(
                 getProjectLicense().getOrNull(),
                 getPolicyFile().isPresent() ? getPolicyFile().get().getAsFile() : null,
+                getPolicyPack().getOrNull(),
+                getKnowledgePacks().getOrElse(List.of()),
                 getFailOnUnknown().getOrElse(false),
                 getIncludeScopes().getOrElse(List.of()),
                 getExcludeScopes().getOrElse(List.of()),

@@ -34,9 +34,20 @@ public final class ConsoleReportGenerator implements ReportGenerator {
         appendTable(out, entries);
         out.append('\n');
         appendVerdict(out, model.getSummary());
+        appendPolicyPackInfo(out, model);
         appendDetails(out, entries);
 
         return out.toString();
+    }
+
+    private void appendPolicyPackInfo(StringBuilder out, ReportModel model) {
+        model.getPolicyPackInfo().ifPresent(info -> {
+            out.append('\n');
+            out.append("Policy: ").append(info.getId()).append(" v").append(info.getVersion()).append('\n');
+            if (info.hasParents()) {
+                out.append("Inherits: ").append(String.join(" -> ", info.getLineage())).append('\n');
+            }
+        });
     }
 
     private void appendTable(StringBuilder out, List<ReportEntry> entries) {
@@ -97,6 +108,15 @@ public final class ConsoleReportGenerator implements ReportGenerator {
 
         out.append("Reason").append('\n').append('\n');
         out.append(entry.getReason()).append('\n');
+
+        entry.getPolicyAttribution().ifPresent(attribution -> {
+            out.append('\n').append("Policy").append('\n').append('\n');
+            out.append(attribution.getPolicyId()).append(" v").append(attribution.getPolicyVersion()).append('\n');
+            if (attribution.isInherited()) {
+                out.append("(rule inherited from ").append(attribution.getMatchedPolicyId())
+                        .append(" v").append(attribution.getMatchedPolicyVersion()).append(")\n");
+            }
+        });
 
         if (!entry.getDependencyPath().isEmpty()) {
             out.append('\n').append("Dependency Path").append('\n').append('\n');

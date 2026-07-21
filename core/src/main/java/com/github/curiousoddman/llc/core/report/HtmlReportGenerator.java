@@ -33,12 +33,24 @@ public final class HtmlReportGenerator implements ReportGenerator {
 
         out.append("<h1>License Report</h1>\n");
         appendVerdict(out, model.getSummary());
+        appendPolicyPackInfo(out, model);
         appendSummaryTable(out, model.getSummary());
         appendDependencyTable(out, model.getEntries());
         appendDetails(out, model.getEntries());
 
         out.append("</body>\n</html>\n");
         return out.toString();
+    }
+
+    private void appendPolicyPackInfo(StringBuilder out, ReportModel model) {
+        model.getPolicyPackInfo().ifPresent(info -> {
+            out.append("<p class=\"policy-pack\"><strong>Policy:</strong> ")
+                    .append(escape(info.getId())).append(" v").append(escape(info.getVersion())).append("</p>\n");
+            if (info.hasParents()) {
+                out.append("<p class=\"policy-pack-lineage\"><strong>Inherits:</strong> ")
+                        .append(escape(String.join(" \u2192 ", info.getLineage()))).append("</p>\n");
+            }
+        });
     }
 
     private void appendVerdict(StringBuilder out, ReportSummary summary) {
@@ -99,6 +111,15 @@ public final class HtmlReportGenerator implements ReportGenerator {
                 out.append("<li><strong>Matched rule:</strong> ").append(escape(rule)).append("</li>\n"));
         out.append("<li><strong>Reason:</strong> ").append(escape(entry.getReason())).append("</li>\n");
 
+        entry.getPolicyAttribution().ifPresent(attribution -> {
+            out.append("<li><strong>Policy:</strong> ").append(escape(attribution.getPolicyId()))
+                    .append(" v").append(escape(attribution.getPolicyVersion())).append("</li>\n");
+            if (attribution.isInherited()) {
+                out.append("<li><strong>Inherited from:</strong> ").append(escape(attribution.getMatchedPolicyId()))
+                        .append(" v").append(escape(attribution.getMatchedPolicyVersion())).append("</li>\n");
+            }
+        });
+
         if (!entry.getDependencyPath().isEmpty()) {
             String path = entry.getDependencyPath().stream()
                     .map(DependencyCoordinates::toGav)
@@ -141,5 +162,6 @@ public final class HtmlReportGenerator implements ReportGenerator {
             + ".status-warning{color:#9a6700;}"
             + ".status-unknown{color:#57606a;}"
             + ".status-fail{color:#cf222e;}"
-            + ".detail{border-left:4px solid #ccc;padding:0.2em 1em;margin-bottom:1em;}";
+            + ".detail{border-left:4px solid #ccc;padding:0.2em 1em;margin-bottom:1em;}"
+            + ".policy-pack,.policy-pack-lineage{color:#57606a;margin:0.2em 0;}";
 }

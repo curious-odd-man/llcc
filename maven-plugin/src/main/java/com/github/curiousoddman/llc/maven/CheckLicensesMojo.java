@@ -37,6 +37,14 @@ import java.util.function.Function;
  * plugin can request ({@code includeScopes}/{@code excludeScopes} then narrow it per-run) — see
  * {@link MavenDependencyResolver}'s class javadoc for why this can't be enforced defensively at
  * the adapter level.
+ *
+ * <p><b>Behavior change (docs/implementation-plan-packs.md Phase 20):</b> {@code policyFile} no
+ * longer defaults to {@code ${project.basedir}/licenses.yml}. It's now mutually exclusive with
+ * {@code policyPack} — exactly one must be set — and a fixed default would make it always
+ * "present" even when a person only configured {@code policyPack}, defeating that mutual
+ * exclusivity entirely. A project relying on the old implicit default must now add
+ * {@code <policyFile>${project.basedir}/licenses.yml</policyFile>} explicitly (or switch to
+ * {@code <policyPack>}).
  */
 @Mojo(name = "check", defaultPhase = LifecyclePhase.VERIFY, threadSafe = true,
         requiresDependencyResolution = ResolutionScope.TEST)
@@ -48,8 +56,25 @@ public class CheckLicensesMojo extends AbstractMojo {
     @Parameter(property = "licenseChecker.projectLicense")
     private String projectLicense;
 
-    @Parameter(property = "licenseChecker.policyFile", defaultValue = "${project.basedir}/licenses.yml")
+    @Parameter(property = "licenseChecker.policyFile")
     private File policyFile;
+
+    /**
+     * Reference to a Policy Pack to evaluate against instead of {@link #policyFile}
+     * (docs/implementation-plan-packs.md Phase 20), e.g. {@code "apache-2.0"} for the latest
+     * version of a built-in pack, or {@code "apache-2.0@1"} to pin a specific version. Mutually
+     * exclusive with {@link #policyFile}.
+     */
+    @Parameter(property = "licenseChecker.policyPack")
+    private String policyPack;
+
+    /**
+     * Additional Knowledge Packs to register alongside the built-in {@code spdx-core} pack for
+     * alias resolution when using {@link #policyPack}, in the same {@code "id"} / {@code "id@version"}
+     * form. Has no effect on the {@link #policyFile} path.
+     */
+    @Parameter(property = "licenseChecker.knowledgePacks")
+    private List<String> knowledgePacks = new ArrayList<>();
 
     @Parameter(property = "licenseChecker.failOnUnknown", defaultValue = "false")
     private boolean failOnUnknown;
@@ -79,7 +104,8 @@ public class CheckLicensesMojo extends AbstractMojo {
         LicenseCheckerConfig config;
         try {
             config = MavenConfigMapper.toConfig(
-                    projectLicense, policyFile, failOnUnknown, includeScopes, excludeScopes, reportFormats);
+                    projectLicense, policyFile, policyPack, knowledgePacks, failOnUnknown,
+                    includeScopes, excludeScopes, reportFormats);
         } catch (LicenseCheckerConfigurationException e) {
             throw new MojoExecutionException("license-checker configuration error: " + e.getMessage(), e);
         }

@@ -17,6 +17,13 @@ import java.util.function.Function;
  * Default {@link PolicyEvaluator} (steps.md Phase 4): allow/deny/warn/unknown
  * handling, override short-circuiting, and result aggregation, following the
  * evaluation order documented on {@link PolicyEvaluator}.
+ *
+ * <p>Since docs/implementation-plan-packs.md Phase 20, the real
+ * implementation is the {@link PolicyDecisionSource}-based overloads; the
+ * {@link Policy}-based overloads are thin wrappers that build a
+ * {@link FlatPolicyDecisionSource} and delegate — so evaluating against a
+ * {@link Policy} is byte-for-byte identical to v1's behavior, and there's
+ * only one copy of the actual matching/aggregation logic to maintain.
  */
 public final class DefaultPolicyEvaluator implements PolicyEvaluator {
 
@@ -24,12 +31,28 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
 
     @Override
     public DependencyEvaluationResult evaluate(Dependency dependency, Optional<License> discoveredLicense, Policy policy) {
+        Objects.requireNonNull(policy, "policy must not be null");
+        return evaluate(dependency, discoveredLicense, new FlatPolicyDecisionSource(policy));
+    }
+
+    @Override
+    public EvaluationResult evaluateAll(
+            List<Dependency> dependencies,
+            Function<Dependency, Optional<License>> licenseResolver,
+            Policy policy
+    ) {
+        Objects.requireNonNull(policy, "policy must not be null");
+        return evaluateAll(dependencies, licenseResolver, new FlatPolicyDecisionSource(policy));
+    }
+
+    @Override
+    public DependencyEvaluationResult evaluate(Dependency dependency, Optional<License> discoveredLicense, PolicyDecisionSource source) {
         Objects.requireNonNull(dependency, "dependency must not be null");
         Objects.requireNonNull(discoveredLicense, "discoveredLicense must not be null");
-        Objects.requireNonNull(policy, "policy must not be null");
+        Objects.requireNonNull(source, "source must not be null");
 
         String ga = dependency.getCoordinates().toGa();
-        OverrideConfig override = policy.getOverrides().get(ga);
+        OverrideConfig override = source.overrides().get(ga);
 
         if (override != null && override.isIgnore()) {
             return ignoredResult(dependency, discoveredLicense.orElse(null), ga);
@@ -48,21 +71,21 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
         }
 
         if (effectiveLicense == null) {
-            return unmatched(dependency, null, policy, notePrefix, NO_LICENSE_REASON);
+            return unmatched(dependency, null, source, notePrefix, NO_LICENSE_REASON);
         }
 
-        return matchAgainstPolicy(dependency, effectiveLicense, policy, notePrefix);
+        return matchAgainstPolicy(dependency, effectiveLicense, source, notePrefix);
     }
 
     @Override
     public EvaluationResult evaluateAll(
             List<Dependency> dependencies,
             Function<Dependency, Optional<License>> licenseResolver,
-            Policy policy
+            PolicyDecisionSource source
     ) {
         Objects.requireNonNull(dependencies, "dependencies must not be null");
         Objects.requireNonNull(licenseResolver, "licenseResolver must not be null");
-        Objects.requireNonNull(policy, "policy must not be null");
+        Objects.requireNonNull(source, "source must not be null");
 
         List<DependencyEvaluationResult> results = new ArrayList<>(dependencies.size());
         for (Dependency dependency : dependencies) {
@@ -72,7 +95,7 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
                         "licenseResolver returned null for " + dependency.getCoordinates().toGav()
                                 + "; expected Optional.empty() when no license is found");
             }
-            results.add(evaluate(dependency, discovered, policy));
+            results.add(evaluate(dependency, discovered, source));
         }
         return new EvaluationResult(results);
     }
@@ -97,34 +120,50 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
     }
 
     private DependencyEvaluationResult matchAgainstPolicy(
-            Dependency dependency, License effectiveLicense, Policy policy, String notePrefix
+            Dependency dependency, License effectiveLicense, PolicyDecisionSource source, String notePrefix
     ) {
         String identifier = effectiveLicense.getIdentifier();
+        Optional<RuleAttribution> attribution = source.attributionFor(identifier);
 
-        if (policy.isDenied(identifier)) {
+        if (source.isDenied(identifier)) {
             return new DependencyEvaluationResult(
                     dependency, effectiveLicense, EvaluationStatus.FAIL, "deny:" + identifier,
-                    notePrefix + identifier + " is prohibited by organization policy.");
+                    reasonFor(attribution, notePrefix, identifier + " is prohibited by organization policy."),
+                    attribution.orElse(null));
         }
-        if (policy.isWarned(identifier)) {
+        if (source.isWarned(identifier)) {
             return new DependencyEvaluationResult(
                     dependency, effectiveLicense, EvaluationStatus.WARNING, "warn:" + identifier,
-                    notePrefix + identifier + " requires review; flagged by organization policy.");
+                    reasonFor(attribution, notePrefix, identifier + " requires review; flagged by organization policy."),
+                    attribution.orElse(null));
         }
-        if (policy.isAllowed(identifier)) {
+        if (source.isAllowed(identifier)) {
             return new DependencyEvaluationResult(
                     dependency, effectiveLicense, EvaluationStatus.PASS, "allow:" + identifier,
-                    notePrefix + identifier + " is approved by organization policy.");
+                    reasonFor(attribution, notePrefix, identifier + " is approved by organization policy."),
+                    attribution.orElse(null));
         }
 
-        return unmatched(dependency, effectiveLicense, policy, notePrefix,
+        return unmatched(dependency, effectiveLicense, source, notePrefix,
                 identifier + " does not match any allow, deny, or warn rule in the policy.");
     }
 
+    /**
+     * Prefers a Policy Pack author's own {@code reason} text when the decision has attribution
+     * (docs/implementation-plan-packs.md Phase 20 item 2); falls back to the generated explanation
+     * otherwise. {@code notePrefix} (an override note, if any) always stays in front either way.
+     */
+    private String reasonFor(Optional<RuleAttribution> attribution, String notePrefix, String generatedReason) {
+        if (attribution.isPresent()) {
+            return notePrefix + attribution.get().getReason();
+        }
+        return notePrefix + generatedReason;
+    }
+
     private DependencyEvaluationResult unmatched(
-            Dependency dependency, License effectiveLicense, Policy policy, String notePrefix, String baseReason
+            Dependency dependency, License effectiveLicense, PolicyDecisionSource source, String notePrefix, String baseReason
     ) {
-        UnknownLicenseAction action = policy.getUnknownAction();
+        UnknownLicenseAction action = source.unknownAction();
         EvaluationStatus status;
         String actionExplanation;
         switch (action) {
@@ -146,7 +185,14 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
                 actionExplanation = "";
                 break;
         }
+
+        String identifier = effectiveLicense != null ? effectiveLicense.getIdentifier() : null;
+        Optional<RuleAttribution> attribution = identifier != null ? source.attributionFor(identifier) : Optional.empty();
+        String reason = attribution.isPresent()
+                ? notePrefix + attribution.get().getReason()
+                : notePrefix + baseReason + actionExplanation;
+
         return new DependencyEvaluationResult(
-                dependency, effectiveLicense, status, "unknown", notePrefix + baseReason + actionExplanation);
+                dependency, effectiveLicense, status, "unknown", reason, attribution.orElse(null));
     }
 }

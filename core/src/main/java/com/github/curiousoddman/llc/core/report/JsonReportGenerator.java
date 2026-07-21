@@ -41,6 +41,7 @@ public final class JsonReportGenerator implements ReportGenerator {
         Map<String, Object> root = new LinkedHashMap<>();
         root.put("status", model.getSummary().getOverallStatus().name());
         root.put("summary", summaryNode(model.getSummary()));
+        model.getPolicyPackInfo().ifPresent(info -> root.put("policyPack", policyPackNode(info)));
         root.put("dependencies", model.getEntries().stream()
                 .map(this::entryNode)
                 .collect(Collectors.toList()));
@@ -50,6 +51,14 @@ public final class JsonReportGenerator implements ReportGenerator {
         } catch (JsonProcessingException e) {
             throw new ReportGenerationException("Failed to render JSON report", e);
         }
+    }
+
+    private Map<String, Object> policyPackNode(ReportPolicyPackInfo info) {
+        Map<String, Object> node = new LinkedHashMap<>();
+        node.put("id", info.getId());
+        node.put("version", info.getVersion());
+        node.put("lineage", info.getLineage());
+        return node;
     }
 
     private Map<String, Object> summaryNode(ReportSummary summary) {
@@ -76,6 +85,17 @@ public final class JsonReportGenerator implements ReportGenerator {
                 .map(DependencyCoordinates::toGav)
                 .collect(Collectors.toList()));
         node.put("possibleActions", entry.getPossibleActions());
+        entry.getPolicyAttribution().ifPresent(attribution -> node.put("policyAttribution", attributionNode(attribution)));
+        return node;
+    }
+
+    private Map<String, Object> attributionNode(ReportPolicyAttribution attribution) {
+        Map<String, Object> node = new LinkedHashMap<>();
+        node.put("policyId", attribution.getPolicyId());
+        node.put("policyVersion", attribution.getPolicyVersion());
+        node.put("matchedPolicyId", attribution.getMatchedPolicyId());
+        node.put("matchedPolicyVersion", attribution.getMatchedPolicyVersion());
+        node.put("inherited", attribution.isInherited());
         return node;
     }
 }

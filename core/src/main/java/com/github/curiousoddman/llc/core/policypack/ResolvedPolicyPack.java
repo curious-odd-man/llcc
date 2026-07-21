@@ -83,6 +83,16 @@ public final class ResolvedPolicyPack {
         return lineage;
     }
 
+    /**
+     * Returns a copy of this resolved pack with {@link #getUnknown()}
+     * replaced, everything else unchanged — mirrors {@code core.policy.Policy#withUnknownAction},
+     * for {@code core.evaluation.PolicyPackDecisionSource#withUnknownAction}
+     * to build on without needing package-private constructor access.
+     */
+    public ResolvedPolicyPack withUnknown(UnknownLicenseAction unknown) {
+        return new ResolvedPolicyPack(licenses, aliases, unknown, lineage);
+    }
+
     @Override
     public String toString() {
         return "ResolvedPolicyPack{"

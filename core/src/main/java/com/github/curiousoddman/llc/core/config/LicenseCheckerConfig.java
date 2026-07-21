@@ -35,6 +35,8 @@ public final class LicenseCheckerConfig {
 
     private final String projectLicense;
     private final Path policyFile;
+    private final PackReference policyPack;
+    private final List<PackReference> knowledgePacks;
     private final boolean failOnUnknown;
     private final List<DependencyScope> includeScopes;
     private final List<DependencyScope> excludeScopes;
@@ -44,6 +46,8 @@ public final class LicenseCheckerConfig {
     private LicenseCheckerConfig(Builder builder) {
         this.projectLicense = builder.projectLicense;
         this.policyFile = builder.policyFile;
+        this.policyPack = builder.policyPack;
+        this.knowledgePacks = List.copyOf(builder.knowledgePacks);
         this.failOnUnknown = builder.failOnUnknown;
         this.includeScopes = List.copyOf(builder.includeScopes);
         this.excludeScopes = List.copyOf(builder.excludeScopes);
@@ -62,12 +66,35 @@ public final class LicenseCheckerConfig {
 
     /**
      * Path to the user-authored {@code licenses.yml} policy file
-     * (requirements.md Section 6.4). v1 has no bundled policy, so this is
-     * required at the point the engine actually runs, even though it may
-     * be absent while a config object is being assembled.
+     * (requirements.md Section 6.4). Mutually exclusive with
+     * {@link #getPolicyPack()} (docs/implementation-plan-packs.md Phase 20
+     * item 6) — exactly one of the two must be set by the time
+     * {@code LicenseCheckEngine.run} actually runs, even though either may
+     * be absent while a config object is still being assembled.
      */
     public Optional<Path> getPolicyFile() {
         return Optional.ofNullable(policyFile);
+    }
+
+    /**
+     * Reference to a Policy Pack to evaluate against instead of a flat
+     * {@link #getPolicyFile()} (requirements-policy-packs.md; docs/implementation-plan-packs.md
+     * Phase 20 item 6) — e.g. {@code "apache-2.0"}, one of the built-in
+     * packs. Mutually exclusive with {@link #getPolicyFile()}.
+     */
+    public Optional<PackReference> getPolicyPack() {
+        return Optional.ofNullable(policyPack);
+    }
+
+    /**
+     * Additional Knowledge Packs to register alongside the built-in
+     * {@code spdx-core} pack (Phase 16), consulted for alias resolution
+     * when evaluating against {@link #getPolicyPack()}. Has no effect on
+     * the flat {@link #getPolicyFile()} path, which uses its own
+     * YAML-embedded {@code aliases:} instead.
+     */
+    public List<PackReference> getKnowledgePacks() {
+        return knowledgePacks;
     }
 
     /**
@@ -127,6 +154,8 @@ public final class LicenseCheckerConfig {
         return failOnUnknown == that.failOnUnknown
                 && Objects.equals(projectLicense, that.projectLicense)
                 && Objects.equals(policyFile, that.policyFile)
+                && Objects.equals(policyPack, that.policyPack)
+                && knowledgePacks.equals(that.knowledgePacks)
                 && includeScopes.equals(that.includeScopes)
                 && excludeScopes.equals(that.excludeScopes)
                 && reportFormats.equals(that.reportFormats)
@@ -135,8 +164,8 @@ public final class LicenseCheckerConfig {
 
     @Override
     public int hashCode() {
-        return Objects.hash(projectLicense, policyFile, failOnUnknown, includeScopes, excludeScopes,
-                reportFormats, overrides);
+        return Objects.hash(projectLicense, policyFile, policyPack, knowledgePacks, failOnUnknown,
+                includeScopes, excludeScopes, reportFormats, overrides);
     }
 
     @Override
@@ -144,6 +173,8 @@ public final class LicenseCheckerConfig {
         return "LicenseCheckerConfig{"
                 + "projectLicense=" + projectLicense
                 + ", policyFile=" + policyFile
+                + ", policyPack=" + policyPack
+                + ", knowledgePacks=" + knowledgePacks
                 + ", failOnUnknown=" + failOnUnknown
                 + ", includeScopes=" + includeScopes
                 + ", excludeScopes=" + excludeScopes
@@ -156,6 +187,8 @@ public final class LicenseCheckerConfig {
 
         private String projectLicense;
         private Path policyFile;
+        private PackReference policyPack;
+        private List<PackReference> knowledgePacks = Collections.emptyList();
         private boolean failOnUnknown;
         private List<DependencyScope> includeScopes = Collections.emptyList();
         private List<DependencyScope> excludeScopes = Collections.emptyList();
@@ -172,6 +205,16 @@ public final class LicenseCheckerConfig {
 
         public Builder policyFile(Path policyFile) {
             this.policyFile = policyFile;
+            return this;
+        }
+
+        public Builder policyPack(PackReference policyPack) {
+            this.policyPack = policyPack;
+            return this;
+        }
+
+        public Builder knowledgePacks(List<PackReference> knowledgePacks) {
+            this.knowledgePacks = Objects.requireNonNull(knowledgePacks, "knowledgePacks must not be null");
             return this;
         }
 

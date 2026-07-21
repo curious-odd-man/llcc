@@ -73,4 +73,25 @@ public interface PolicyEvaluator {
             Function<Dependency, Optional<License>> licenseResolver,
             Policy policy
     );
+
+    /**
+     * Same as {@link #evaluate(Dependency, Optional, Policy)}, generalized
+     * to any {@link PolicyDecisionSource} rather than just a flat
+     * {@link Policy} (docs/implementation-plan-packs.md Phase 20). The
+     * {@code Policy}-taking overload above is implemented in terms of this
+     * one (wrapping its argument in a {@link FlatPolicyDecisionSource}), not
+     * the other way around — this is the one real implementation of the
+     * evaluation algorithm.
+     */
+    DependencyEvaluationResult evaluate(Dependency dependency, Optional<License> discoveredLicense, PolicyDecisionSource source);
+
+    /**
+     * Same as {@link #evaluateAll(List, Function, Policy)}, generalized to
+     * any {@link PolicyDecisionSource}.
+     */
+    EvaluationResult evaluateAll(
+            List<Dependency> dependencies,
+            Function<Dependency, Optional<License>> licenseResolver,
+            PolicyDecisionSource source
+    );
 }

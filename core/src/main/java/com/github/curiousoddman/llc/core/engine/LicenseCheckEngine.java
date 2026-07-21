@@ -1,6 +1,7 @@
 package com.github.curiousoddman.llc.core.engine;
 
 import com.github.curiousoddman.llc.core.config.LicenseCheckerConfig;
+import com.github.curiousoddman.llc.core.config.PackReference;
 import com.github.curiousoddman.llc.core.dependency.Dependency;
 import com.github.curiousoddman.llc.core.discovery.DefaultLicenseDiscoveryEngine;
 import com.github.curiousoddman.llc.core.discovery.DiscoveryResult;
@@ -8,27 +9,46 @@ import com.github.curiousoddman.llc.core.discovery.LicenseDiscoveryContext;
 import com.github.curiousoddman.llc.core.discovery.LicenseDiscoveryEngine;
 import com.github.curiousoddman.llc.core.evaluation.DefaultPolicyEvaluator;
 import com.github.curiousoddman.llc.core.evaluation.EvaluationResult;
+import com.github.curiousoddman.llc.core.evaluation.FlatPolicyDecisionSource;
+import com.github.curiousoddman.llc.core.evaluation.PolicyDecisionSource;
 import com.github.curiousoddman.llc.core.evaluation.PolicyEvaluator;
+import com.github.curiousoddman.llc.core.evaluation.PolicyPackDecisionSource;
+import com.github.curiousoddman.llc.core.knowledgepack.KnowledgePack;
+import com.github.curiousoddman.llc.core.knowledgepack.KnowledgePackRegistry;
+import com.github.curiousoddman.llc.core.knowledgepack.YamlKnowledgePackLoader;
 import com.github.curiousoddman.llc.core.license.License;
+import com.github.curiousoddman.llc.core.pack.ClasspathPackSource;
+import com.github.curiousoddman.llc.core.pack.PackSourceException;
+import com.github.curiousoddman.llc.core.pack.PackVersionResolver;
 import com.github.curiousoddman.llc.core.policy.Policy;
 import com.github.curiousoddman.llc.core.policy.PolicyLoader;
 import com.github.curiousoddman.llc.core.policy.UnknownLicenseAction;
 import com.github.curiousoddman.llc.core.policy.YamlPolicyLoader;
+import com.github.curiousoddman.llc.core.policypack.PolicyPack;
+import com.github.curiousoddman.llc.core.policypack.PolicyPackRegistry;
+import com.github.curiousoddman.llc.core.policypack.PolicyPackResolver;
+import com.github.curiousoddman.llc.core.policypack.ResolvedPolicyPack;
 import com.github.curiousoddman.llc.core.report.ReportFormat;
 import com.github.curiousoddman.llc.core.report.ReportGenerator;
 import com.github.curiousoddman.llc.core.report.ReportGeneratorFactory;
 import com.github.curiousoddman.llc.core.report.ReportModel;
 import com.github.curiousoddman.llc.core.report.ReportModelFactory;
+import com.github.curiousoddman.llc.core.report.ReportPolicyPackInfo;
 import com.github.curiousoddman.llc.core.resolution.DependencyResolutionRequest;
 import com.github.curiousoddman.llc.core.resolution.DependencyResolver;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * The "shared engine" both plugin adapters call (steps.md Phase 11; referenced by
@@ -38,6 +58,17 @@ import java.util.function.Function;
  * (prompt1.md Section 9), with each adapter contributing only the two things that are genuinely
  * build-tool-specific: how to resolve dependencies ({@link DependencyResolver}) and how to build a
  * {@link LicenseDiscoveryContext} for one of them (the {@code discoveryContextFactory}).
+ *
+ * <p>Since docs/implementation-plan-packs.md Phase 20, this branches on which of
+ * {@link LicenseCheckerConfig#getPolicyFile()} / {@link LicenseCheckerConfig#getPolicyPack()} is
+ * set — exactly one must be — building either the v1 {@code FlatPolicyDecisionSource} path
+ * (unchanged) or resolving and wrapping a {@code PolicyPackDecisionSource} (new path, via
+ * {@link PolicyPackRegistry} + {@link PolicyPackResolver}). License-discovery alias resolution
+ * (which only ever calls {@code Policy#resolveAlias}, see {@code JarManifestDiscoverySource}/
+ * {@code FreeTextLicenseNames}) still goes through a {@link Policy} object either way; for the
+ * Policy Pack path this is a purpose-built, evaluation-inert {@code Policy} whose only populated
+ * field is a merged alias map (the Policy Pack's own {@code aliases:}, layered over
+ * {@link KnowledgePackRegistry#buildIn()} plus any {@link LicenseCheckerConfig#getKnowledgePacks()}).
  *
  * <p>Deliberately does no filesystem I/O beyond {@link PolicyLoader#load(Path)}: it doesn't write
  * report files, since where those belong (an output directory) is itself a build-tool-specific
@@ -82,20 +113,41 @@ public final class LicenseCheckEngine {
     /**
      * Runs one full license check.
      *
-     * @throws LicenseCheckerConfigurationException if {@code config} has no {@code policyFile},
-     *                                               or lists an unrecognized report format
+     * @throws LicenseCheckerConfigurationException if {@code config} has neither/both of
+     *                                               {@code policyFile}/{@code policyPack} set,
+     *                                               references an unknown {@code policyPack} or
+     *                                               {@code knowledgePacks} id, or lists an
+     *                                               unrecognized report format
      * @throws com.github.curiousoddman.llc.core.policy.PolicyLoadException       if the policy file can't be read/parsed
      * @throws com.github.curiousoddman.llc.core.policy.PolicyValidationException if the policy file doesn't conform to schema
+     * @throws com.github.curiousoddman.llc.core.policypack.PolicyPackValidationException if the policy pack's
+     *                                               {@code extends} chain has a cycle or missing parent
      * @throws com.github.curiousoddman.llc.core.resolution.DependencyResolutionException if dependency resolution fails
      */
     public EngineResult run(LicenseCheckerConfig config) {
         Objects.requireNonNull(config, "config must not be null");
+        validateMutualExclusivity(config);
 
-        Path policyFile = config.getPolicyFile()
-                .orElseThrow(() -> new LicenseCheckerConfigurationException(
-                        "No policyFile configured. Set licenseChecker.policyFile (Gradle) or "
-                                + "<policyFile> (Maven) to a licenses.yml policy document."));
-        Policy policy = effectivePolicy(policyLoader.load(policyFile), config);
+        Policy discoveryAliasPolicy;
+        PolicyDecisionSource source;
+        ReportPolicyPackInfo policyPackInfo = null;
+
+        if (config.getPolicyFile().isPresent()) {
+            Policy policy = policyLoader.load(config.getPolicyFile().get());
+            discoveryAliasPolicy = policy;
+            source = new FlatPolicyDecisionSource(policy);
+        } else {
+            PackReference policyPackRef = config.getPolicyPack().get();
+            PolicyPackRegistry policyPackRegistry = PolicyPackRegistry.buildIn();
+            PolicyPack policyPack = resolvePolicyPack(policyPackRegistry, policyPackRef);
+            ResolvedPolicyPack resolved = new PolicyPackResolver().resolve(policyPack, policyPackRegistry::lookup);
+
+            source = new PolicyPackDecisionSource(resolved);
+            discoveryAliasPolicy = Policy.builder().aliases(mergedAliases(resolved, config)).build();
+            policyPackInfo = toReportPolicyPackInfo(resolved);
+        }
+
+        source = effectiveSource(source, config);
 
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
                 .includeScopes(config.getIncludeScopes())
@@ -105,31 +157,139 @@ public final class LicenseCheckEngine {
 
         Function<Dependency, Optional<License>> licenseResolver = dependency -> {
             LicenseDiscoveryContext context = discoveryContextFactory.apply(dependency);
-            DiscoveryResult discoveryResult = discoveryEngine.discover(context, policy);
+            DiscoveryResult discoveryResult = discoveryEngine.discover(context, discoveryAliasPolicy);
             return discoveryResult.getResolvedLicense();
         };
-        EvaluationResult evaluationResult = policyEvaluator.evaluateAll(dependencies, licenseResolver, policy);
+        EvaluationResult evaluationResult = policyEvaluator.evaluateAll(dependencies, licenseResolver, source);
 
-        ReportModel reportModel = reportModelFactory.from(evaluationResult);
+        ReportModel reportModel = reportModelFactory.from(evaluationResult, policyPackInfo);
         Map<ReportFormat, String> renderedReports = renderReports(reportModel, config.getReportFormats());
 
         return new EngineResult(evaluationResult, reportModel, renderedReports);
     }
 
-    /**
-     * Applies the {@code failOnUnknown} build-tool config flag on top of whatever the policy YAML
-     * itself declares (see {@link Policy#withUnknownAction}): an explicit {@code true} forces
-     * {@link UnknownLicenseAction#FAIL} regardless of the YAML's {@code unknown:} value, since a
-     * user turning this on in their build config is a stronger, more specific signal than
-     * whatever a (possibly shared/reused) policy file happens to say. {@code false} — including
-     * the default — leaves the policy's own {@code unknown:} action untouched, so a policy that
-     * already says {@code warn} or {@code allow} isn't silently overridden by an unset flag.
-     */
-    private static Policy effectivePolicy(Policy policy, LicenseCheckerConfig config) {
-        if (config.isFailOnUnknown()) {
-            return policy.withUnknownAction(UnknownLicenseAction.FAIL);
+    private static void validateMutualExclusivity(LicenseCheckerConfig config) {
+        boolean hasFile = config.getPolicyFile().isPresent();
+        boolean hasPack = config.getPolicyPack().isPresent();
+        if (hasFile && hasPack) {
+            throw new LicenseCheckerConfigurationException(
+                    "Both policyFile and policyPack are configured; exactly one must be set. Set only one of "
+                            + "licenseChecker.policyFile (Gradle) / <policyFile> (Maven), or "
+                            + "licenseChecker.policyPack (Gradle) / <policyPack> (Maven).");
         }
-        return policy;
+        if (!hasFile && !hasPack) {
+            throw new LicenseCheckerConfigurationException(
+                    "Neither policyFile nor policyPack is configured. Set licenseChecker.policyFile (Gradle) or "
+                            + "<policyFile> (Maven) to a licenses.yml policy document, or licenseChecker.policyPack "
+                            + "(Gradle) / <policyPack> (Maven) to a Policy Pack id such as \"apache-2.0\".");
+        }
+    }
+
+    private static PolicyPack resolvePolicyPack(PolicyPackRegistry registry, PackReference ref) {
+        Optional<PolicyPack> found;
+        if (ref.getVersion().isPresent()) {
+            String rawVersion = ref.getVersion().get();
+            int version;
+            try {
+                version = Integer.parseInt(rawVersion.trim());
+            } catch (NumberFormatException e) {
+                throw new LicenseCheckerConfigurationException(
+                        "Invalid policyPack version '" + rawVersion + "' for pack '" + ref.getId()
+                                + "': a Policy Pack version must be a plain integer.", e);
+            }
+            found = registry.lookup(ref.getId(), version);
+        } else {
+            found = registry.lookup(ref.getId());
+        }
+        return found.orElseThrow(() -> new LicenseCheckerConfigurationException(
+                "Unknown policyPack id '" + ref + "'. Available built-in packs: "
+                        + registry.getPacks().stream().map(p -> p.getId().orElse("?"))
+                        .distinct().sorted().collect(Collectors.joining(", "))));
+    }
+
+    /**
+     * Builds the {@code KnowledgePackRegistry.buildIn()} + {@code config.getKnowledgePacks()}
+     * alias map, with the Policy Pack's own {@code aliases:} taking precedence over anything a
+     * Knowledge Pack supplies (see class javadoc).
+     */
+    private static Map<String, String> mergedAliases(ResolvedPolicyPack resolved, LicenseCheckerConfig config) {
+        Map<String, String> merged = new LinkedHashMap<>();
+        for (KnowledgePack pack : buildKnowledgePackRegistry(config).getPacks()) {
+            for (Map.Entry<String, String> entry : pack.getAliases().entrySet()) {
+                merged.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+        }
+        merged.putAll(resolved.getAliases());
+        return merged;
+    }
+
+    /**
+     * The built-in {@code spdx-core} pack plus any {@code config.getKnowledgePacks()}, loaded from
+     * the same bundled {@code "knowledge-packs"} classpath resource root Phase 16's built-in pack
+     * lives under (i.e. extra Knowledge Packs are distributed as classpath resources - an extra
+     * jar on the buildscript/plugin classpath, per requirements-policy-packs.md §12's "Gradle
+     * dependency"/"Maven repository" distribution options). Configured packs take precedence over
+     * the built-in one.
+     */
+    private static KnowledgePackRegistry buildKnowledgePackRegistry(LicenseCheckerConfig config) {
+        KnowledgePackRegistry builtIn = KnowledgePackRegistry.buildIn();
+        if (config.getKnowledgePacks().isEmpty()) {
+            return builtIn;
+        }
+
+        ClasspathPackSource source = new ClasspathPackSource("knowledge-packs");
+        PackVersionResolver versionResolver = new PackVersionResolver(source);
+        YamlKnowledgePackLoader loader = new YamlKnowledgePackLoader();
+
+        List<KnowledgePack> combined = new ArrayList<>();
+        for (PackReference ref : config.getKnowledgePacks()) {
+            combined.add(loadKnowledgePack(source, versionResolver, loader, ref));
+        }
+        combined.addAll(builtIn.getPacks());
+        return new KnowledgePackRegistry(combined);
+    }
+
+    private static KnowledgePack loadKnowledgePack(
+            ClasspathPackSource source, PackVersionResolver versionResolver, YamlKnowledgePackLoader loader, PackReference ref
+    ) {
+        com.github.curiousoddman.llc.core.pack.PackIdentity identity = ref.getVersion()
+                .map(v -> new com.github.curiousoddman.llc.core.pack.PackIdentity(ref.getId(), v))
+                .orElseGet(() -> versionResolver.latest(ref.getId()).orElseThrow(() ->
+                        new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.")));
+        try (InputStream in = source.open(identity)) {
+            String yaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return loader.loadFromString(yaml, identity.toString());
+        } catch (PackSourceException e) {
+            throw new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.", e);
+        } catch (IOException e) {
+            throw new LicenseCheckerConfigurationException(
+                    "Could not read knowledge pack '" + identity + "': " + e.getMessage(), e);
+        }
+    }
+
+    private static ReportPolicyPackInfo toReportPolicyPackInfo(ResolvedPolicyPack resolved) {
+        List<com.github.curiousoddman.llc.core.policypack.PackIdentity> lineage = resolved.getLineage();
+        com.github.curiousoddman.llc.core.policypack.PackIdentity requested = lineage.get(lineage.size() - 1);
+        List<String> lineageDisplay = lineage.stream()
+                .map(com.github.curiousoddman.llc.core.policypack.PackIdentity::toString)
+                .collect(Collectors.toList());
+        return new ReportPolicyPackInfo(requested.getId(), String.valueOf(requested.getVersion()), lineageDisplay);
+    }
+
+    /**
+     * Applies the {@code failOnUnknown} build-tool config flag on top of whatever the effective
+     * policy source itself declares (see {@code PolicyDecisionSource#withUnknownAction}): an
+     * explicit {@code true} forces {@link UnknownLicenseAction#FAIL} regardless of what the
+     * source's own {@code unknown} action says, since a user turning this on in their build config
+     * is a stronger, more specific signal than whatever a (possibly shared/reused) policy file or
+     * pack happens to say. {@code false} — including the default — leaves the source's own
+     * {@code unknown} action untouched.
+     */
+    private static PolicyDecisionSource effectiveSource(PolicyDecisionSource source, LicenseCheckerConfig config) {
+        if (config.isFailOnUnknown()) {
+            return source.withUnknownAction(UnknownLicenseAction.FAIL);
+        }
+        return source;
     }
 
     private Map<ReportFormat, String> renderReports(ReportModel reportModel, List<String> requestedFormats) {

@@ -27,6 +27,12 @@ public final class MarkdownReportGenerator implements ReportGenerator {
 
         out.append("# License Report").append("\n\n");
         out.append("**Status:** ").append(model.getSummary().getOverallStatus().name()).append("\n\n");
+        model.getPolicyPackInfo().ifPresent(info -> {
+            out.append("**Policy:** ").append(info.getId()).append(" v").append(info.getVersion()).append("\n\n");
+            if (info.hasParents()) {
+                out.append("**Inherits:** ").append(String.join(" -> ", info.getLineage())).append("\n\n");
+            }
+        });
 
         appendSummaryTable(out, model.getSummary());
         appendDependencyTable(out, model.getEntries());
@@ -83,6 +89,15 @@ public final class MarkdownReportGenerator implements ReportGenerator {
         out.append('\n');
         entry.getMatchedRule().ifPresent(rule -> out.append("- **Matched rule:** ").append(rule).append('\n'));
         out.append("- **Reason:** ").append(entry.getReason()).append('\n');
+
+        entry.getPolicyAttribution().ifPresent(attribution -> {
+            out.append("- **Policy:** ").append(attribution.getPolicyId())
+                    .append(" v").append(attribution.getPolicyVersion()).append('\n');
+            if (attribution.isInherited()) {
+                out.append("- **Inherited from:** ").append(attribution.getMatchedPolicyId())
+                        .append(" v").append(attribution.getMatchedPolicyVersion()).append('\n');
+            }
+        });
 
         if (!entry.getDependencyPath().isEmpty()) {
             String path = entry.getDependencyPath().stream()

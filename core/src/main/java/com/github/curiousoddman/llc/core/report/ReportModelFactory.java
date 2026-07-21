@@ -42,6 +42,15 @@ public final class ReportModelFactory {
     }
 
     public ReportModel from(EvaluationResult evaluationResult) {
+        return from(evaluationResult, null);
+    }
+
+    /**
+     * Same as {@link #from(EvaluationResult)}, additionally attaching
+     * report-level Policy Pack header info (docs/implementation-plan-packs.md
+     * Phase 20). Pass {@code null} for a flat-{@code licenses.yml} run.
+     */
+    public ReportModel from(EvaluationResult evaluationResult, ReportPolicyPackInfo policyPackInfo) {
         Objects.requireNonNull(evaluationResult, "evaluationResult must not be null");
 
         List<ReportEntry> entries = evaluationResult.getResults().stream()
@@ -50,7 +59,7 @@ public final class ReportModelFactory {
 
         ReportSummary summary = toSummary(evaluationResult);
 
-        return new ReportModel(summary, entries);
+        return new ReportModel(summary, entries, policyPackInfo);
     }
 
     private ReportEntry toEntry(DependencyEvaluationResult result) {
@@ -67,6 +76,10 @@ public final class ReportModelFactory {
         result.getLicense().ifPresent(license -> builder
                 .licenseIdentifier(license.getIdentifier())
                 .licenseSource(license.getSource()));
+
+        result.getAttribution().ifPresent(attribution -> builder.policyAttribution(new ReportPolicyAttribution(
+                attribution.getPolicyId(), attribution.getPolicyVersion(),
+                attribution.getMatchedPolicyId(), attribution.getMatchedPolicyVersion())));
 
         return builder.build();
     }

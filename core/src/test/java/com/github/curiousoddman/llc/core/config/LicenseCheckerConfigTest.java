@@ -18,11 +18,25 @@ class LicenseCheckerConfigTest {
 
         assertThat(config.getProjectLicense()).isEmpty();
         assertThat(config.getPolicyFile()).isEmpty();
+        assertThat(config.getPolicyPack()).isEmpty();
+        assertThat(config.getKnowledgePacks()).isEmpty();
         assertThat(config.isFailOnUnknown()).isFalse();
         assertThat(config.getIncludeScopes()).isEmpty();
         assertThat(config.getExcludeScopes()).isEmpty();
         assertThat(config.getReportFormats()).isEmpty();
         assertThat(config.getOverrides()).isEmpty();
+    }
+
+    @Test
+    void builderCapturesPolicyPackAndKnowledgePacks() {
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("apache-2.0", "1"))
+                .knowledgePacks(List.of(new PackReference("acme-corp")))
+                .build();
+
+        assertThat(config.getPolicyFile()).isEmpty();
+        assertThat(config.getPolicyPack()).contains(new PackReference("apache-2.0", "1"));
+        assertThat(config.getKnowledgePacks()).containsExactly(new PackReference("acme-corp"));
     }
 
     @Test

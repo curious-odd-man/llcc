@@ -110,4 +110,52 @@ class GradleConfigMapperTest {
 
         assertThat(config.getProjectLicense()).isEmpty();
     }
+
+    // --- policyPack / knowledgePacks (docs/implementation-plan-packs.md Phase 20) ---
+
+    @Test
+    void extensionMapsUnsetPolicyPackAndKnowledgePacksToEmpty() {
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(extension);
+
+        assertThat(config.getPolicyPack()).isEmpty();
+        assertThat(config.getKnowledgePacks()).isEmpty();
+    }
+
+    @Test
+    void extensionMapsPolicyPackAndKnowledgePacks() {
+        extension.getPolicyPack().set("apache-2.0@1");
+        extension.getKnowledgePacks().set(List.of("acme-corp", "other-org@2"));
+
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(extension);
+
+        assertThat(config.getPolicyPack()).contains(new com.github.curiousoddman.llc.core.config.PackReference("apache-2.0", "1"));
+        assertThat(config.getKnowledgePacks()).containsExactly(
+                new com.github.curiousoddman.llc.core.config.PackReference("acme-corp"),
+                new com.github.curiousoddman.llc.core.config.PackReference("other-org", "2"));
+    }
+
+    @Test
+    void oldSixArgOverloadStillWorksUnchanged() {
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(
+                "Apache-2.0", null, false, List.of(), List.of(), List.of());
+
+        assertThat(config.getPolicyPack()).isEmpty();
+        assertThat(config.getKnowledgePacks()).isEmpty();
+    }
+
+    @Test
+    void plainValuesOverloadParsesPolicyPackWithPinnedVersion() {
+        LicenseCheckerConfig config = GradleConfigMapper.toConfig(
+                null, null, "apache-2.0@1", List.of(), false, null, null, null);
+
+        assertThat(config.getPolicyPack()).contains(new com.github.curiousoddman.llc.core.config.PackReference("apache-2.0", "1"));
+    }
+
+    @Test
+    void plainValuesOverloadRejectsMalformedPackReference() {
+        assertThatThrownBy(() -> GradleConfigMapper.toConfig(
+                null, null, "apache-2.0@", List.of(), false, null, null, null))
+                .isInstanceOf(LicenseCheckerConfigurationException.class)
+                .hasMessageContaining("policyPack");
+    }
 }

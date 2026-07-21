@@ -1,6 +1,7 @@
 package com.github.curiousoddman.llc.maven;
 
 import com.github.curiousoddman.llc.core.config.LicenseCheckerConfig;
+import com.github.curiousoddman.llc.core.config.PackReference;
 import com.github.curiousoddman.llc.core.dependency.DependencyScope;
 import com.github.curiousoddman.llc.core.engine.LicenseCheckerConfigurationException;
 import org.junit.jupiter.api.Test;
@@ -63,5 +64,68 @@ class MavenConfigMapperTest {
                 null, null, false, null, List.of("bogus"), null))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
                 .hasMessageContaining("excludeScopes");
+    }
+
+    // --- policyPack / knowledgePacks (docs/implementation-plan-packs.md Phase 20) ---
+
+    @Test
+    void oldSixArgOverloadStillWorksUnchanged() {
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                "Apache-2.0", new File("licenses.yml"), false, List.of("compile"), List.of(), List.of("json"));
+
+        assertThat(config.getPolicyPack()).isEmpty();
+        assertThat(config.getKnowledgePacks()).isEmpty();
+    }
+
+    @Test
+    void parsesPolicyPackWithoutVersion() {
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                null, null, "apache-2.0", List.of(), false, null, null, null);
+
+        assertThat(config.getPolicyPack()).contains(new PackReference("apache-2.0"));
+    }
+
+    @Test
+    void parsesPolicyPackWithPinnedVersion() {
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                null, null, "apache-2.0@1", List.of(), false, null, null, null);
+
+        assertThat(config.getPolicyPack()).contains(new PackReference("apache-2.0", "1"));
+    }
+
+    @Test
+    void blankPolicyPackIsTreatedAsUnset() {
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                null, null, "   ", List.of(), false, null, null, null);
+
+        assertThat(config.getPolicyPack()).isEmpty();
+    }
+
+    @Test
+    void parsesMultipleKnowledgePacksWithAndWithoutVersions() {
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                null, null, null, List.of("acme-corp", "other-org@2"), false, null, null, null);
+
+        assertThat(config.getKnowledgePacks()).containsExactly(
+                new PackReference("acme-corp"), new PackReference("other-org", "2"));
+    }
+
+    @Test
+    void rejectsMalformedPackReference() {
+        assertThatThrownBy(() -> MavenConfigMapper.toConfig(
+                null, null, "apache-2.0@", List.of(), false, null, null, null))
+                .isInstanceOf(LicenseCheckerConfigurationException.class)
+                .hasMessageContaining("policyPack");
+    }
+
+    @Test
+    void bothPolicyFileAndPolicyPackCanBeMappedIndependently() {
+        // MavenConfigMapper itself doesn't enforce mutual exclusivity - that's
+        // core.engine.LicenseCheckEngine's job - so both simply map through here.
+        LicenseCheckerConfig config = MavenConfigMapper.toConfig(
+                null, new File("licenses.yml"), "apache-2.0", List.of(), false, null, null, null);
+
+        assertThat(config.getPolicyFile()).isPresent();
+        assertThat(config.getPolicyPack()).isPresent();
     }
 }

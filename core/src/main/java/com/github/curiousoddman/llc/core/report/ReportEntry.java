@@ -37,6 +37,7 @@ public final class ReportEntry {
     private final String reason;
     private final List<DependencyCoordinates> dependencyPath;
     private final List<String> possibleActions;
+    private final ReportPolicyAttribution policyAttribution;
 
     private ReportEntry(Builder builder) {
         this.coordinates = Objects.requireNonNull(builder.coordinates, "coordinates must not be null");
@@ -49,6 +50,7 @@ public final class ReportEntry {
         this.reason = Objects.requireNonNull(builder.reason, "reason must not be null");
         this.dependencyPath = List.copyOf(builder.dependencyPath);
         this.possibleActions = List.copyOf(builder.possibleActions);
+        this.policyAttribution = builder.policyAttribution;
     }
 
     public DependencyCoordinates getCoordinates() {
@@ -112,6 +114,15 @@ public final class ReportEntry {
         return possibleActions;
     }
 
+    /**
+     * Policy Pack provenance for this entry's decision, if it was made
+     * against a Policy Pack (docs/implementation-plan-packs.md Phase 20).
+     * Always empty for flat-{@code licenses.yml} evaluation.
+     */
+    public Optional<ReportPolicyAttribution> getPolicyAttribution() {
+        return Optional.ofNullable(policyAttribution);
+    }
+
     public static Builder builder(DependencyCoordinates coordinates, DependencyScope scope, EvaluationStatus status) {
         return new Builder(coordinates, scope, status);
     }
@@ -141,13 +152,14 @@ public final class ReportEntry {
                 && Objects.equals(matchedRule, that.matchedRule)
                 && reason.equals(that.reason)
                 && dependencyPath.equals(that.dependencyPath)
-                && possibleActions.equals(that.possibleActions);
+                && possibleActions.equals(that.possibleActions)
+                && Objects.equals(policyAttribution, that.policyAttribution);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(coordinates, scope, direct, status, licenseIdentifier, licenseSource,
-                matchedRule, reason, dependencyPath, possibleActions);
+                matchedRule, reason, dependencyPath, possibleActions, policyAttribution);
     }
 
     public static final class Builder {
@@ -162,6 +174,7 @@ public final class ReportEntry {
         private String reason = "";
         private List<DependencyCoordinates> dependencyPath = List.of();
         private List<String> possibleActions = List.of();
+        private ReportPolicyAttribution policyAttribution;
 
         private Builder(DependencyCoordinates coordinates, DependencyScope scope, EvaluationStatus status) {
             this.coordinates = coordinates;
@@ -201,6 +214,11 @@ public final class ReportEntry {
 
         public Builder possibleActions(List<String> possibleActions) {
             this.possibleActions = Objects.requireNonNull(possibleActions, "possibleActions must not be null");
+            return this;
+        }
+
+        public Builder policyAttribution(ReportPolicyAttribution policyAttribution) {
+            this.policyAttribution = policyAttribution;
             return this;
         }
 

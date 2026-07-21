@@ -1,6 +1,7 @@
 package com.github.curiousoddman.llc.core.engine;
 
 import com.github.curiousoddman.llc.core.config.LicenseCheckerConfig;
+import com.github.curiousoddman.llc.core.config.PackReference;
 import com.github.curiousoddman.llc.core.dependency.Dependency;
 import com.github.curiousoddman.llc.core.dependency.DependencyCoordinates;
 import com.github.curiousoddman.llc.core.dependency.DependencyScope;
@@ -140,6 +141,89 @@ class LicenseCheckEngineTest {
         LicenseCheckerConfig config = LicenseCheckerConfig.builder().policyFile(FAKE_POLICY_PATH).build();
 
         assertThatThrownBy(() -> engine.run(config)).isInstanceOf(PolicyLoadException.class);
+    }
+
+    // --- Policy Pack path (docs/implementation-plan-packs.md Phase 20) ---------------
+
+    @Test
+    void runsAgainstABuiltInPolicyPack() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("mit"))
+                .build();
+
+        EngineResult result = engine.run(config);
+
+        assertThat(result.getReportModel().getPolicyPackInfo()).isPresent();
+        assertThat(result.getReportModel().getPolicyPackInfo().get().getId()).isEqualTo("mit");
+        assertThat(statusOf(result, ALLOWED)).isEqualTo(EvaluationStatus.PASS);
+        assertThat(statusOf(result, DENIED)).isEqualTo(EvaluationStatus.FAIL);
+    }
+
+    @Test
+    void policyPackEntriesCarryAttribution() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("mit"))
+                .build();
+
+        EngineResult result = engine.run(config);
+
+        var deniedEntry = result.getReportModel().getEntries().stream()
+                .filter(e -> e.getCoordinates().equals(DENIED))
+                .findFirst().orElseThrow();
+        assertThat(deniedEntry.getPolicyAttribution()).isPresent();
+        assertThat(deniedEntry.getPolicyAttribution().get().getPolicyId()).isEqualTo("mit");
+    }
+
+    @Test
+    void rejectsBothPolicyFileAndPolicyPackConfigured() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyFile(FAKE_POLICY_PATH)
+                .policyPack(new PackReference("mit"))
+                .build();
+
+        assertThatThrownBy(() -> engine.run(config))
+                .isInstanceOf(LicenseCheckerConfigurationException.class)
+                .hasMessageContaining("policyFile")
+                .hasMessageContaining("policyPack");
+    }
+
+    @Test
+    void rejectsUnknownPolicyPackId() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("does-not-exist"))
+                .build();
+
+        assertThatThrownBy(() -> engine.run(config))
+                .isInstanceOf(LicenseCheckerConfigurationException.class)
+                .hasMessageContaining("does-not-exist");
+    }
+
+    @Test
+    void rejectsUnparseablePolicyPackVersion() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("mit", "not-a-number"))
+                .build();
+
+        assertThatThrownBy(() -> engine.run(config))
+                .isInstanceOf(LicenseCheckerConfigurationException.class)
+                .hasMessageContaining("not-a-number");
+    }
+
+    @Test
+    void resolvesAPinnedPolicyPackVersion() {
+        LicenseCheckEngine engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                .policyPack(new PackReference("mit", "1"))
+                .build();
+
+        EngineResult result = engine.run(config);
+
+        assertThat(result.getReportModel().getPolicyPackInfo().get().getVersion()).isEqualTo("1");
     }
 
     private static EvaluationStatus statusOf(EngineResult result, DependencyCoordinates coordinates) {

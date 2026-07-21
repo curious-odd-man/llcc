@@ -264,7 +264,7 @@ class DefaultPolicyEvaluatorTest {
                 .isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> evaluator.evaluate(depOf("lib"), null, REQUIREMENTS_EXAMPLE_POLICY))
                 .isInstanceOf(NullPointerException.class);
-        assertThatThrownBy(() -> evaluator.evaluate(depOf("lib"), Optional.empty(), null))
+        assertThatThrownBy(() -> evaluator.evaluate(depOf("lib"), Optional.empty(), (Policy) null))
                 .isInstanceOf(NullPointerException.class);
     }
 }

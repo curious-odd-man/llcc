@@ -21,6 +21,7 @@ public final class DependencyEvaluationResult {
     private final EvaluationStatus status;
     private final String matchedRule;
     private final String reason;
+    private final RuleAttribution attribution;
 
     public DependencyEvaluationResult(
             Dependency dependency,
@@ -29,11 +30,29 @@ public final class DependencyEvaluationResult {
             String matchedRule,
             String reason
     ) {
+        this(dependency, license, status, matchedRule, reason, null);
+    }
+
+    /**
+     * Full constructor, additionally carrying Policy Pack provenance
+     * (docs/implementation-plan-packs.md Phase 20). {@code attribution} is
+     * {@code null} for every flat-{@code Policy} evaluation — see
+     * {@link #getAttribution()}.
+     */
+    public DependencyEvaluationResult(
+            Dependency dependency,
+            License license,
+            EvaluationStatus status,
+            String matchedRule,
+            String reason,
+            RuleAttribution attribution
+    ) {
         this.dependency = Objects.requireNonNull(dependency, "dependency must not be null");
         this.license = license;
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.matchedRule = matchedRule;
         this.reason = Objects.requireNonNull(reason, "reason must not be null");
+        this.attribution = attribution;
     }
 
     public Dependency getDependency() {
@@ -70,6 +89,16 @@ public final class DependencyEvaluationResult {
         return reason;
     }
 
+    /**
+     * Provenance of this decision, if it was made against a Policy Pack
+     * (docs/implementation-plan-packs.md Phase 20) — which pack matched,
+     * whether it was inherited, and the author's reason text. Always
+     * {@link Optional#empty()} for flat-{@code Policy} evaluation.
+     */
+    public Optional<RuleAttribution> getAttribution() {
+        return Optional.ofNullable(attribution);
+    }
+
     @Override
     public String toString() {
         return status + " " + dependency.getCoordinates().toGav()
@@ -90,11 +119,12 @@ public final class DependencyEvaluationResult {
                 && Objects.equals(license, that.license)
                 && status == that.status
                 && Objects.equals(matchedRule, that.matchedRule)
-                && reason.equals(that.reason);
+                && reason.equals(that.reason)
+                && Objects.equals(attribution, that.attribution);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(dependency, license, status, matchedRule, reason);
+        return Objects.hash(dependency, license, status, matchedRule, reason, attribution);
     }
 }
