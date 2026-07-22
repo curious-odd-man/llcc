@@ -4,7 +4,7 @@ plugins {
 
 allprojects {
     group = "com.github.curious-odd-man.llc"
-    version = "0.2.0-SNAPSHOT"
+    version = "1.0.0"
 
     repositories {
         mavenCentral()
