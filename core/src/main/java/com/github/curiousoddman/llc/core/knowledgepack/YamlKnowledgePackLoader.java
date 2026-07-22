@@ -2,7 +2,7 @@ package com.github.curiousoddman.llc.core.knowledgepack;
 
 import com.github.curiousoddman.llc.core.spdx.DefaultSpdxExpressionParser;
 import com.github.curiousoddman.llc.core.spdx.SpdxExpressionParser;
-import com.github.curiousoddman.llc.core.spdx.SpdxExpressionSyntaxException;
+import com.github.curiousoddman.llc.core.utils.SpdxValidator;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.error.YAMLException;
 
@@ -18,6 +18,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
+
+import static com.github.curiousoddman.llc.core.utils.Utils.describeType;
+import static com.github.curiousoddman.llc.core.utils.Utils.readAliases;
+import static com.github.curiousoddman.llc.core.utils.Utils.readId;
+import static com.github.curiousoddman.llc.core.utils.Utils.validateSpdxSyntax;
 
 /**
  * Parses a Knowledge Pack YAML document (docs/knowledge-packs.md) into a
@@ -141,7 +147,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         readId(document, errors, builder);
         readVersion(document, errors, builder);
         readLicenses(document, errors, builder);
-        readAliases(document, errors, builder);
+        readAliases(spdxParser, document, errors, builder);
         readExpressions(document, errors, builder);
         readDetection(document, errors, builder);
         readDeprecated(document, errors, builder);
@@ -162,18 +168,6 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         }
     }
 
-    private void readId(Map<?, ?> document, List<String> errors, KnowledgePack.Builder builder) {
-        if (!document.containsKey("id")) {
-            return;
-        }
-        Object value = document.get("id");
-        if (!(value instanceof String) || ((String) value).trim()
-                                                          .isEmpty()) {
-            errors.add("'id' must be a non-empty string, but was " + describeType(value));
-            return;
-        }
-        builder.id(((String) value).trim());
-    }
 
     private void readVersion(Map<?, ?> document, List<String> errors, KnowledgePack.Builder builder) {
         if (!document.containsKey("version")) {
@@ -246,7 +240,19 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         return ok ? fact.build() : null;
     }
 
-    private boolean readOptionalString(Map<?, ?> map, String key, String licenseId, List<String> errors, java.util.function.Consumer<String> setter) {
+    private boolean readOptionalString(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<String> setter) {
+        return readOptionalString(map, key, licenseId, errors, setter, null);
+    }
+
+    private boolean readOptionalSpdxString(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<String> setter) {
+        readOptionalString(map, key, licenseId, errors, setter, (identifier, context, errors1) -> {
+            validateSpdxSyntax(spdxParser, identifier, context, errors1);
+            setter.accept(identifier);
+        });
+        return true;
+    }
+
+    private boolean readOptionalString(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<String> setter, SpdxValidator validator) {
         if (!map.containsKey(key)) {
             return true;
         }
@@ -255,28 +261,15 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                                                           .isEmpty()) {
             errors.add("'licenses['" + licenseId + "']." + key + "' must be a non-empty string, but was " + describeType(value));
             return false;
+        }
+        if (validator != null) {
+            validator.validate(((String) value).trim(), "licenses['" + licenseId + "']." + key, errors);
         }
         setter.accept(((String) value).trim());
         return true;
     }
 
-    private boolean readOptionalSpdxString(Map<?, ?> map, String key, String licenseId, List<String> errors, java.util.function.Consumer<String> setter) {
-        if (!map.containsKey(key)) {
-            return true;
-        }
-        Object value = map.get(key);
-        if (!(value instanceof String) || ((String) value).trim()
-                                                          .isEmpty()) {
-            errors.add("'licenses['" + licenseId + "']." + key + "' must be a non-empty string, but was " + describeType(value));
-            return false;
-        }
-        String identifier = ((String) value).trim();
-        validateSpdxSyntax(identifier, "licenses['" + licenseId + "']." + key, errors);
-        setter.accept(identifier);
-        return true;
-    }
-
-    private boolean readOptionalBoolean(Map<?, ?> map, String key, String licenseId, List<String> errors, java.util.function.Consumer<Boolean> setter) {
+    private boolean readOptionalBoolean(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<Boolean> setter) {
         if (!map.containsKey(key)) {
             return true;
         }
@@ -289,7 +282,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         return true;
     }
 
-    private boolean readOptionalCopyleft(Map<?, ?> map, String licenseId, List<String> errors, java.util.function.Consumer<Copyleft> setter) {
+    private boolean readOptionalCopyleft(Map<?, ?> map, String licenseId, List<String> errors, Consumer<Copyleft> setter) {
         if (!map.containsKey("copyleft")) {
             return true;
         }
@@ -307,7 +300,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         }
     }
 
-    private boolean readOptionalStringList(Map<?, ?> map, String key, String licenseId, List<String> errors, java.util.function.Consumer<List<String>> setter) {
+    private boolean readOptionalStringList(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<List<String>> setter) {
         if (!map.containsKey(key)) {
             return true;
         }
@@ -335,7 +328,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         return ok;
     }
 
-    private boolean readOptionalStringMap(Map<?, ?> map, String key, String licenseId, List<String> errors, java.util.function.Consumer<Map<String, String>> setter) {
+    private boolean readOptionalStringMap(Map<?, ?> map, String key, String licenseId, List<String> errors, Consumer<Map<String, String>> setter) {
         if (!map.containsKey(key)) {
             return true;
         }
@@ -369,37 +362,6 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         return ok;
     }
 
-    private void readAliases(Map<?, ?> document, List<String> errors, KnowledgePack.Builder builder) {
-        if (!document.containsKey("aliases")) {
-            return;
-        }
-        Object value = document.get("aliases");
-        if (!(value instanceof Map)) {
-            errors.add("'aliases' must be a mapping of label to SPDX identifier, but was " + describeType(value));
-            return;
-        }
-        Map<String, String> aliases = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey   = entry.getKey();
-            Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim()
-                                                                .isEmpty()) {
-                errors.add("Alias key '" + rawKey + "' must be a non-empty string");
-                continue;
-            }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim()
-                                                                    .isEmpty()) {
-                errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
-                continue;
-            }
-            String label  = (String) rawKey;
-            String target = ((String) rawValue).trim();
-            validateSpdxSyntax(target, "aliases['" + label + "']", errors);
-            aliases.put(label, target);
-        }
-        builder.aliases(aliases);
-    }
-
     private void readExpressions(Map<?, ?> document, List<String> errors, KnowledgePack.Builder builder) {
         if (!document.containsKey("expressions")) {
             return;
@@ -418,7 +380,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 continue;
             }
             String expression = ((String) rawKey).trim();
-            validateSpdxSyntax(expression, "expressions['" + expression + "']", errors);
+            validateSpdxSyntax(spdxParser, expression, "expressions['" + expression + "']", errors);
 
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
@@ -457,7 +419,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 continue;
             }
             String licenseId = ((String) rawKey).trim();
-            validateSpdxSyntax(licenseId, "detection['" + licenseId + "']", errors);
+            validateSpdxSyntax(spdxParser, licenseId, "detection['" + licenseId + "']", errors);
 
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
@@ -507,7 +469,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 continue;
             }
             String oldId = ((String) rawKey).trim();
-            validateSpdxSyntax(oldId, "deprecated['" + oldId + "']", errors);
+            validateSpdxSyntax(spdxParser, oldId, "deprecated['" + oldId + "']", errors);
 
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
@@ -521,36 +483,9 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 continue;
             }
             String replacement = ((String) replacementValue).trim();
-            validateSpdxSyntax(replacement, "deprecated['" + oldId + "'].replacement", errors);
+            validateSpdxSyntax(spdxParser, replacement, "deprecated['" + oldId + "'].replacement", errors);
             deprecated.put(oldId, replacement);
         }
         builder.deprecated(deprecated);
-    }
-
-    private void validateSpdxSyntax(String expression, String context, List<String> errors) {
-        try {
-            spdxParser.parse(expression);
-        } catch (SpdxExpressionSyntaxException e) {
-            errors.add("'" + context + "' ('" + expression + "') is not a valid SPDX license expression: " + e.getMessage());
-        }
-    }
-
-    private static String describeType(Object value) {
-        if (value == null) {
-            return "null";
-        }
-        if (value instanceof List) {
-            return "a list";
-        }
-        if (value instanceof Map) {
-            return "a mapping";
-        }
-        if (value instanceof Boolean) {
-            return "a boolean";
-        }
-        if (value instanceof Number) {
-            return "a number";
-        }
-        return "'" + value + "'";
     }
 }

@@ -8,8 +8,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.github.curiousoddman.llc.core.utils.Utils.collectVersionFiles;
 
 /**
  * A {@link PackSource} backed by plain files on disk, laid out exactly like
@@ -35,18 +36,7 @@ public final class FilesystemPackSource implements PackSource {
             return result;
         }
         try (Stream<Path> idDirs = Files.list(root)) {
-            for (Path idDir : idDirs.filter(Files::isDirectory)
-                                    .collect(Collectors.toList())) {
-                String id = idDir.getFileName()
-                                 .toString();
-                try (Stream<Path> versionFiles = Files.list(idDir)) {
-                    for (Path versionFile : versionFiles.filter(FilesystemPackSource::isYamlFile)
-                                                        .collect(Collectors.toList())) {
-                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName()
-                                                                                      .toString())));
-                    }
-                }
-            }
+            collectVersionFiles(idDirs, result);
         } catch (IOException e) {
             throw new PackSourceException("Could not list filesystem pack root: " + root, e);
         }
@@ -65,21 +55,5 @@ public final class FilesystemPackSource implements PackSource {
         } catch (IOException e) {
             throw new PackSourceException("Could not open pack file: " + file, e);
         }
-    }
-
-    private static boolean isYamlFile(Path path) {
-        String fileName = path.getFileName()
-                              .toString();
-        return fileName.endsWith(".yml") || fileName.endsWith(".yaml");
-    }
-
-    private static String stripYamlExtension(String fileName) {
-        if (fileName.endsWith(".yml")) {
-            return fileName.substring(0, fileName.length() - ".yml".length());
-        }
-        if (fileName.endsWith(".yaml")) {
-            return fileName.substring(0, fileName.length() - ".yaml".length());
-        }
-        return fileName;
     }
 }

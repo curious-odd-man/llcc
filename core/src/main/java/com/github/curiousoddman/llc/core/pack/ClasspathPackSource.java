@@ -14,8 +14,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
+import static com.github.curiousoddman.llc.core.utils.Utils.collectVersionFiles;
+import static com.github.curiousoddman.llc.core.utils.Utils.isYamlFile;
+import static com.github.curiousoddman.llc.core.utils.Utils.stripYamlExtension;
 
 /**
  * A {@link PackSource} backed by bundled classpath resources laid out as
@@ -102,23 +105,13 @@ public final class ClasspathPackSource implements PackSource {
             return result;
         }
         try (Stream<Path> idDirs = Files.list(rootDir)) {
-            for (Path idDir : idDirs.filter(Files::isDirectory)
-                                    .collect(Collectors.toList())) {
-                String id = idDir.getFileName()
-                                 .toString();
-                try (Stream<Path> versionFiles = Files.list(idDir)) {
-                    for (Path versionFile : versionFiles.filter(ClasspathPackSource::isYamlFile)
-                                                        .collect(Collectors.toList())) {
-                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName()
-                                                                                      .toString())));
-                    }
-                }
-            }
+            collectVersionFiles(idDirs, result);
         } catch (IOException e) {
             throw new PackSourceException("Could not list classpath resource directory: " + rootDir, e);
         }
         return result;
     }
+
 
     private List<PackIdentity> listUnderJar(URL root) {
         List<PackIdentity> result = new ArrayList<>();
@@ -166,24 +159,5 @@ public final class ClasspathPackSource implements PackSource {
             throw new PackSourceException("No such classpath pack resource: " + path);
         }
         return in;
-    }
-
-    private static boolean isYamlFile(Path path) {
-        return isYamlFile(path.getFileName()
-                              .toString());
-    }
-
-    private static boolean isYamlFile(String fileName) {
-        return fileName.endsWith(".yml") || fileName.endsWith(".yaml");
-    }
-
-    private static String stripYamlExtension(String fileName) {
-        if (fileName.endsWith(".yml")) {
-            return fileName.substring(0, fileName.length() - ".yml".length());
-        }
-        if (fileName.endsWith(".yaml")) {
-            return fileName.substring(0, fileName.length() - ".yaml".length());
-        }
-        return fileName;
     }
 }

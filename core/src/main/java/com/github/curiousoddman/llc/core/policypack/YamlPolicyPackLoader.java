@@ -21,6 +21,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import static com.github.curiousoddman.llc.core.utils.Utils.describeType;
+import static com.github.curiousoddman.llc.core.utils.Utils.readAliases;
+import static com.github.curiousoddman.llc.core.utils.Utils.readId;
+import static com.github.curiousoddman.llc.core.utils.Utils.validateSpdxSyntax;
+
 /**
  * Parses a Policy Pack YAML document (requirements-policy-packs.md §5, §7,
  * §9, §10, §11) into a validated, as-yet-unresolved {@link PolicyPack},
@@ -142,7 +147,7 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
         readExtends(document, errors, builder);
         readLicenses(document, errors, builder);
         readUnknown(document, errors, builder);
-        readAliases(document, errors, builder);
+        readAliases(spdxParser, document, errors, builder);
 
         if (!errors.isEmpty()) {
             throw new PolicyPackValidationException(sourceDescription, errors);
@@ -158,19 +163,6 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
                 errors.add("Unknown policy pack key '" + key + "'. Supported keys: " + String.join(", ", ALLOWED_TOP_LEVEL_KEYS));
             }
         }
-    }
-
-    private void readId(Map<?, ?> document, List<String> errors, PolicyPack.Builder builder) {
-        if (!document.containsKey("id")) {
-            return;
-        }
-        Object value = document.get("id");
-        if (!(value instanceof String) || ((String) value).trim()
-                                                          .isEmpty()) {
-            errors.add("'id' must be a non-empty string, but was " + describeType(value));
-            return;
-        }
-        builder.id(((String) value).trim());
     }
 
     private void readName(Map<?, ?> document, List<String> errors, PolicyPack.Builder builder) {
@@ -233,7 +225,7 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             return;
         }
         String parentId = ((String) value).trim();
-        validateSpdxSyntax(parentId, "extends", errors);
+        validateSpdxSyntax(spdxParser, parentId, "extends", errors);
         builder.extendsId(parentId);
     }
 
@@ -255,7 +247,7 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
                 continue;
             }
             String licenseId = (String) rawKey;
-            validateSpdxSyntax(licenseId, "licenses['" + licenseId + "']", errors);
+            validateSpdxSyntax(spdxParser, licenseId, "licenses['" + licenseId + "']", errors);
 
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
@@ -357,63 +349,5 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             default:
                 throw new IllegalArgumentException("must be one of: allow, warn, deny (got '" + raw + "')");
         }
-    }
-
-    private void readAliases(Map<?, ?> document, List<String> errors, PolicyPack.Builder builder) {
-        if (!document.containsKey("aliases")) {
-            return;
-        }
-        Object value = document.get("aliases");
-        if (!(value instanceof Map)) {
-            errors.add("'aliases' must be a mapping of label to SPDX identifier, but was " + describeType(value));
-            return;
-        }
-        Map<String, String> aliases = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey   = entry.getKey();
-            Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim()
-                                                                .isEmpty()) {
-                errors.add("Alias key '" + rawKey + "' must be a non-empty string");
-                continue;
-            }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim()
-                                                                    .isEmpty()) {
-                errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
-                continue;
-            }
-            String label  = (String) rawKey;
-            String target = ((String) rawValue).trim();
-            validateSpdxSyntax(target, "aliases['" + label + "']", errors);
-            aliases.put(label, target);
-        }
-        builder.aliases(aliases);
-    }
-
-    private void validateSpdxSyntax(String expression, String context, List<String> errors) {
-        try {
-            spdxParser.parse(expression);
-        } catch (SpdxExpressionSyntaxException e) {
-            errors.add("'" + context + "' ('" + expression + "') is not a valid SPDX license expression: " + e.getMessage());
-        }
-    }
-
-    private static String describeType(Object value) {
-        if (value == null) {
-            return "null";
-        }
-        if (value instanceof List) {
-            return "a list";
-        }
-        if (value instanceof Map) {
-            return "a mapping";
-        }
-        if (value instanceof Boolean) {
-            return "a boolean";
-        }
-        if (value instanceof Number) {
-            return "a number";
-        }
-        return "'" + value + "'";
     }
 }

@@ -1,6 +1,8 @@
 package com.github.curiousoddman.llc.core.policypack;
 
 import com.github.curiousoddman.llc.core.policy.UnknownLicenseAction;
+import com.github.curiousoddman.llc.core.utils.HasAliases;
+import com.github.curiousoddman.llc.core.utils.HasIdSetter;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -169,7 +171,7 @@ public final class PolicyPack {
         return Objects.hash(id, name, version, description, extendsId, licenses, unknown, aliases);
     }
 
-    public static final class Builder {
+    public static final class Builder implements HasIdSetter<Builder>, HasAliases<Builder> {
 
         private String                   id;
         private String                   name;

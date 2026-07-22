@@ -20,6 +20,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import static com.github.curiousoddman.llc.core.utils.Utils.describeType;
+import static com.github.curiousoddman.llc.core.utils.Utils.readAliases;
+import static com.github.curiousoddman.llc.core.utils.Utils.validateSpdxSyntax;
+
 /**
  * Parses a {@code licenses.yml} policy document (requirements.md §6.4,
  * §6.6; requirements-policy-packs.md §8 aliases) into a validated
@@ -124,7 +128,7 @@ public final class YamlPolicyLoader implements PolicyLoader {
         readLicenseList(document, "warn", errors, builder::warn);
         readUnknownAction(document, errors, builder);
         readOverrides(document, errors, builder);
-        readAliases(document, errors, builder);
+        readAliases(spdxParser, document, errors, builder);
 
         if (!errors.isEmpty()) {
             throw new PolicyValidationException(sourceDescription, errors);
@@ -153,7 +157,7 @@ public final class YamlPolicyLoader implements PolicyLoader {
             return;
         }
         String license = ((String) value).trim();
-        validateSpdxSyntax(license, "projectLicense", errors);
+        validateSpdxSyntax(spdxParser, license, "projectLicense", errors);
         builder.projectLicense(license);
     }
 
@@ -176,7 +180,7 @@ public final class YamlPolicyLoader implements PolicyLoader {
                 continue;
             }
             String identifier = ((String) entry).trim();
-            validateSpdxSyntax(identifier, key + "[" + i + "]", errors);
+            validateSpdxSyntax(spdxParser, identifier, key + "[" + i + "]", errors);
             entries.add(identifier);
         }
         setter.accept(entries);
@@ -252,45 +256,6 @@ public final class YamlPolicyLoader implements PolicyLoader {
         return null;
     }
 
-    private void readAliases(Map<?, ?> document, List<String> errors, Policy.Builder builder) {
-        if (!document.containsKey("aliases")) {
-            return;
-        }
-        Object value = document.get("aliases");
-        if (!(value instanceof Map)) {
-            errors.add("'aliases' must be a mapping of label to SPDX identifier, but was " + describeType(value));
-            return;
-        }
-        Map<String, String> aliases = new LinkedHashMap<>();
-        for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey   = entry.getKey();
-            Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim()
-                                                                .isEmpty()) {
-                errors.add("Alias key '" + rawKey + "' must be a non-empty string");
-                continue;
-            }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim()
-                                                                    .isEmpty()) {
-                errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
-                continue;
-            }
-            String label  = (String) rawKey;
-            String target = ((String) rawValue).trim();
-            validateSpdxSyntax(target, "aliases['" + label + "']", errors);
-            aliases.put(label, target);
-        }
-        builder.aliases(aliases);
-    }
-
-    private void validateSpdxSyntax(String expression, String context, List<String> errors) {
-        try {
-            spdxParser.parse(expression);
-        } catch (SpdxExpressionSyntaxException e) {
-            errors.add("'" + context + "' ('" + expression + "') is not a valid SPDX license expression: " + e.getMessage());
-        }
-    }
-
     private static boolean isValidGroupArtifactKey(String key) {
         int colon = key.indexOf(':');
         if (colon <= 0 || colon != key.lastIndexOf(':') || colon == key.length() - 1) {
@@ -301,24 +266,5 @@ public final class YamlPolicyLoader implements PolicyLoader {
                    .isEmpty() && !key.substring(colon + 1)
                                      .trim()
                                      .isEmpty();
-    }
-
-    private static String describeType(Object value) {
-        if (value == null) {
-            return "null";
-        }
-        if (value instanceof List) {
-            return "a list";
-        }
-        if (value instanceof Map) {
-            return "a mapping";
-        }
-        if (value instanceof Boolean) {
-            return "a boolean";
-        }
-        if (value instanceof Number) {
-            return "a number";
-        }
-        return "'" + value + "'";
     }
 }

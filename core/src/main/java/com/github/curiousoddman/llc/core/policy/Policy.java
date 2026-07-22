@@ -1,6 +1,7 @@
 package com.github.curiousoddman.llc.core.policy;
 
 import com.github.curiousoddman.llc.core.config.OverrideConfig;
+import com.github.curiousoddman.llc.core.utils.HasAliases;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -216,7 +217,7 @@ public final class Policy {
         return Objects.hash(projectLicense, allow, deny, warn, unknownAction, overrides, aliases);
     }
 
-    public static final class Builder {
+    public static final class Builder implements HasAliases<Builder> {
 
         private String                      projectLicense;
         private List<String>                allow         = Collections.emptyList();

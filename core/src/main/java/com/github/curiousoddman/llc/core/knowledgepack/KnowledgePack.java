@@ -1,5 +1,8 @@
 package com.github.curiousoddman.llc.core.knowledgepack;
 
+import com.github.curiousoddman.llc.core.utils.HasAliases;
+import com.github.curiousoddman.llc.core.utils.HasIdSetter;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -140,8 +143,7 @@ public final class KnowledgePack {
         return Objects.hash(id, version, licenses, aliases, expressions, detection, deprecated);
     }
 
-    public static final class Builder {
-
+    public static final class Builder implements HasIdSetter<Builder>, HasAliases<Builder> {
         private String                      id;
         private String                      version;
         private Map<String, LicenseFact>    licenses    = Collections.emptyMap();
