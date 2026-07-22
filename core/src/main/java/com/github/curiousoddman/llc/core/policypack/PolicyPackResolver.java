@@ -56,12 +56,6 @@ public final class PolicyPackResolver {
         PolicyPack current = pack;
         while (true) {
             String currentId = requireId(current, childToRoot.isEmpty() ? null : visitedIds.get(visitedIds.size() - 1));
-            if (visitedIds.contains(currentId)) {
-                List<String> cycle = new ArrayList<>(visitedIds);
-                cycle.add(currentId);
-                throw new PolicyPackValidationException(
-                        "Circular policy pack inheritance detected: " + String.join(" extends ", cycle));
-            }
             visitedIds.add(currentId);
             childToRoot.add(current);
 
@@ -69,6 +63,14 @@ public final class PolicyPackResolver {
             if (parentId.isEmpty()) {
                 break;
             }
+
+            if (visitedIds.contains(parentId.get())) {
+                List<String> cycle = new ArrayList<>(visitedIds);
+                cycle.add(parentId.get());
+                throw new PolicyPackValidationException(
+                        "Circular policy pack inheritance detected: " + String.join(" extends ", cycle));
+            }
+
             Optional<PolicyPack> parent = lookup.apply(parentId.get());
             if (parent.isEmpty()) {
                 throw new PolicyPackValidationException(

@@ -17,6 +17,8 @@ dependencies.
 - [Quick start](#quick-start)
 - [How it works](#how-it-works)
 - [Writing a policy](#writing-a-policy)
+- [Using a built-in Policy Pack](#using-a-built-in-policy-pack)
+- [Knowledge Packs](#knowledge-packs)
 - [Gradle configuration reference](#gradle-configuration-reference)
 - [Maven configuration reference](#maven-configuration-reference)
 - [Report formats](#report-formats)
@@ -110,11 +112,12 @@ Dependency Resolution → License Discovery → Policy Evaluation → Reports / 
    A manual `overrides:` entry (see below) isn't part of this discovery
    chain at all — it's applied afterwards, during policy evaluation, and
    always wins over whatever discovery found.
-3. **Policy evaluation** — the resolved license is checked against the
-   policy's `allow`/`deny`/`warn` lists (exact string match; a compound
+3. **Policy evaluation** — against either a hand-written policy file or a
+   [Policy Pack](#using-a-built-in-policy-pack): the resolved license is
+   checked against `allow`/`deny`/`warn` (exact string match; a compound
    expression like `"MIT OR Apache-2.0"` needs to appear in the policy
    verbatim — it isn't decomposed into its parts). No match falls back to
-   the policy's `unknown:` action.
+   an `unknown:` action.
 4. **Reports** — a stable, sorted `ReportModel` is rendered into every
    requested format. Console output always runs (it's what drives the
    build failure); JSON, XML, Markdown, and HTML are written to disk when
@@ -127,7 +130,11 @@ artifact") are build-tool-specific.
 
 ## Writing a policy
 
-A policy is a single YAML file (`licenses.yml` by default):
+A policy is a single YAML file (`licenses.yml` by default). This is the
+"bring your own policy" path — see
+[Using a built-in Policy Pack](#using-a-built-in-policy-pack) below for a
+one-line alternative that ships with organization-wide compatibility
+decisions already written and explained for you.
 
 ```yaml
 allow:
@@ -163,6 +170,101 @@ aliases:
 - `aliases` map exact, case-sensitive free-text strings (as they appear in
   a POM or Gradle metadata) to the SPDX identifier they mean.
 
+## Using a built-in Policy Pack
+
+A Policy Pack is a bundled, versioned, inheritable alternative to writing
+your own `licenses.yml` — each rule pairs an `allow`/`warn`/`deny`/`unknown`
+decision with the pack author's own explanation, and reports show which
+pack (and, if inherited, which ancestor pack) actually produced each
+decision.
+
+```kotlin
+licenseChecker {
+    policyPack.set("apache-2.0")   // instead of policyFile
+}
+```
+
+```xml
+<configuration>
+  <policyPack>apache-2.0</policyPack>   <!-- instead of <policyFile> -->
+</configuration>
+```
+
+`policyPack` and `policyFile` are mutually exclusive — set exactly one.
+Five built-in packs ship with the plugin: `mit`, `apache-2.0`,
+`bsd-2-clause`, `bsd-3-clause`, `mpl-2.0`. Each classifies the same 11
+licenses (MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, MPL-2.0, EPL-2.0,
+LGPL-2.1, LGPL-3.0, GPL-2.0, GPL-3.0, AGPL-3.0) relative to that pack's own
+project license — permissive licenses are allowed, other weak-copyleft
+licenses are warned on, and strong/network copyleft licenses are denied by
+default.
+
+Pin a specific version instead of the latest with `id@version`, e.g.
+`policyPack.set("apache-2.0@1")` / `<policyPack>apache-2.0@1</policyPack>`.
+
+### Writing your own Policy Pack
+
+An organization can publish its own Policy Pack that `extends` a built-in
+one, overriding or adding rules:
+
+```yaml
+id: acme-corp
+name: Acme Corp Compatibility Policy
+version: 1
+extends: apache-2.0
+
+licenses:
+  LGPL-3.0:
+    action: deny
+    reason: Company policy prohibits weak copyleft, stricter than the base Apache-2.0 policy.
+  Internal-Approved:
+    action: allow
+    reason: Pre-approved internal license for Acme-authored components.
+```
+
+A child pack's rule for a given license replaces the same rule inherited
+from a parent; anything the child doesn't override still applies from the
+parent. Every rule's `reason` is required — the whole point of a Policy
+Pack over a flat `licenses.yml` is that every decision comes with an
+explanation, not just a yes/no.
+
+**Facts vs. decisions.** A Policy Pack rule (`action` + `reason`) is a
+*decision* your organization made; it deliberately doesn't carry *facts*
+about the license itself (whether it's copyleft, OSI-approved, patent
+grant, and so on) — those live in a separate
+[Knowledge Pack](#knowledge-packs) instead. If you're writing a custom pack
+and want to explain *why* a license is treated a certain way, look up its
+facts in the bundled `spdx-core` Knowledge Pack (or your own) and put the
+reasoning into your rule's `reason:` text — don't try to encode
+"copyleft: strong" anywhere in a Policy Pack; that split is deliberate, not
+missing functionality.
+
+## Knowledge Packs
+
+A Knowledge Pack is a bundled database of **facts** about licenses — SPDX
+identifier, common free-text aliases, license family, OSI/FSF approval,
+copyleft strength, patent grant, obligations, reference links — and
+**never** an allow/deny decision. One ships built in, `spdx-core`, covering
+the same 11 licenses the built-in Policy Packs classify.
+
+Knowledge Packs currently do one concrete thing for you: supply the alias
+map ("Apache License 2.0" → `Apache-2.0`, "The MIT License" → `MIT`, and so
+on) that the [Policy Pack](#using-a-built-in-policy-pack) path uses to
+normalize free-text license names found in dependency metadata — the same
+job a flat policy's own `aliases:` table does for that path.
+
+```kotlin
+licenseChecker {
+    policyPack.set("apache-2.0")
+    knowledgePacks.set(listOf("acme-corp"))   // extra aliases layered on top of spdx-core
+}
+```
+
+Extra Knowledge Packs are distributed as a jar on the buildscript/plugin
+classpath with resources at `knowledge-packs/<id>/<version>.yml` — the same
+layout the bundled `spdx-core` pack itself uses. Has no effect on the
+`policyFile` path, which uses its own YAML-embedded `aliases:` instead.
+
 ## Gradle configuration reference
 
 All properties live under the `licenseChecker { }` extension block.
@@ -170,8 +272,10 @@ All properties live under the `licenseChecker { }` extension block.
 | Property | Type | Default | Notes |
 |---|---|---|---|
 | `projectLicense` | `Property<String>` | unset | Informational only in this version — not yet used in evaluation; reserved for a future project-vs-dependency compatibility check. |
-| `policyFile` | `RegularFileProperty` | `<project dir>/licenses.yml` | Required to exist — `checkLicenses` fails fast (a standard Gradle input-validation error) if it doesn't. |
-| `failOnUnknown` | `Property<Boolean>` | `false` | When `true`, forces every otherwise-`unknown` dependency to `FAIL`, regardless of what the policy's own `unknown:` says. |
+| `policyFile` | `RegularFileProperty` | `<project dir>/licenses.yml`, unless `policyPack` is set | Mutually exclusive with `policyPack` — setting one clears the other's default. Must resolve to an existing file, or `checkLicenses` fails with a clear configuration error. |
+| `policyPack` | `Property<String>` | unset | A built-in or published Policy Pack id, e.g. `"apache-2.0"`, or `"apache-2.0@1"` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`. |
+| `knowledgePacks` | `ListProperty<String>` | `[]` | Extra Knowledge Packs (same `"id"` / `"id@version"` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`. |
+| `failOnUnknown` | `Property<Boolean>` | `false` | When `true`, forces every otherwise-`unknown` dependency to `FAIL`, regardless of what the policy's (or pack's) own `unknown:` says. |
 | `includeScopes` | `ListProperty<String>` | `[]` (= all scopes) | One or more of `compile`, `runtime`, `test`, `provided`, `optional`. |
 | `excludeScopes` | `ListProperty<String>` | `[]` (= none excluded) | Same values as `includeScopes`. |
 | `reportFormats` | `ListProperty<String>` | `[]` | One or more of `json`, `xml`, `markdown` (or `md`), `html`. Console always runs in addition, whether or not it's listed. |
@@ -191,7 +295,9 @@ All parameters can be set via `<configuration>` or the matching
 | Parameter | Property | Default | Notes |
 |---|---|---|---|
 | `projectLicense` | `licenseChecker.projectLicense` | unset | Same "informational only" caveat as Gradle's. |
-| `policyFile` | `licenseChecker.policyFile` | `${project.basedir}/licenses.yml` | |
+| `policyFile` | `licenseChecker.policyFile` | unset | No longer defaults to `${project.basedir}/licenses.yml` — mutually exclusive with `policyPack`, and a fixed default would make `policyPack` impossible to use. Projects relying on the old default must now set `<policyFile>${project.basedir}/licenses.yml</policyFile>` explicitly, or switch to `<policyPack>`. |
+| `policyPack` | `licenseChecker.policyPack` | unset | A built-in or published Policy Pack id, e.g. `apache-2.0`, or `apache-2.0@1` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`. |
+| `knowledgePacks` | `licenseChecker.knowledgePacks` | empty | Extra Knowledge Packs (same `id` / `id@version` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`. |
 | `failOnUnknown` | `licenseChecker.failOnUnknown` | `false` | |
 | `includeScopes` | `licenseChecker.includeScopes` | empty (= all scopes) | |
 | `excludeScopes` | `licenseChecker.excludeScopes` | empty (= none excluded) | |
@@ -232,11 +338,21 @@ core/                          Build-tool-agnostic engine (Gradle module)
     discovery/                  The 5-source license discovery chain
     license/                     License / LicenseSource model
     spdx/                       Minimal hand-rolled SPDX expression parser
-    policy/                     Policy model + YAML loader
-    evaluation/                 Policy evaluation engine
+    policy/                     Flat Policy model + YAML loader (licenses.yml)
+    knowledgepack/               Knowledge Pack model, loader, registry (facts only)
+    policypack/                  Policy Pack model, loader, inheritance resolver,
+                                 registry, standalone validator (decisions only)
+    pack/                       Shared PackSource abstraction (classpath/filesystem)
+                                 used by both pack kinds for distribution
+    evaluation/                 Policy evaluation engine (PolicyDecisionSource
+                                 unifies the flat-Policy and Policy Pack paths)
     report/                     Report model + the 5 report generators
     engine/                     LicenseCheckEngine — ties everything together
     config/                     LicenseCheckerConfig, the shared config surface
+  src/main/resources/
+    knowledge-packs/spdx-core/   Bundled Knowledge Pack (11 licenses' facts)
+    policy-packs/                5 bundled Policy Packs (mit, apache-2.0,
+                                 bsd-2-clause, bsd-3-clause, mpl-2.0)
   src/testFixtures/java/…/core/fixtures/
                                 Shared fixture dependency roster + fake repo builder,
                                 reused by core's own tests and both plugins' functional tests
@@ -295,13 +411,19 @@ running `mvn verify`, exactly as above.
 
 ## Design decisions and known limitations
 
-A few deliberate v1 scope decisions, documented here so they're easy to
-find rather than buried in code comments:
+A few deliberate scope decisions, documented here so they're easy to find
+rather than buried in code comments:
 
-- **No bundled license-fact database.** Every license is discovered from the
-  dependency's own metadata at build time — there's no "Knowledge Pack" of
-  known-good answers for popular libraries (that's an explicitly
-  out-of-scope idea for a future version).
+- **Knowledge Packs are facts only, Policy Packs are decisions only.** A
+  Knowledge Pack (`spdx-core` built in) never contains an allow/deny
+  decision, enforced at the type level; a Policy Pack rule never carries
+  license facts like copyleft strength — see
+  ["Writing your own Policy Pack"](#writing-your-own-policy-pack)'s "Facts
+  vs. decisions" note. This split is deliberate, not a missing feature in
+  either direction.
+- **Policy Packs support flat rules only, not conditional ones.** A rule is
+  always `{license id: {action, reason}}` — there's no `when: {copyleft:
+  strong}`-style conditional matching against Knowledge Pack facts yet.
 - **No SBOM input.** Dependencies come from build-tool resolution only, not
   from a CycloneDX/SPDX document.
 - **Gradle Module Metadata license text isn't resolved.** Unlike a
@@ -310,8 +432,15 @@ find rather than buried in code comments:
   no equivalent single-artifact resolution path in the public Gradle API.
   POM, manifest, and bundled-license-file discovery all still work
   normally for Gradle projects.
-- **No online license metadata providers.** Everything resolves from
-  already-downloaded local artifacts; no extra network calls.
+- **No online license metadata providers, and no Maven-coordinate or
+  Git-repository Policy/Knowledge Pack distribution.** Everything resolves
+  from already-downloaded local artifacts or the classpath/filesystem; no
+  extra network calls. Extra packs ship as a jar on the classpath (see
+  [Knowledge Packs](#knowledge-packs)) or from a filesystem directory, not
+  from a remote coordinate.
 - **Compound SPDX expressions need an exact policy match.** `"MIT OR
   Apache-2.0"` in a policy's `allow:` list matches that exact compound
   expression, not `MIT` and `Apache-2.0` independently.
+
+See `docs/prompt2.md` for the fuller record of these and other decisions
+made while building Knowledge Pack/Policy Pack support.
