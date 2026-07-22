@@ -58,7 +58,7 @@ public final class ValidationProblem {
     }
 
     private final Category category;
-    private final String message;
+    private final String   message;
 
     public ValidationProblem(Category category, String message) {
         this.category = Objects.requireNonNull(category, "category must not be null");

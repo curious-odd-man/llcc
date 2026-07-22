@@ -22,11 +22,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class LicenseFileDiscoverySourceTest {
 
-    private final LicenseFileDiscoverySource source = new LicenseFileDiscoverySource();
-    private final Policy emptyPolicy = Policy.builder().build();
+    private final LicenseFileDiscoverySource source      = new LicenseFileDiscoverySource();
+    private final Policy                     emptyPolicy = Policy.builder()
+                                                                 .build();
 
     private static Dependency dep() {
-        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE)
+                         .build();
     }
 
     private static Path buildJar(Path dir, String entryName, String content) throws IOException {
@@ -50,20 +52,26 @@ class LicenseFileDiscoverySourceTest {
 
     @Test
     void findsAndMatchesRootLevelLicenseFile(@TempDir Path tempDir) throws IOException {
-        Path jar = buildJar(tempDir, "LICENSE", "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(jar).build();
+        Path                    jar     = buildJar(tempDir, "LICENSE", "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(jar)
+                                                                 .build();
 
         Optional<License> result = source.discover(context, emptyPolicy);
 
         assertThat(result).isPresent();
-        assertThat(result.get().getIdentifier()).isEqualTo("Apache-2.0");
-        assertThat(result.get().getSource()).isEqualTo(LicenseSource.LICENSE_FILE_SCAN);
+        assertThat(result.get()
+                         .getIdentifier()).isEqualTo("Apache-2.0");
+        assertThat(result.get()
+                         .getSource()).isEqualTo(LicenseSource.LICENSE_FILE_SCAN);
     }
 
     @Test
     void findsLicenseFileNestedUnderMetaInf(@TempDir Path tempDir) throws IOException {
-        Path jar = buildJar(tempDir, "META-INF/LICENSE.txt", "Permission is hereby granted, free of charge, to any person...");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(jar).build();
+        Path                    jar     = buildJar(tempDir, "META-INF/LICENSE.txt", "Permission is hereby granted, free of charge, to any person...");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(jar)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("MIT"));
@@ -71,8 +79,10 @@ class LicenseFileDiscoverySourceTest {
 
     @Test
     void matchesCopyingFileName(@TempDir Path tempDir) throws IOException {
-        Path jar = buildJar(tempDir, "COPYING", "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(jar).build();
+        Path                    jar     = buildJar(tempDir, "COPYING", "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(jar)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("GPL-3.0-only"));
@@ -80,23 +90,28 @@ class LicenseFileDiscoverySourceTest {
 
     @Test
     void jarWithNoLicenseEntryYieldsEmpty(@TempDir Path tempDir) throws IOException {
-        Path jar = buildJar(tempDir, "some/other/File.class", "not a license");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(jar).build();
+        Path                    jar     = buildJar(tempDir, "some/other/File.class", "not a license");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(jar)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }
 
     @Test
     void licenseFileWithUnrecognizedTextYieldsEmpty(@TempDir Path tempDir) throws IOException {
-        Path jar = buildJar(tempDir, "LICENSE", "Some totally custom license text nobody recognizes.");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(jar).build();
+        Path                    jar     = buildJar(tempDir, "LICENSE", "Some totally custom license text nobody recognizes.");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(jar)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }
 
     @Test
     void noArtifactFileYieldsEmpty() {
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }
@@ -107,15 +122,19 @@ class LicenseFileDiscoverySourceTest {
         try (OutputStream out = Files.newOutputStream(notAJar)) {
             out.write("this is not a zip file".getBytes(StandardCharsets.UTF_8));
         }
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(notAJar).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(notAJar)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }
 
     @Test
     void nonExistentFileYieldsEmptyRatherThanThrowing(@TempDir Path tempDir) {
-        Path missing = tempDir.resolve("does-not-exist.jar");
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).artifactFile(missing).build();
+        Path                    missing = tempDir.resolve("does-not-exist.jar");
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .artifactFile(missing)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }

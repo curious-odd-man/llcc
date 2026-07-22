@@ -33,13 +33,13 @@ import java.util.stream.Stream;
  */
 public final class ClasspathPackSource implements PackSource {
 
-    private final String resourceRoot;
+    private final String      resourceRoot;
     private final ClassLoader classLoader;
 
     /**
      * @param resourceRoot the classpath resource root, e.g.
-     *                      {@code "knowledge-packs"} or {@code "policy-packs"}
-     *                      — no leading or trailing slash
+     *                     {@code "knowledge-packs"} or {@code "policy-packs"}
+     *                     — no leading or trailing slash
      */
     public ClasspathPackSource(String resourceRoot) {
         this(resourceRoot, ClasspathPackSource.class.getClassLoader());
@@ -102,11 +102,15 @@ public final class ClasspathPackSource implements PackSource {
             return result;
         }
         try (Stream<Path> idDirs = Files.list(rootDir)) {
-            for (Path idDir : idDirs.filter(Files::isDirectory).collect(Collectors.toList())) {
-                String id = idDir.getFileName().toString();
+            for (Path idDir : idDirs.filter(Files::isDirectory)
+                                    .collect(Collectors.toList())) {
+                String id = idDir.getFileName()
+                                 .toString();
                 try (Stream<Path> versionFiles = Files.list(idDir)) {
-                    for (Path versionFile : versionFiles.filter(ClasspathPackSource::isYamlFile).collect(Collectors.toList())) {
-                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName().toString())));
+                    for (Path versionFile : versionFiles.filter(ClasspathPackSource::isYamlFile)
+                                                        .collect(Collectors.toList())) {
+                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName()
+                                                                                      .toString())));
                     }
                 }
             }
@@ -125,20 +129,22 @@ public final class ClasspathPackSource implements PackSource {
             }
             JarURLConnection jarConnection = (JarURLConnection) connection;
             try (JarFile jarFile = jarConnection.getJarFile()) {
-                String prefix = resourceRoot + "/";
+                String                prefix  = resourceRoot + "/";
                 Enumeration<JarEntry> entries = jarFile.entries();
                 while (entries.hasMoreElements()) {
                     JarEntry entry = entries.nextElement();
-                    if (entry.isDirectory() || !entry.getName().startsWith(prefix)) {
+                    if (entry.isDirectory() || !entry.getName()
+                                                     .startsWith(prefix)) {
                         continue;
                     }
-                    String remainder = entry.getName().substring(prefix.length());
+                    String remainder = entry.getName()
+                                            .substring(prefix.length());
                     // Expect exactly "<id>/<version>.yml" - one path separator, one .yml file.
                     int separator = remainder.indexOf('/');
                     if (separator < 0 || remainder.indexOf('/', separator + 1) >= 0) {
                         continue;
                     }
-                    String id = remainder.substring(0, separator);
+                    String id       = remainder.substring(0, separator);
                     String fileName = remainder.substring(separator + 1);
                     if (isYamlFile(fileName)) {
                         result.add(new PackIdentity(id, stripYamlExtension(fileName)));
@@ -154,8 +160,8 @@ public final class ClasspathPackSource implements PackSource {
     @Override
     public InputStream open(PackIdentity id) {
         Objects.requireNonNull(id, "id must not be null");
-        String path = resourceRoot + "/" + id.getId() + "/" + id.getVersion() + ".yml";
-        InputStream in = classLoader.getResourceAsStream(path);
+        String      path = resourceRoot + "/" + id.getId() + "/" + id.getVersion() + ".yml";
+        InputStream in   = classLoader.getResourceAsStream(path);
         if (in == null) {
             throw new PackSourceException("No such classpath pack resource: " + path);
         }
@@ -163,7 +169,8 @@ public final class ClasspathPackSource implements PackSource {
     }
 
     private static boolean isYamlFile(Path path) {
-        return isYamlFile(path.getFileName().toString());
+        return isYamlFile(path.getFileName()
+                              .toString());
     }
 
     private static boolean isYamlFile(String fileName) {

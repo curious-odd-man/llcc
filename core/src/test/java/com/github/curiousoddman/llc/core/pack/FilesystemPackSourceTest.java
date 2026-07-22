@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -91,8 +90,8 @@ class FilesystemPackSourceTest {
 
     @Test
     void openLatestThrowsWhenNoPackExistsForId(@TempDir Path root) {
-        FilesystemPackSource source = new FilesystemPackSource(root);
-        PackVersionResolver resolver = new PackVersionResolver(source);
+        FilesystemPackSource source   = new FilesystemPackSource(root);
+        PackVersionResolver  resolver = new PackVersionResolver(source);
 
         assertThatThrownBy(() -> resolver.openLatest("nonexistent"))
                 .isInstanceOf(PackSourceException.class);

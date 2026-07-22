@@ -9,8 +9,8 @@ import java.util.Objects;
 public final class SpdxToken {
 
     private final SpdxTokenType type;
-    private final String text;
-    private final int position;
+    private final String        text;
+    private final int           position;
 
     public SpdxToken(SpdxTokenType type, String text, int position) {
         this.type = Objects.requireNonNull(type, "type must not be null");

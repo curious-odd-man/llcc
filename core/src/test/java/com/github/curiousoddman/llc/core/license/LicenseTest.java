@@ -33,11 +33,12 @@ class LicenseTest {
 
     @Test
     void equalityIsValueBasedIncludingRawText() {
-        License a = new License("MIT", LicenseSource.JAR_MANIFEST, "MIT License");
-        License b = new License("MIT", LicenseSource.JAR_MANIFEST, "MIT License");
+        License a                = new License("MIT", LicenseSource.JAR_MANIFEST, "MIT License");
+        License b                = new License("MIT", LicenseSource.JAR_MANIFEST, "MIT License");
         License differentRawText = new License("MIT", LicenseSource.JAR_MANIFEST, "The MIT License");
 
-        assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
+        assertThat(a).isEqualTo(b)
+                     .hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(differentRawText);
     }
 

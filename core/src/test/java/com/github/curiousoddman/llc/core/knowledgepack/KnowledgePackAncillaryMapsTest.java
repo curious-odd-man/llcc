@@ -102,8 +102,10 @@ class KnowledgePackAncillaryMapsTest {
 
         KnowledgePack pack = loader.loadFromString(yaml, "<test>");
 
-        assertThat(pack.getDetection().get("MIT")).containsExactly("Permission is hereby granted");
-        assertThat(pack.getDetection().get("Apache-2.0"))
+        assertThat(pack.getDetection()
+                       .get("MIT")).containsExactly("Permission is hereby granted");
+        assertThat(pack.getDetection()
+                       .get("Apache-2.0"))
                 .containsExactly("Licensed under the Apache License, Version 2.0");
     }
 

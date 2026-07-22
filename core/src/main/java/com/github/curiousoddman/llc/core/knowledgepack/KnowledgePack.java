@@ -20,13 +20,13 @@ import java.util.Optional;
  */
 public final class KnowledgePack {
 
-    private final String id;
-    private final String version;
-    private final Map<String, LicenseFact> licenses;
-    private final Map<String, String> aliases;
+    private final String                      id;
+    private final String                      version;
+    private final Map<String, LicenseFact>    licenses;
+    private final Map<String, String>         aliases;
     private final Map<String, ExpressionKind> expressions;
-    private final Map<String, List<String>> detection;
-    private final Map<String, String> deprecated;
+    private final Map<String, List<String>>   detection;
+    private final Map<String, String>         deprecated;
 
     private KnowledgePack(Builder builder) {
         this.id = builder.id;
@@ -142,13 +142,13 @@ public final class KnowledgePack {
 
     public static final class Builder {
 
-        private String id;
-        private String version;
-        private Map<String, LicenseFact> licenses = Collections.emptyMap();
-        private Map<String, String> aliases = Collections.emptyMap();
+        private String                      id;
+        private String                      version;
+        private Map<String, LicenseFact>    licenses    = Collections.emptyMap();
+        private Map<String, String>         aliases     = Collections.emptyMap();
         private Map<String, ExpressionKind> expressions = Collections.emptyMap();
-        private Map<String, List<String>> detection = Collections.emptyMap();
-        private Map<String, String> deprecated = Collections.emptyMap();
+        private Map<String, List<String>>   detection   = Collections.emptyMap();
+        private Map<String, String>         deprecated  = Collections.emptyMap();
 
         private Builder() {
         }

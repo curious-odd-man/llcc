@@ -23,8 +23,8 @@ import java.util.Objects;
  */
 public final class SpdxTokenizer {
 
-    private static final String AND_KEYWORD = "AND";
-    private static final String OR_KEYWORD = "OR";
+    private static final String AND_KEYWORD  = "AND";
+    private static final String OR_KEYWORD   = "OR";
     private static final String WITH_KEYWORD = "WITH";
 
     private SpdxTokenizer() {
@@ -33,8 +33,8 @@ public final class SpdxTokenizer {
     public static List<SpdxToken> tokenize(String expression) {
         Objects.requireNonNull(expression, "expression must not be null");
         List<SpdxToken> tokens = new ArrayList<>();
-        int pos = 0;
-        int length = expression.length();
+        int             pos    = 0;
+        int             length = expression.length();
 
         while (pos < length) {
             char c = expression.charAt(pos);

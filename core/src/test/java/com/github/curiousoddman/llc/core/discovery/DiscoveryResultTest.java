@@ -15,7 +15,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DiscoveryResultTest {
 
     private static Dependency dep() {
-        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE)
+                         .build();
     }
 
     @Test
@@ -29,8 +30,8 @@ class DiscoveryResultTest {
 
     @Test
     void singleCandidateIsResolvedAndNeverConflicting() {
-        License license = new License("Apache-2.0", LicenseSource.MAVEN_POM);
-        DiscoveryResult result = new DiscoveryResult(dep(), List.of(license));
+        License         license = new License("Apache-2.0", LicenseSource.MAVEN_POM);
+        DiscoveryResult result  = new DiscoveryResult(dep(), List.of(license));
 
         assertThat(result.getResolvedLicense()).contains(license);
         assertThat(result.isConflicting()).isFalse();
@@ -38,8 +39,8 @@ class DiscoveryResultTest {
 
     @Test
     void firstCandidateWinsAsResolvedLicense() {
-        License first = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
-        License second = new License("MIT", LicenseSource.MAVEN_POM);
+        License         first  = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
+        License         second = new License("MIT", LicenseSource.MAVEN_POM);
         DiscoveryResult result = new DiscoveryResult(dep(), List.of(first, second));
 
         assertThat(result.getResolvedLicense()).contains(first);
@@ -47,8 +48,8 @@ class DiscoveryResultTest {
 
     @Test
     void agreeingCandidatesAreNotConflicting() {
-        License first = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
-        License second = new License("apache-2.0", LicenseSource.MAVEN_POM);
+        License         first  = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
+        License         second = new License("apache-2.0", LicenseSource.MAVEN_POM);
         DiscoveryResult result = new DiscoveryResult(dep(), List.of(first, second));
 
         assertThat(result.isConflicting()).isFalse();
@@ -56,8 +57,8 @@ class DiscoveryResultTest {
 
     @Test
     void disagreeingCandidatesAreConflicting() {
-        License first = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
-        License second = new License("GPL-3.0", LicenseSource.JAR_MANIFEST);
+        License         first  = new License("Apache-2.0", LicenseSource.SPDX_METADATA);
+        License         second = new License("GPL-3.0", LicenseSource.JAR_MANIFEST);
         DiscoveryResult result = new DiscoveryResult(dep(), List.of(first, second));
 
         assertThat(result.isConflicting()).isTrue();
@@ -66,8 +67,8 @@ class DiscoveryResultTest {
 
     @Test
     void describeCandidatesFormatsIdentifierAndSource() {
-        License license = new License("MIT", LicenseSource.JAR_MANIFEST);
-        DiscoveryResult result = new DiscoveryResult(dep(), List.of(license));
+        License         license = new License("MIT", LicenseSource.JAR_MANIFEST);
+        DiscoveryResult result  = new DiscoveryResult(dep(), List.of(license));
 
         assertThat(result.describeCandidates()).containsExactly("MIT (JAR_MANIFEST)");
     }
@@ -76,7 +77,8 @@ class DiscoveryResultTest {
     void candidatesListIsUnmodifiable() {
         DiscoveryResult result = new DiscoveryResult(dep(), List.of());
 
-        assertThatThrownBy(() -> result.getCandidates().add(new License("MIT", LicenseSource.MAVEN_POM)))
+        assertThatThrownBy(() -> result.getCandidates()
+                                       .add(new License("MIT", LicenseSource.MAVEN_POM)))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 }

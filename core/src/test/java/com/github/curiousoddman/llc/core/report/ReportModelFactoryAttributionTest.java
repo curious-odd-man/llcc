@@ -25,7 +25,8 @@ class ReportModelFactoryAttributionTest {
 
     @Test
     void mapsAttributionOntoTheReportEntry() {
-        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE).build();
+        Dependency      dependency  = Dependency.builder(FOO, DependencyScope.COMPILE)
+                                                .build();
         RuleAttribution attribution = new RuleAttribution("apache-2.0", "1", "parent-pack", "1", "Denied by policy.");
         DependencyEvaluationResult result = new DependencyEvaluationResult(
                 dependency, new License("GPL-3.0", LicenseSource.MAVEN_POM), EvaluationStatus.FAIL,
@@ -33,7 +34,10 @@ class ReportModelFactoryAttributionTest {
 
         ReportModel model = new ReportModelFactory().from(new EvaluationResult(List.of(result)));
 
-        ReportPolicyAttribution mapped = model.getEntries().get(0).getPolicyAttribution().orElseThrow();
+        ReportPolicyAttribution mapped = model.getEntries()
+                                              .get(0)
+                                              .getPolicyAttribution()
+                                              .orElseThrow();
         assertThat(mapped.getPolicyId()).isEqualTo("apache-2.0");
         assertThat(mapped.getPolicyVersion()).isEqualTo("1");
         assertThat(mapped.getMatchedPolicyId()).isEqualTo("parent-pack");
@@ -42,19 +46,23 @@ class ReportModelFactoryAttributionTest {
 
     @Test
     void entryHasNoAttributionWhenTheResultHasNone() {
-        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE).build();
+        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE)
+                                          .build();
         DependencyEvaluationResult result = new DependencyEvaluationResult(
                 dependency, new License("MIT", LicenseSource.MAVEN_POM), EvaluationStatus.PASS,
                 "allow:MIT", "Approved.");
 
         ReportModel model = new ReportModelFactory().from(new EvaluationResult(List.of(result)));
 
-        assertThat(model.getEntries().get(0).getPolicyAttribution()).isEmpty();
+        assertThat(model.getEntries()
+                        .get(0)
+                        .getPolicyAttribution()).isEmpty();
     }
 
     @Test
     void modelCarriesPolicyPackInfoWhenSupplied() {
-        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE).build();
+        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE)
+                                          .build();
         DependencyEvaluationResult result = new DependencyEvaluationResult(
                 dependency, new License("MIT", LicenseSource.MAVEN_POM), EvaluationStatus.PASS,
                 "allow:MIT", "Approved.");
@@ -67,7 +75,8 @@ class ReportModelFactoryAttributionTest {
 
     @Test
     void modelHasNoPolicyPackInfoForTheFlatPolicyPath() {
-        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE).build();
+        Dependency dependency = Dependency.builder(FOO, DependencyScope.COMPILE)
+                                          .build();
         DependencyEvaluationResult result = new DependencyEvaluationResult(
                 dependency, new License("MIT", LicenseSource.MAVEN_POM), EvaluationStatus.PASS,
                 "allow:MIT", "Approved.");

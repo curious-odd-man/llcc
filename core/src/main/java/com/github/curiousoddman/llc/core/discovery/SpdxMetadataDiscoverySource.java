@@ -59,9 +59,9 @@ public final class SpdxMetadataDiscoverySource implements LicenseDiscoverySource
 
     private Optional<License> tryParse(List<String> rawNames) {
         List<String> trimmed = rawNames.stream()
-                .map(name -> name == null ? "" : name.trim())
-                .filter(name -> !name.isEmpty())
-                .collect(Collectors.toList());
+                                       .map(name -> name == null ? "" : name.trim())
+                                       .filter(name -> !name.isEmpty())
+                                       .collect(Collectors.toList());
         if (trimmed.isEmpty()) {
             return Optional.empty();
         }

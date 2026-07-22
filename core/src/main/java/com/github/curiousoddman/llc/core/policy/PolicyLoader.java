@@ -12,9 +12,9 @@ public interface PolicyLoader {
 
     /**
      * @throws PolicyLoadException       if {@code policyFile} can't be read,
-     *                                    or its content isn't valid YAML
+     *                                   or its content isn't valid YAML
      * @throws PolicyValidationException if the YAML is well-formed but
-     *                                    doesn't conform to the policy schema
+     *                                   doesn't conform to the policy schema
      */
     Policy load(Path policyFile);
 

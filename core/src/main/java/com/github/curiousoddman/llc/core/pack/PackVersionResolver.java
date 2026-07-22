@@ -38,9 +38,11 @@ public final class PackVersionResolver {
      * in the underlying {@link PackSource}, per {@link #compareVersions}.
      */
     public Optional<PackIdentity> latest(String id) {
-        return source.list().stream()
-                .filter(identity -> identity.getId().equals(id))
-                .max(Comparator.comparing(PackIdentity::getVersion, PackVersionResolver::compareVersions));
+        return source.list()
+                     .stream()
+                     .filter(identity -> identity.getId()
+                                                 .equals(id))
+                     .max(Comparator.comparing(PackIdentity::getVersion, PackVersionResolver::compareVersions));
     }
 
     /**
@@ -63,17 +65,18 @@ public final class PackVersionResolver {
     public static int compareVersions(String a, String b) {
         String[] partsA = a.split("\\.", -1);
         String[] partsB = b.split("\\.", -1);
-        int length = Math.max(partsA.length, partsB.length);
+        int      length = Math.max(partsA.length, partsB.length);
         for (int i = 0; i < length; i++) {
-            String segmentA = i < partsA.length ? partsA[i] : "0";
-            String segmentB = i < partsB.length ? partsB[i] : "0";
+            String  segmentA = i < partsA.length ? partsA[i] : "0";
+            String  segmentB = i < partsB.length ? partsB[i] : "0";
             Integer numericA = tryParseInt(segmentA);
             Integer numericB = tryParseInt(segmentB);
-            int comparison;
+            int     comparison;
             if (numericA != null && numericB != null) {
                 comparison = Integer.compare(numericA, numericB);
             } else {
-                comparison = segmentA.toLowerCase(Locale.ROOT).compareTo(segmentB.toLowerCase(Locale.ROOT));
+                comparison = segmentA.toLowerCase(Locale.ROOT)
+                                     .compareTo(segmentB.toLowerCase(Locale.ROOT));
             }
             if (comparison != 0) {
                 return comparison;

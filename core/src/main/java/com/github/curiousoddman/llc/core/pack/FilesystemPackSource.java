@@ -35,11 +35,15 @@ public final class FilesystemPackSource implements PackSource {
             return result;
         }
         try (Stream<Path> idDirs = Files.list(root)) {
-            for (Path idDir : idDirs.filter(Files::isDirectory).collect(Collectors.toList())) {
-                String id = idDir.getFileName().toString();
+            for (Path idDir : idDirs.filter(Files::isDirectory)
+                                    .collect(Collectors.toList())) {
+                String id = idDir.getFileName()
+                                 .toString();
                 try (Stream<Path> versionFiles = Files.list(idDir)) {
-                    for (Path versionFile : versionFiles.filter(FilesystemPackSource::isYamlFile).collect(Collectors.toList())) {
-                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName().toString())));
+                    for (Path versionFile : versionFiles.filter(FilesystemPackSource::isYamlFile)
+                                                        .collect(Collectors.toList())) {
+                        result.add(new PackIdentity(id, stripYamlExtension(versionFile.getFileName()
+                                                                                      .toString())));
                     }
                 }
             }
@@ -52,7 +56,8 @@ public final class FilesystemPackSource implements PackSource {
     @Override
     public InputStream open(PackIdentity id) {
         Objects.requireNonNull(id, "id must not be null");
-        Path file = root.resolve(id.getId()).resolve(id.getVersion() + ".yml");
+        Path file = root.resolve(id.getId())
+                        .resolve(id.getVersion() + ".yml");
         try {
             return Files.newInputStream(file);
         } catch (NoSuchFileException e) {
@@ -63,7 +68,8 @@ public final class FilesystemPackSource implements PackSource {
     }
 
     private static boolean isYamlFile(Path path) {
-        String fileName = path.getFileName().toString();
+        String fileName = path.getFileName()
+                              .toString();
         return fileName.endsWith(".yml") || fileName.endsWith(".yaml");
     }
 

@@ -33,12 +33,13 @@ public enum Decision {
      * Parses the YAML scalar value of a rule's {@code action:} field.
      *
      * @throws IllegalArgumentException if {@code raw} doesn't match any
-     *                                   known decision; the message lists
-     *                                   the accepted values, for use
-     *                                   directly in a validation error.
+     *                                  known decision; the message lists
+     *                                  the accepted values, for use
+     *                                  directly in a validation error.
      */
     public static Decision fromYaml(String raw) {
-        String normalized = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw == null ? "" : raw.trim()
+                                                  .toLowerCase(Locale.ROOT);
         switch (normalized) {
             case "allow":
                 return ALLOW;

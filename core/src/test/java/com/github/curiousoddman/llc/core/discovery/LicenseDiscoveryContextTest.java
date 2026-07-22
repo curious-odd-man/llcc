@@ -16,12 +16,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LicenseDiscoveryContextTest {
 
     private static Dependency dep() {
-        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE)
+                         .build();
     }
 
     @Test
     void builderDefaultsToEmptyMetadata() {
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         assertThat(context.getPomLicenseNames()).isEmpty();
         assertThat(context.getGradleMetadataLicenseNames()).isEmpty();
@@ -33,11 +35,11 @@ class LicenseDiscoveryContextTest {
     void builderCapturesAllFields() {
         Path file = Paths.get("/tmp/lib-1.0.jar");
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .pomLicenseNames(List.of("Apache-2.0"))
-                .gradleMetadataLicenseNames(List.of("MIT"))
-                .manifestAttributes(Map.of("Bundle-License", "Apache-2.0"))
-                .artifactFile(file)
-                .build();
+                                                                 .pomLicenseNames(List.of("Apache-2.0"))
+                                                                 .gradleMetadataLicenseNames(List.of("MIT"))
+                                                                 .manifestAttributes(Map.of("Bundle-License", "Apache-2.0"))
+                                                                 .artifactFile(file)
+                                                                 .build();
 
         assertThat(context.getPomLicenseNames()).containsExactly("Apache-2.0");
         assertThat(context.getGradleMetadataLicenseNames()).containsExactly("MIT");
@@ -47,7 +49,8 @@ class LicenseDiscoveryContextTest {
 
     @Test
     void rejectsNullDependency() {
-        assertThatThrownBy(() -> LicenseDiscoveryContext.builder(null).build())
+        assertThatThrownBy(() -> LicenseDiscoveryContext.builder(null)
+                                                        .build())
                 .isInstanceOf(NullPointerException.class);
     }
 }

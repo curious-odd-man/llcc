@@ -33,8 +33,8 @@ public interface PackSource {
      * relying on list order.
      *
      * @throws PackSourceException if the source can't be enumerated (e.g.
-     *                              an I/O failure, or a malformed directory
-     *                              layout)
+     *                             an I/O failure, or a malformed directory
+     *                             layout)
      */
     List<PackIdentity> list();
 
@@ -43,7 +43,7 @@ public interface PackSource {
      * caller is responsible for closing the returned stream.
      *
      * @throws PackSourceException if {@code id} isn't available from this
-     *                              source, or its content can't be opened
+     *                             source, or its content can't be opened
      */
     InputStream open(PackIdentity id);
 }

@@ -41,8 +41,9 @@ class MavenLicenseDiscoveryContextFactoryTest {
         MavenLicenseDiscoveryContextFactory factory = new MavenLicenseDiscoveryContextFactory(project);
 
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
+                                          )
+                                          .build();
 
         LicenseDiscoveryContext context = factory.apply(dependency);
 
@@ -59,8 +60,9 @@ class MavenLicenseDiscoveryContextFactoryTest {
         MavenLicenseDiscoveryContextFactory factory = new MavenLicenseDiscoveryContextFactory(project);
 
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
+                                          )
+                                          .build();
 
         LicenseDiscoveryContext context = factory.apply(dependency);
 
@@ -78,8 +80,9 @@ class MavenLicenseDiscoveryContextFactoryTest {
 
         for (int i = 0; i < 3; i++) {
             Dependency dependency = Dependency.builder(
-                    new DependencyCoordinates("org.unknown", "not-a-dependency-" + i, "1.0.0"), DependencyScope.COMPILE
-            ).build();
+                                                      new DependencyCoordinates("org.unknown", "not-a-dependency-" + i, "1.0.0"), DependencyScope.COMPILE
+                                              )
+                                              .build();
 
             LicenseDiscoveryContext context = factory.apply(dependency);
 

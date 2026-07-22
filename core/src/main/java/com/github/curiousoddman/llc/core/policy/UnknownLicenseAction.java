@@ -41,12 +41,13 @@ public enum UnknownLicenseAction {
      * on overrides).
      *
      * @throws IllegalArgumentException if {@code raw} doesn't match any
-     *                                   known action; the message lists the
-     *                                   accepted values, for use directly in
-     *                                   a policy validation error.
+     *                                  known action; the message lists the
+     *                                  accepted values, for use directly in
+     *                                  a policy validation error.
      */
     public static UnknownLicenseAction fromYaml(String raw) {
-        String normalized = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw == null ? "" : raw.trim()
+                                                  .toLowerCase(Locale.ROOT);
         switch (normalized) {
             case "fail":
                 return FAIL;

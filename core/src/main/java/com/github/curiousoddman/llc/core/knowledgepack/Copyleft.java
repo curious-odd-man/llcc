@@ -31,12 +31,13 @@ public enum Copyleft {
      * Parses the YAML scalar value of a license's {@code copyleft:} field.
      *
      * @throws IllegalArgumentException if {@code raw} doesn't match any
-     *                                   known classification; the message
-     *                                   lists the accepted values, for use
-     *                                   directly in a validation error.
+     *                                  known classification; the message
+     *                                  lists the accepted values, for use
+     *                                  directly in a validation error.
      */
     public static Copyleft fromYaml(String raw) {
-        String normalized = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw == null ? "" : raw.trim()
+                                                  .toLowerCase(Locale.ROOT);
         switch (normalized) {
             case "none":
                 return NONE;

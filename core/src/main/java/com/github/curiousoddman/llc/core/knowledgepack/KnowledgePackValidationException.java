@@ -16,7 +16,7 @@ import java.util.Objects;
  */
 public class KnowledgePackValidationException extends RuntimeException {
 
-    private final String source;
+    private final String       source;
     private final List<String> errors;
 
     public KnowledgePackValidationException(String source, List<String> errors) {
@@ -30,9 +30,11 @@ public class KnowledgePackValidationException extends RuntimeException {
         if (errors.isEmpty()) {
             throw new IllegalArgumentException("errors must not be empty");
         }
-        StringBuilder message = new StringBuilder("Invalid knowledge pack in ").append(source).append(':');
+        StringBuilder message = new StringBuilder("Invalid knowledge pack in ").append(source)
+                                                                               .append(':');
         for (String error : errors) {
-            message.append("\n  - ").append(error);
+            message.append("\n  - ")
+                   .append(error);
         }
         return message.toString();
     }

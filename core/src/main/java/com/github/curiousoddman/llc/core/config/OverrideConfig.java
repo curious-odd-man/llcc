@@ -22,7 +22,7 @@ import java.util.Optional;
  */
 public final class OverrideConfig {
 
-    private final String license;
+    private final String  license;
     private final boolean ignore;
 
     public OverrideConfig(String license, boolean ignore) {

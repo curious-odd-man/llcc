@@ -28,7 +28,8 @@ class GradleLicenseDiscoveryContextFactoryTest {
 
     @Test
     void applyRejectsNullDependency() {
-        Project project = ProjectBuilder.builder().build();
+        Project                              project = ProjectBuilder.builder()
+                                                                     .build();
         GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
 
         assertThatThrownBy(() -> factory.apply(null)).isInstanceOf(NullPointerException.class);
@@ -36,11 +37,13 @@ class GradleLicenseDiscoveryContextFactoryTest {
 
     @Test
     void returnsEmptyContextWhenDependencyIsNotInAnyResolvableConfiguration() {
-        Project project = ProjectBuilder.builder().build();
+        Project                              project = ProjectBuilder.builder()
+                                                                     .build();
         GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("org.unknown", "not-a-dependency", "1.0.0"), DependencyScope.COMPILE
+                                          )
+                                          .build();
 
         LicenseDiscoveryContext context = factory.apply(dependency);
 
@@ -54,13 +57,15 @@ class GradleLicenseDiscoveryContextFactoryTest {
     void repeatedApplyCallsForDifferentDependenciesAllDegradeGracefully() {
         // Exercises the lazily-built, cached indexes (steps.md Phase 14 performance) across
         // multiple calls on the same factory instance, not just a single one-shot lookup.
-        Project project = ProjectBuilder.builder().build();
+        Project                              project = ProjectBuilder.builder()
+                                                                     .build();
         GradleLicenseDiscoveryContextFactory factory = new GradleLicenseDiscoveryContextFactory(project);
 
         for (int i = 0; i < 3; i++) {
             Dependency dependency = Dependency.builder(
-                    new DependencyCoordinates("org.unknown", "not-a-dependency-" + i, "1.0.0"), DependencyScope.COMPILE
-            ).build();
+                                                      new DependencyCoordinates("org.unknown", "not-a-dependency-" + i, "1.0.0"), DependencyScope.COMPILE
+                                              )
+                                              .build();
 
             LicenseDiscoveryContext context = factory.apply(dependency);
 

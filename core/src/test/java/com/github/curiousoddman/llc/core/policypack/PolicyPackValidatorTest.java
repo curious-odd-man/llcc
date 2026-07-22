@@ -28,7 +28,8 @@ class PolicyPackValidatorTest {
         List<ValidationProblem> problems = validator.validate("licenses: [MIT, Apache-2.0\n", "<test>");
 
         assertThat(problems).hasSize(1);
-        assertThat(problems.get(0).getCategory()).isEqualTo(ValidationProblem.Category.INVALID_YAML);
+        assertThat(problems.get(0)
+                           .getCategory()).isEqualTo(ValidationProblem.Category.INVALID_YAML);
     }
 
     @Test
@@ -68,8 +69,8 @@ class PolicyPackValidatorTest {
         List<ValidationProblem> problems = validator.validate(yaml, "<test>");
 
         long duplicateProblems = problems.stream()
-                .filter(p -> p.getCategory() == ValidationProblem.Category.DUPLICATE_RULE)
-                .count();
+                                         .filter(p -> p.getCategory() == ValidationProblem.Category.DUPLICATE_RULE)
+                                         .count();
         assertThat(duplicateProblems).isEqualTo(1);
     }
 
@@ -115,23 +116,31 @@ class PolicyPackValidatorTest {
         List<ValidationProblem> problems = validator.validate(yaml, "<test>", id -> Optional.empty());
 
         assertThat(problems).hasSize(1);
-        assertThat(problems.get(0).getCategory()).isEqualTo(ValidationProblem.Category.MISSING_PARENT);
-        assertThat(problems.get(0).getMessage()).contains("does-not-exist");
+        assertThat(problems.get(0)
+                           .getCategory()).isEqualTo(ValidationProblem.Category.MISSING_PARENT);
+        assertThat(problems.get(0)
+                           .getMessage()).contains("does-not-exist");
     }
 
     // --- §13 bullet: circular inheritance ------------------------------------------
 
     @Test
     void reportsCircularInheritance() {
-        String yaml = "id: a\nversion: 1\nextends: b\n";
-        PolicyPack b = PolicyPack.builder().id("b").version(1).extendsId("a").build();
+        String     yaml = "id: a\nversion: 1\nextends: b\n";
+        PolicyPack b    = PolicyPack.builder()
+                                    .id("b")
+                                    .version(1)
+                                    .extendsId("a")
+                                    .build();
 
         List<ValidationProblem> problems = validator.validate(yaml, "<test>",
                 id -> "b".equals(id) ? Optional.of(b) : Optional.empty());
 
         assertThat(problems).hasSize(1);
-        assertThat(problems.get(0).getCategory()).isEqualTo(ValidationProblem.Category.CIRCULAR_INHERITANCE);
-        assertThat(problems.get(0).getMessage()).contains("a extends b extends a");
+        assertThat(problems.get(0)
+                           .getCategory()).isEqualTo(ValidationProblem.Category.CIRCULAR_INHERITANCE);
+        assertThat(problems.get(0)
+                           .getMessage()).contains("a extends b extends a");
     }
 
     @Test
@@ -153,9 +162,10 @@ class PolicyPackValidatorTest {
 
         List<ValidationProblem> problems = validator.validate(yaml, "<test>");
 
-        assertThat(problems).extracting(ValidationProblem::getCategory).contains(
-                ValidationProblem.Category.UNSUPPORTED_DECISION_TYPE,
-                ValidationProblem.Category.DUPLICATE_RULE);
+        assertThat(problems).extracting(ValidationProblem::getCategory)
+                            .contains(
+                                    ValidationProblem.Category.UNSUPPORTED_DECISION_TYPE,
+                                    ValidationProblem.Category.DUPLICATE_RULE);
     }
 
     @Test
@@ -187,6 +197,7 @@ class PolicyPackValidatorTest {
         List<ValidationProblem> problems = validator.validate(missing);
 
         assertThat(problems).hasSize(1);
-        assertThat(problems.get(0).getCategory()).isEqualTo(ValidationProblem.Category.INVALID_YAML);
+        assertThat(problems.get(0)
+                           .getCategory()).isEqualTo(ValidationProblem.Category.INVALID_YAML);
     }
 }

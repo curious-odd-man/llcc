@@ -17,7 +17,7 @@ class SpdxExpressionNodesTest {
 
     @Test
     void licenseIdEqualityConsidersOrLaterFlag() {
-        LicenseIdExpression gpl = new LicenseIdExpression("GPL-2.0", false);
+        LicenseIdExpression gpl        = new LicenseIdExpression("GPL-2.0", false);
         LicenseIdExpression gplOrLater = new LicenseIdExpression("GPL-2.0", true);
 
         assertThat(gpl).isNotEqualTo(gplOrLater);
@@ -59,7 +59,8 @@ class SpdxExpressionNodesTest {
                 new LicenseIdExpression("Apache-2.0", false)
         );
 
-        assertThat(and.toString()).isEqualTo(and.toCanonicalString()).isEqualTo("MIT AND Apache-2.0");
+        assertThat(and.toString()).isEqualTo(and.toCanonicalString())
+                                  .isEqualTo("MIT AND Apache-2.0");
     }
 
     @Test

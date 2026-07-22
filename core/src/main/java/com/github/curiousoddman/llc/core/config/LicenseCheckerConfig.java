@@ -33,14 +33,14 @@ import java.util.Optional;
  */
 public final class LicenseCheckerConfig {
 
-    private final String projectLicense;
-    private final Path policyFile;
-    private final PackReference policyPack;
-    private final List<PackReference> knowledgePacks;
-    private final boolean failOnUnknown;
-    private final List<DependencyScope> includeScopes;
-    private final List<DependencyScope> excludeScopes;
-    private final List<String> reportFormats;
+    private final String                      projectLicense;
+    private final Path                        policyFile;
+    private final PackReference               policyPack;
+    private final List<PackReference>         knowledgePacks;
+    private final boolean                     failOnUnknown;
+    private final List<DependencyScope>       includeScopes;
+    private final List<DependencyScope>       excludeScopes;
+    private final List<String>                reportFormats;
     private final Map<String, OverrideConfig> overrides;
 
     private LicenseCheckerConfig(Builder builder) {
@@ -185,15 +185,15 @@ public final class LicenseCheckerConfig {
 
     public static final class Builder {
 
-        private String projectLicense;
-        private Path policyFile;
-        private PackReference policyPack;
-        private List<PackReference> knowledgePacks = Collections.emptyList();
-        private boolean failOnUnknown;
-        private List<DependencyScope> includeScopes = Collections.emptyList();
-        private List<DependencyScope> excludeScopes = Collections.emptyList();
-        private List<String> reportFormats = Collections.emptyList();
-        private Map<String, OverrideConfig> overrides = Collections.emptyMap();
+        private String                      projectLicense;
+        private Path                        policyFile;
+        private PackReference               policyPack;
+        private List<PackReference>         knowledgePacks = Collections.emptyList();
+        private boolean                     failOnUnknown;
+        private List<DependencyScope>       includeScopes  = Collections.emptyList();
+        private List<DependencyScope>       excludeScopes  = Collections.emptyList();
+        private List<String>                reportFormats  = Collections.emptyList();
+        private Map<String, OverrideConfig> overrides      = Collections.emptyMap();
 
         private Builder() {
         }

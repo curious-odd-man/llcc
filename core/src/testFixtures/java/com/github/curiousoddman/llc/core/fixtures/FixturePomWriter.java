@@ -32,16 +32,28 @@ public final class FixturePomWriter {
         xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         xml.append("<project xmlns=\"http://maven.apache.org/POM/4.0.0\">\n");
         xml.append("  <modelVersion>4.0.0</modelVersion>\n");
-        xml.append("  <groupId>").append(fixture.getCoordinates().getGroupId()).append("</groupId>\n");
-        xml.append("  <artifactId>").append(fixture.getCoordinates().getArtifactId()).append("</artifactId>\n");
-        xml.append("  <version>").append(fixture.getCoordinates().getVersion()).append("</version>\n");
+        xml.append("  <groupId>")
+           .append(fixture.getCoordinates()
+                          .getGroupId())
+           .append("</groupId>\n");
+        xml.append("  <artifactId>")
+           .append(fixture.getCoordinates()
+                          .getArtifactId())
+           .append("</artifactId>\n");
+        xml.append("  <version>")
+           .append(fixture.getCoordinates()
+                          .getVersion())
+           .append("</version>\n");
         xml.append("  <packaging>jar</packaging>\n");
 
-        if (!fixture.getPomLicenseNames().isEmpty()) {
+        if (!fixture.getPomLicenseNames()
+                    .isEmpty()) {
             xml.append("  <licenses>\n");
             for (String name : fixture.getPomLicenseNames()) {
                 xml.append("    <license>\n");
-                xml.append("      <name>").append(escapeXml(name)).append("</name>\n");
+                xml.append("      <name>")
+                   .append(escapeXml(name))
+                   .append("</name>\n");
                 xml.append("    </license>\n");
             }
             xml.append("  </licenses>\n");
@@ -52,6 +64,8 @@ public final class FixturePomWriter {
     }
 
     private static String escapeXml(String value) {
-        return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        return value.replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;");
     }
 }

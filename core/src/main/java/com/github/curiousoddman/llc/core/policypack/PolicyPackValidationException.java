@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 public class PolicyPackValidationException extends RuntimeException {
 
-    private final String source;
+    private final String       source;
     private final List<String> errors;
 
     /**
@@ -52,9 +52,11 @@ public class PolicyPackValidationException extends RuntimeException {
         if (errors.isEmpty()) {
             throw new IllegalArgumentException("errors must not be empty");
         }
-        StringBuilder message = new StringBuilder("Invalid policy pack in ").append(source).append(':');
+        StringBuilder message = new StringBuilder("Invalid policy pack in ").append(source)
+                                                                            .append(':');
         for (String error : errors) {
-            message.append("\n  - ").append(error);
+            message.append("\n  - ")
+                   .append(error);
         }
         return message.toString();
     }

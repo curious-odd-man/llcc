@@ -16,13 +16,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class GradleConfigMapperTest {
 
-    private Project project;
+    private Project                 project;
     private LicenseCheckerExtension extension;
 
     @BeforeEach
     void setUp() {
-        project = ProjectBuilder.builder().build();
-        extension = project.getExtensions().create("licenseChecker", LicenseCheckerExtension.class);
+        project = ProjectBuilder.builder()
+                                .build();
+        extension = project.getExtensions()
+                           .create("licenseChecker", LicenseCheckerExtension.class);
     }
 
     @Test
@@ -39,12 +41,18 @@ class GradleConfigMapperTest {
 
     @Test
     void mapsEveryPropertyWhenSet() {
-        extension.getProjectLicense().set("Apache-2.0");
-        extension.getFailOnUnknown().set(true);
-        extension.getIncludeScopes().set(List.of("compile", "runtime"));
-        extension.getExcludeScopes().set(List.of("test"));
-        extension.getReportFormats().set(List.of("json", "html"));
-        extension.getPolicyFile().set(project.file("licenses.yml"));
+        extension.getProjectLicense()
+                 .set("Apache-2.0");
+        extension.getFailOnUnknown()
+                 .set(true);
+        extension.getIncludeScopes()
+                 .set(List.of("compile", "runtime"));
+        extension.getExcludeScopes()
+                 .set(List.of("test"));
+        extension.getReportFormats()
+                 .set(List.of("json", "html"));
+        extension.getPolicyFile()
+                 .set(project.file("licenses.yml"));
 
         LicenseCheckerConfig config = GradleConfigMapper.toConfig(extension);
 
@@ -53,12 +61,14 @@ class GradleConfigMapperTest {
         assertThat(config.getIncludeScopes()).containsExactly(DependencyScope.COMPILE, DependencyScope.RUNTIME);
         assertThat(config.getExcludeScopes()).containsExactly(DependencyScope.TEST);
         assertThat(config.getReportFormats()).containsExactly("json", "html");
-        assertThat(config.getPolicyFile()).contains(project.file("licenses.yml").toPath());
+        assertThat(config.getPolicyFile()).contains(project.file("licenses.yml")
+                                                           .toPath());
     }
 
     @Test
     void throwsConfigurationExceptionForInvalidScope() {
-        extension.getIncludeScopes().set(List.of("system"));
+        extension.getIncludeScopes()
+                 .set(List.of("system"));
 
         assertThatThrownBy(() -> GradleConfigMapper.toConfig(extension))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -68,8 +78,10 @@ class GradleConfigMapperTest {
 
     @Test
     void policyFileMapsToAbsolutePath() {
-        Path expected = project.file("custom-policy.yml").toPath();
-        extension.getPolicyFile().set(project.file("custom-policy.yml"));
+        Path expected = project.file("custom-policy.yml")
+                               .toPath();
+        extension.getPolicyFile()
+                 .set(project.file("custom-policy.yml"));
 
         LicenseCheckerConfig config = GradleConfigMapper.toConfig(extension);
 
@@ -123,8 +135,10 @@ class GradleConfigMapperTest {
 
     @Test
     void extensionMapsPolicyPackAndKnowledgePacks() {
-        extension.getPolicyPack().set("apache-2.0@1");
-        extension.getKnowledgePacks().set(List.of("acme-corp", "other-org@2"));
+        extension.getPolicyPack()
+                 .set("apache-2.0@1");
+        extension.getKnowledgePacks()
+                 .set(List.of("acme-corp", "other-org@2"));
 
         LicenseCheckerConfig config = GradleConfigMapper.toConfig(extension);
 

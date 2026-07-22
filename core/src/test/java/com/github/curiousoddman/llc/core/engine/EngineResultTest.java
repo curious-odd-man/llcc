@@ -17,8 +17,8 @@ class EngineResultTest {
     @Test
     void exposesRenderedReportsByFormat() {
         EvaluationResult evaluationResult = new EvaluationResult(List.of());
-        ReportModel reportModel = ReportModelFactory.createDefault(evaluationResult);
-        EngineResult result = new EngineResult(evaluationResult, reportModel, Map.of(ReportFormat.CONSOLE, "hello"));
+        ReportModel      reportModel      = ReportModelFactory.createDefault(evaluationResult);
+        EngineResult     result           = new EngineResult(evaluationResult, reportModel, Map.of(ReportFormat.CONSOLE, "hello"));
 
         assertThat(result.getRenderedReport(ReportFormat.CONSOLE)).contains("hello");
         assertThat(result.getRenderedReport(ReportFormat.JSON)).isEmpty();
@@ -27,8 +27,8 @@ class EngineResultTest {
     @Test
     void hasFailuresDelegatesToEvaluationResult() {
         EvaluationResult evaluationResult = new EvaluationResult(List.of());
-        ReportModel reportModel = ReportModelFactory.createDefault(evaluationResult);
-        EngineResult result = new EngineResult(evaluationResult, reportModel, Map.of());
+        ReportModel      reportModel      = ReportModelFactory.createDefault(evaluationResult);
+        EngineResult     result           = new EngineResult(evaluationResult, reportModel, Map.of());
 
         assertThat(result.hasFailures()).isFalse();
     }
@@ -36,17 +36,18 @@ class EngineResultTest {
     @Test
     void renderedReportsMapIsUnmodifiable() {
         EvaluationResult evaluationResult = new EvaluationResult(List.of());
-        ReportModel reportModel = ReportModelFactory.createDefault(evaluationResult);
-        EngineResult result = new EngineResult(evaluationResult, reportModel, Map.of(ReportFormat.CONSOLE, "hello"));
+        ReportModel      reportModel      = ReportModelFactory.createDefault(evaluationResult);
+        EngineResult     result           = new EngineResult(evaluationResult, reportModel, Map.of(ReportFormat.CONSOLE, "hello"));
 
-        assertThatThrownBy(() -> result.getRenderedReports().put(ReportFormat.JSON, "oops"))
+        assertThatThrownBy(() -> result.getRenderedReports()
+                                       .put(ReportFormat.JSON, "oops"))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
     void constructorRejectsNulls() {
         EvaluationResult evaluationResult = new EvaluationResult(List.of());
-        ReportModel reportModel = ReportModelFactory.createDefault(evaluationResult);
+        ReportModel      reportModel      = ReportModelFactory.createDefault(evaluationResult);
 
         assertThatThrownBy(() -> new EngineResult(null, reportModel, Map.of()))
                 .isInstanceOf(NullPointerException.class);

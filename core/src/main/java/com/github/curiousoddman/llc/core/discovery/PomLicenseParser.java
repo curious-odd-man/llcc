@@ -60,19 +60,21 @@ public final class PomLicenseParser {
             factory.setXIncludeAware(false);
             factory.setExpandEntityReferences(false);
 
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document document = builder.parse(pomContent);
+            DocumentBuilder builder  = factory.newDocumentBuilder();
+            Document        document = builder.parse(pomContent);
 
-            List<String> names = new ArrayList<>();
-            NodeList licenseElements = document.getElementsByTagName("license");
+            List<String> names           = new ArrayList<>();
+            NodeList     licenseElements = document.getElementsByTagName("license");
             for (int i = 0; i < licenseElements.getLength(); i++) {
-                Element license = (Element) licenseElements.item(i);
+                Element  license      = (Element) licenseElements.item(i);
                 NodeList nameElements = license.getElementsByTagName("name");
                 if (nameElements.getLength() == 0) {
                     continue;
                 }
-                String text = nameElements.item(0).getTextContent();
-                if (text != null && !text.trim().isEmpty()) {
+                String text = nameElements.item(0)
+                                          .getTextContent();
+                if (text != null && !text.trim()
+                                         .isEmpty()) {
                     names.add(text.trim());
                 }
             }

@@ -37,8 +37,8 @@ import java.util.Optional;
  */
 public final class PolicyPackDecisionSource implements PolicyDecisionSource {
 
-    private final ResolvedPolicyPack resolved;
-    private final PackIdentity policyIdentity;
+    private final ResolvedPolicyPack        resolved;
+    private final PackIdentity              policyIdentity;
     private final Map<String, ResolvedRule> licensesByLowercaseKey;
 
     public PolicyPackDecisionSource(ResolvedPolicyPack resolved) {
@@ -50,8 +50,10 @@ public final class PolicyPackDecisionSource implements PolicyDecisionSource {
         this.policyIdentity = lineage.get(lineage.size() - 1);
 
         Map<String, ResolvedRule> byLowercaseKey = new LinkedHashMap<>();
-        for (Map.Entry<String, ResolvedRule> entry : resolved.getLicenses().entrySet()) {
-            byLowercaseKey.put(entry.getKey().toLowerCase(Locale.ROOT), entry.getValue());
+        for (Map.Entry<String, ResolvedRule> entry : resolved.getLicenses()
+                                                             .entrySet()) {
+            byLowercaseKey.put(entry.getKey()
+                                    .toLowerCase(Locale.ROOT), entry.getValue());
         }
         this.licensesByLowercaseKey = Collections.unmodifiableMap(byLowercaseKey);
     }
@@ -73,17 +75,23 @@ public final class PolicyPackDecisionSource implements PolicyDecisionSource {
 
     @Override
     public boolean isAllowed(String licenseIdentifier) {
-        return ruleFor(licenseIdentifier).map(rule -> rule.getRule().getAction() == Decision.ALLOW).orElse(false);
+        return ruleFor(licenseIdentifier).map(rule -> rule.getRule()
+                                                          .getAction() == Decision.ALLOW)
+                                         .orElse(false);
     }
 
     @Override
     public boolean isDenied(String licenseIdentifier) {
-        return ruleFor(licenseIdentifier).map(rule -> rule.getRule().getAction() == Decision.DENY).orElse(false);
+        return ruleFor(licenseIdentifier).map(rule -> rule.getRule()
+                                                          .getAction() == Decision.DENY)
+                                         .orElse(false);
     }
 
     @Override
     public boolean isWarned(String licenseIdentifier) {
-        return ruleFor(licenseIdentifier).map(rule -> rule.getRule().getAction() == Decision.WARN).orElse(false);
+        return ruleFor(licenseIdentifier).map(rule -> rule.getRule()
+                                                          .getAction() == Decision.WARN)
+                                         .orElse(false);
     }
 
     @Override
@@ -96,7 +104,8 @@ public final class PolicyPackDecisionSource implements PolicyDecisionSource {
         if (rawLicenseName == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(resolved.getAliases().get(rawLicenseName));
+        return Optional.ofNullable(resolved.getAliases()
+                                           .get(rawLicenseName));
     }
 
     @Override
@@ -109,9 +118,12 @@ public final class PolicyPackDecisionSource implements PolicyDecisionSource {
         return ruleFor(licenseIdentifier).map(rule -> new RuleAttribution(
                 policyIdentity.getId(),
                 String.valueOf(policyIdentity.getVersion()),
-                rule.getSource().getId(),
-                String.valueOf(rule.getSource().getVersion()),
-                rule.getRule().getReason()
+                rule.getSource()
+                    .getId(),
+                String.valueOf(rule.getSource()
+                                   .getVersion()),
+                rule.getRule()
+                    .getReason()
         ));
     }
 

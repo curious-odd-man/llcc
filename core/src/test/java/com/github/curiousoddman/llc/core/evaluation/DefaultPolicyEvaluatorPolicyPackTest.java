@@ -32,8 +32,9 @@ class DefaultPolicyEvaluatorPolicyPackTest {
 
     private static Dependency depOf(String artifactId) {
         return Dependency.builder(
-                new DependencyCoordinates("com.example", artifactId, "1.0.0"), DependencyScope.COMPILE
-        ).build();
+                                 new DependencyCoordinates("com.example", artifactId, "1.0.0"), DependencyScope.COMPILE
+                         )
+                         .build();
     }
 
     private static License license(String identifier) {
@@ -48,9 +49,10 @@ class DefaultPolicyEvaluatorPolicyPackTest {
     @Test
     void deniedLicenseUsesThePackAuthoredReasonNotGeneratedText() {
         PolicyPack pack = PolicyPack.builder()
-                .id("test").version(1)
-                .licenses(Map.of("GPL-3.0", LicenseRule.of(Decision.DENY, "Denied because reasons.")))
-                .build();
+                                    .id("test")
+                                    .version(1)
+                                    .licenses(Map.of("GPL-3.0", LicenseRule.of(Decision.DENY, "Denied because reasons.")))
+                                    .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(
                 depOf("lib"), Optional.of(license("GPL-3.0")), sourceFor(pack));
@@ -58,18 +60,21 @@ class DefaultPolicyEvaluatorPolicyPackTest {
         assertThat(result.getStatus()).isEqualTo(EvaluationStatus.FAIL);
         assertThat(result.getReason()).isEqualTo("Denied because reasons.");
         assertThat(result.getAttribution()).isPresent();
-        assertThat(result.getAttribution().get().getPolicyId()).isEqualTo("test");
+        assertThat(result.getAttribution()
+                         .get()
+                         .getPolicyId()).isEqualTo("test");
     }
 
     @Test
     void allowedAndWarnedLicensesAlsoCarryAttributionAndAuthoredReason() {
         PolicyPack pack = PolicyPack.builder()
-                .id("test").version(1)
-                .licenses(Map.of(
-                        "MIT", LicenseRule.of(Decision.ALLOW, "Fine to use."),
-                        "MPL-2.0", LicenseRule.of(Decision.WARN, "Review before use.")
-                ))
-                .build();
+                                    .id("test")
+                                    .version(1)
+                                    .licenses(Map.of(
+                                            "MIT", LicenseRule.of(Decision.ALLOW, "Fine to use."),
+                                            "MPL-2.0", LicenseRule.of(Decision.WARN, "Review before use.")
+                                    ))
+                                    .build();
         PolicyPackDecisionSource source = sourceFor(pack);
 
         DependencyEvaluationResult allowed = evaluator.evaluate(depOf("a"), Optional.of(license("MIT")), source);
@@ -84,7 +89,10 @@ class DefaultPolicyEvaluatorPolicyPackTest {
 
     @Test
     void unmatchedLicenseFallsBackToTheUnknownActionWithGeneratedReason() {
-        PolicyPack pack = PolicyPack.builder().id("test").version(1).build(); // no rules at all
+        PolicyPack               pack   = PolicyPack.builder()
+                                                    .id("test")
+                                                    .version(1)
+                                                    .build(); // no rules at all
         PolicyPackDecisionSource source = sourceFor(pack); // unknown defaults to UNKNOWN
 
         DependencyEvaluationResult result = evaluator.evaluate(
@@ -98,9 +106,10 @@ class DefaultPolicyEvaluatorPolicyPackTest {
     @Test
     void explicitUnknownDecisionUsesTheFallbackStatusButThePerLicenseAuthoredReason() {
         PolicyPack pack = PolicyPack.builder()
-                .id("test").version(1)
-                .licenses(Map.of("Some-License", LicenseRule.of(Decision.UNKNOWN, "Not yet classified by legal.")))
-                .build();
+                                    .id("test")
+                                    .version(1)
+                                    .licenses(Map.of("Some-License", LicenseRule.of(Decision.UNKNOWN, "Not yet classified by legal.")))
+                                    .build();
         PolicyPackDecisionSource source = sourceFor(pack); // unknown action defaults to UNKNOWN
 
         DependencyEvaluationResult result = evaluator.evaluate(
@@ -115,7 +124,10 @@ class DefaultPolicyEvaluatorPolicyPackTest {
 
     @Test
     void noLicenseDiscoveredStillWorksAgainstAPolicyPackSource() {
-        PolicyPack pack = PolicyPack.builder().id("test").version(1).build();
+        PolicyPack               pack   = PolicyPack.builder()
+                                                    .id("test")
+                                                    .version(1)
+                                                    .build();
         PolicyPackDecisionSource source = sourceFor(pack);
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.empty(), source);
@@ -127,17 +139,19 @@ class DefaultPolicyEvaluatorPolicyPackTest {
     @Test
     void evaluateAllWorksAgainstAPolicyPackSource() {
         PolicyPack pack = PolicyPack.builder()
-                .id("test").version(1)
-                .licenses(Map.of(
-                        "MIT", LicenseRule.of(Decision.ALLOW, "Fine."),
-                        "GPL-3.0", LicenseRule.of(Decision.DENY, "Not fine.")
-                ))
-                .build();
+                                    .id("test")
+                                    .version(1)
+                                    .licenses(Map.of(
+                                            "MIT", LicenseRule.of(Decision.ALLOW, "Fine."),
+                                            "GPL-3.0", LicenseRule.of(Decision.DENY, "Not fine.")
+                                    ))
+                                    .build();
         PolicyPackDecisionSource source = sourceFor(pack);
 
         List<Dependency> deps = List.of(depOf("a"), depOf("b"));
         EvaluationResult result = evaluator.evaluateAll(deps, dependency ->
-                "a".equals(dependency.getCoordinates().getArtifactId())
+                "a".equals(dependency.getCoordinates()
+                                     .getArtifactId())
                         ? Optional.of(license("MIT"))
                         : Optional.of(license("GPL-3.0")), source);
 

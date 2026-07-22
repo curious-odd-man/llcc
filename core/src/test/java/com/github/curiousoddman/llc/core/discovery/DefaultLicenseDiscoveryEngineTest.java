@@ -17,19 +17,21 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class DefaultLicenseDiscoveryEngineTest {
 
-    private final DefaultLicenseDiscoveryEngine engine = new DefaultLicenseDiscoveryEngine();
-    private final Policy emptyPolicy = Policy.builder().build();
+    private final DefaultLicenseDiscoveryEngine engine      = new DefaultLicenseDiscoveryEngine();
+    private final Policy                        emptyPolicy = Policy.builder()
+                                                                    .build();
 
     private static Dependency dep() {
-        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE)
+                         .build();
     }
 
     @Test
     void picksSpdxMetadataOverLowerPriorityPomFreeText() {
         // Both present: POM text is already valid SPDX, so SPDX_METADATA should win over MAVEN_POM.
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .pomLicenseNames(List.of("Apache-2.0"))
-                .build();
+                                                                 .pomLicenseNames(List.of("Apache-2.0"))
+                                                                 .build();
 
         DiscoveryResult result = engine.discover(context, emptyPolicy);
 
@@ -40,8 +42,8 @@ class DefaultLicenseDiscoveryEngineTest {
     @Test
     void fallsThroughPriorityChainToManifestWhenPomAndGradleAbsent() {
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(Map.of("Bundle-License", "MIT"))
-                .build();
+                                                                 .manifestAttributes(Map.of("Bundle-License", "MIT"))
+                                                                 .build();
 
         DiscoveryResult result = engine.discover(context, emptyPolicy);
 
@@ -54,9 +56,9 @@ class DefaultLicenseDiscoveryEngineTest {
     @Test
     void reportsConflictWhenPomAndManifestDisagree() {
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .pomLicenseNames(List.of("The Apache Software License, Version 2.0"))
-                .manifestAttributes(Map.of("Bundle-License", "MIT"))
-                .build();
+                                                                 .pomLicenseNames(List.of("The Apache Software License, Version 2.0"))
+                                                                 .manifestAttributes(Map.of("Bundle-License", "MIT"))
+                                                                 .build();
 
         DiscoveryResult result = engine.discover(context, emptyPolicy);
 
@@ -69,7 +71,8 @@ class DefaultLicenseDiscoveryEngineTest {
 
     @Test
     void noSourcesMatchYieldsEmptyResultWithoutError() {
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         DiscoveryResult result = engine.discover(context, emptyPolicy);
 
@@ -93,7 +96,8 @@ class DefaultLicenseDiscoveryEngineTest {
         };
         DefaultLicenseDiscoveryEngine customEngine = new DefaultLicenseDiscoveryEngine(List.of(stubSource), List.of());
 
-        DiscoveryResult result = customEngine.discover(LicenseDiscoveryContext.builder(dep()).build(), emptyPolicy);
+        DiscoveryResult result = customEngine.discover(LicenseDiscoveryContext.builder(dep())
+                                                                              .build(), emptyPolicy);
 
         assertThat(result.getResolvedLicense()).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("Custom-License"));
@@ -115,7 +119,8 @@ class DefaultLicenseDiscoveryEngineTest {
         // Local sources find nothing; the external provider should still be consulted.
         DefaultLicenseDiscoveryEngine engineWithProvider = new DefaultLicenseDiscoveryEngine(List.of(), List.of(provider));
 
-        DiscoveryResult result = engineWithProvider.discover(LicenseDiscoveryContext.builder(dep()).build(), emptyPolicy);
+        DiscoveryResult result = engineWithProvider.discover(LicenseDiscoveryContext.builder(dep())
+                                                                                    .build(), emptyPolicy);
 
         assertThat(result.getResolvedLicense()).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("From-External-Provider"));
@@ -124,7 +129,8 @@ class DefaultLicenseDiscoveryEngineTest {
     @Test
     void defaultEngineHasNoExternalProviders() {
         // Sanity check on the documented v1 default: no network-touching providers ship.
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         DiscoveryResult result = engine.discover(context, emptyPolicy);
 
@@ -133,7 +139,8 @@ class DefaultLicenseDiscoveryEngineTest {
 
     @Test
     void rejectsNullArguments() {
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         assertThatThrownBy(() -> engine.discover(null, emptyPolicy)).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> engine.discover(context, null)).isInstanceOf(NullPointerException.class);

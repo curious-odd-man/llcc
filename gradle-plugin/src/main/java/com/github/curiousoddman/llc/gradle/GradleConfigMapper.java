@@ -33,14 +33,24 @@ public final class GradleConfigMapper {
     public static LicenseCheckerConfig toConfig(LicenseCheckerExtension extension) {
         Objects.requireNonNull(extension, "extension must not be null");
         return toConfig(
-                extension.getProjectLicense().getOrNull(),
-                extension.getPolicyFile().isPresent() ? extension.getPolicyFile().get().getAsFile() : null,
-                extension.getPolicyPack().getOrNull(),
-                extension.getKnowledgePacks().getOrElse(List.of()),
-                extension.getFailOnUnknown().getOrElse(false),
-                extension.getIncludeScopes().getOrElse(List.of()),
-                extension.getExcludeScopes().getOrElse(List.of()),
-                extension.getReportFormats().getOrElse(List.of()));
+                extension.getProjectLicense()
+                         .getOrNull(),
+                extension.getPolicyFile()
+                         .isPresent() ? extension.getPolicyFile()
+                                                 .get()
+                                                 .getAsFile() : null,
+                extension.getPolicyPack()
+                         .getOrNull(),
+                extension.getKnowledgePacks()
+                         .getOrElse(List.of()),
+                extension.getFailOnUnknown()
+                         .getOrElse(false),
+                extension.getIncludeScopes()
+                         .getOrElse(List.of()),
+                extension.getExcludeScopes()
+                         .getOrElse(List.of()),
+                extension.getReportFormats()
+                         .getOrElse(List.of()));
     }
 
     /**
@@ -71,10 +81,10 @@ public final class GradleConfigMapper {
             List<String> reportFormats
     ) {
         LicenseCheckerConfig.Builder builder = LicenseCheckerConfig.builder()
-                .failOnUnknown(failOnUnknown)
-                .includeScopes(toScopes("includeScopes", includeScopes))
-                .excludeScopes(toScopes("excludeScopes", excludeScopes))
-                .reportFormats(reportFormats == null ? List.of() : List.copyOf(reportFormats));
+                                                                   .failOnUnknown(failOnUnknown)
+                                                                   .includeScopes(toScopes("includeScopes", includeScopes))
+                                                                   .excludeScopes(toScopes("excludeScopes", excludeScopes))
+                                                                   .reportFormats(reportFormats == null ? List.of() : List.copyOf(reportFormats));
 
         if (projectLicense != null && !projectLicense.isBlank()) {
             builder.projectLicense(projectLicense);
@@ -130,8 +140,10 @@ public final class GradleConfigMapper {
         if (at < 0) {
             return new PackReference(raw.trim());
         }
-        String id = raw.substring(0, at).trim();
-        String version = raw.substring(at + 1).trim();
+        String id      = raw.substring(0, at)
+                            .trim();
+        String version = raw.substring(at + 1)
+                            .trim();
         if (id.isEmpty() || version.isEmpty()) {
             throw new LicenseCheckerConfigurationException(
                     "Invalid entry in " + propertyName + ": '" + raw + "' must be in \"id\" or \"id@version\" form");

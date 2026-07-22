@@ -52,12 +52,13 @@ public enum ReportFormat {
      * {@link #MARKDOWN}.
      *
      * @throws IllegalArgumentException if {@code raw} doesn't match any known format; the message
-     *                                   lists the accepted values, for use directly in
-     *                                   configuration validation errors.
+     *                                  lists the accepted values, for use directly in
+     *                                  configuration validation errors.
      */
     public static ReportFormat fromConfigValue(String raw) {
         Objects.requireNonNull(raw, "raw must not be null");
-        String normalized = raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw.trim()
+                               .toLowerCase(Locale.ROOT);
         if ("md".equals(normalized)) {
             return MARKDOWN;
         }

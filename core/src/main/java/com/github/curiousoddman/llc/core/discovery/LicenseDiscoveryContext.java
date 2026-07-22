@@ -27,11 +27,11 @@ import java.util.Optional;
  */
 public final class LicenseDiscoveryContext {
 
-    private final Dependency dependency;
-    private final List<String> pomLicenseNames;
-    private final List<String> gradleMetadataLicenseNames;
+    private final Dependency          dependency;
+    private final List<String>        pomLicenseNames;
+    private final List<String>        gradleMetadataLicenseNames;
     private final Map<String, String> manifestAttributes;
-    private final Path artifactFile;
+    private final Path                artifactFile;
 
     private LicenseDiscoveryContext(Builder builder) {
         this.dependency = Objects.requireNonNull(builder.dependency, "dependency must not be null");
@@ -85,11 +85,11 @@ public final class LicenseDiscoveryContext {
 
     public static final class Builder {
 
-        private final Dependency dependency;
-        private List<String> pomLicenseNames = Collections.emptyList();
-        private List<String> gradleMetadataLicenseNames = Collections.emptyList();
-        private Map<String, String> manifestAttributes = Collections.emptyMap();
-        private Path artifactFile;
+        private final Dependency          dependency;
+        private       List<String>        pomLicenseNames            = Collections.emptyList();
+        private       List<String>        gradleMetadataLicenseNames = Collections.emptyList();
+        private       Map<String, String> manifestAttributes         = Collections.emptyMap();
+        private       Path                artifactFile;
 
         private Builder(Dependency dependency) {
             this.dependency = dependency;

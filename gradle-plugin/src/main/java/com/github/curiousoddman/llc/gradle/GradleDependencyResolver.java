@@ -146,8 +146,8 @@ public final class GradleDependencyResolver implements DependencyResolver {
     }
 
     private void addOrUpgrade(Map<ScopedKey, Dependency> collected, Dependency candidate) {
-        ScopedKey  key      = new ScopedKey(candidate.getCoordinates()
-                                                     .toGav(), candidate.getScope());
+        ScopedKey key = new ScopedKey(candidate.getCoordinates()
+                                               .toGav(), candidate.getScope());
         Dependency existing = collected.get(key);
         if (existing == null || (!existing.isDirect() && candidate.isDirect())) {
             collected.put(key, candidate);

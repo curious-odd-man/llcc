@@ -54,13 +54,13 @@ public final class KnowledgePackRegistry {
      * classpath (packaged at {@value #BUILT_IN_RESOURCE_PATH}) and returns a
      * registry containing just that one pack.
      *
-     * @throws IllegalStateException if the bundled resource is missing —
-     *                                this indicates a broken build/packaging,
-     *                                not a user-facing configuration error
+     * @throws IllegalStateException            if the bundled resource is missing —
+     *                                          this indicates a broken build/packaging,
+     *                                          not a user-facing configuration error
      * @throws KnowledgePackValidationException if the bundled resource
-     *                                exists but fails schema validation —
-     *                                also a packaging bug, surfaced loudly
-     *                                rather than silently degrading
+     *                                          exists but fails schema validation —
+     *                                          also a packaging bug, surfaced loudly
+     *                                          rather than silently degrading
      */
     public static KnowledgePackRegistry buildIn() {
         String yaml;
@@ -97,7 +97,8 @@ public final class KnowledgePackRegistry {
             return Optional.empty();
         }
         for (KnowledgePack pack : packs) {
-            String resolved = pack.getAliases().get(rawLabel);
+            String resolved = pack.getAliases()
+                                  .get(rawLabel);
             if (resolved != null) {
                 return Optional.of(resolved);
             }
@@ -115,7 +116,8 @@ public final class KnowledgePackRegistry {
             return Optional.empty();
         }
         for (KnowledgePack pack : packs) {
-            LicenseFact fact = pack.getLicenses().get(spdxId);
+            LicenseFact fact = pack.getLicenses()
+                                   .get(spdxId);
             if (fact != null) {
                 return Optional.of(fact);
             }
@@ -133,7 +135,8 @@ public final class KnowledgePackRegistry {
     public Map<String, List<String>> detectionHints() {
         Map<String, List<String>> combined = new LinkedHashMap<>();
         for (KnowledgePack pack : packs) {
-            for (Map.Entry<String, List<String>> entry : pack.getDetection().entrySet()) {
+            for (Map.Entry<String, List<String>> entry : pack.getDetection()
+                                                             .entrySet()) {
                 combined.putIfAbsent(entry.getKey(), entry.getValue());
             }
         }

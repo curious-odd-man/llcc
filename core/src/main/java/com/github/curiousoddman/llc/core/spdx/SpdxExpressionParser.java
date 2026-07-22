@@ -14,7 +14,7 @@ public interface SpdxExpressionParser {
 
     /**
      * @throws SpdxExpressionSyntaxException if {@code expression} is blank
-     *                                        or is not syntactically valid
+     *                                       or is not syntactically valid
      */
     SpdxExpression parse(String expression);
 }

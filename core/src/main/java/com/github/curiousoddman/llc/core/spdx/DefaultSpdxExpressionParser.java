@@ -32,13 +32,14 @@ public final class DefaultSpdxExpressionParser implements SpdxExpressionParser {
         if (expression == null) {
             throw new NullPointerException("expression must not be null");
         }
-        if (expression.trim().isEmpty()) {
+        if (expression.trim()
+                      .isEmpty()) {
             throw new SpdxExpressionSyntaxException("Expression must not be blank", expression, 0);
         }
 
         List<SpdxToken> tokens = SpdxTokenizer.tokenize(expression);
-        State state = new State(expression, tokens);
-        SpdxExpression result = state.parseOr();
+        State           state  = new State(expression, tokens);
+        SpdxExpression  result = state.parseOr();
         state.expect(SpdxTokenType.EOF, "end of expression");
         return result;
     }
@@ -51,9 +52,9 @@ public final class DefaultSpdxExpressionParser implements SpdxExpressionParser {
      */
     private static final class State {
 
-        private final String expression;
+        private final String          expression;
         private final List<SpdxToken> tokens;
-        private int index;
+        private       int             index;
 
         private State(String expression, List<SpdxToken> tokens) {
             this.expression = expression;
@@ -93,7 +94,8 @@ public final class DefaultSpdxExpressionParser implements SpdxExpressionParser {
                             expression, withToken.getPosition());
                 }
                 SpdxToken exceptionToken = expect(SpdxTokenType.IDENTIFIER, "an exception id");
-                if (exceptionToken.getText().endsWith("+")) {
+                if (exceptionToken.getText()
+                                  .endsWith("+")) {
                     throw new SpdxExpressionSyntaxException(
                             "The '+' or-later suffix is not allowed on an exception id",
                             expression, exceptionToken.getPosition());
@@ -122,9 +124,9 @@ public final class DefaultSpdxExpressionParser implements SpdxExpressionParser {
         }
 
         private LicenseIdExpression toLicenseId(SpdxToken token) {
-            String text = token.getText();
-            boolean orLater = text.endsWith("+");
-            String identifier = orLater ? text.substring(0, text.length() - 1) : text;
+            String  text       = token.getText();
+            boolean orLater    = text.endsWith("+");
+            String  identifier = orLater ? text.substring(0, text.length() - 1) : text;
             if (orLater && identifier.startsWith("LicenseRef-")) {
                 throw new SpdxExpressionSyntaxException(
                         "The '+' or-later suffix is not allowed on a LicenseRef- id",

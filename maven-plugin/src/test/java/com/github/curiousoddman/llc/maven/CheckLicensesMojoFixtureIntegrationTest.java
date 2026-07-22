@@ -22,9 +22,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.github.curiousoddman.llc.core.evaluation.EvaluationStatus.FAIL;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static com.github.curiousoddman.llc.core.evaluation.EvaluationStatus.FAIL;
 
 /**
  * Integration test for {@link CheckLicensesMojo} against the shared fixture roster
@@ -50,30 +50,32 @@ class CheckLicensesMojoFixtureIntegrationTest {
     @Test
     void everyFixtureExceptTheDeniedOneAllowsTheBuildToSucceedAndWritesReports() throws Exception {
         List<FixtureDependency> fixtures = FixtureDependencies.ALL.stream()
-                .filter(fixture -> fixture.getExpectedStatus() != FAIL)
-                .collect(Collectors.toList());
+                                                                  .filter(fixture -> fixture.getExpectedStatus() != FAIL)
+                                                                  .collect(Collectors.toList());
 
-        Path outputDirectory = tempDir.resolve("reports");
-        CheckLicensesMojo mojo = buildMojo(fixtures, List.of("json"), outputDirectory);
+        Path              outputDirectory = tempDir.resolve("reports");
+        CheckLicensesMojo mojo            = buildMojo(fixtures, List.of("json"), outputDirectory);
 
         mojo.execute(); // must not throw: only a FAIL-status dependency fails the build
 
         Path jsonReport = outputDirectory.resolve("license-report.json");
         assertThat(jsonReport).exists();
-        String json = Files.readString(jsonReport).replaceAll("\\s+", "");
+        String json = Files.readString(jsonReport)
+                           .replaceAll("\\s+", "");
         // Overall status is the most severe status present — WARN_LIB (WARNING) outranks
         // UNKNOWN_LIB (UNKNOWN) and everything else here is PASS, so it's WARNING, not PASS.
         assertThat(json).contains("\"status\":\"WARNING\"");
         assertThat(json).doesNotContain("\"status\":\"FAIL\"");
         for (FixtureDependency fixture : fixtures) {
-            assertThat(json).contains(fixture.getCoordinates().toGav());
+            assertThat(json).contains(fixture.getCoordinates()
+                                             .toGav());
         }
     }
 
     @Test
     void theDeniedFixtureFailsTheBuildButStillWritesReports() throws Exception {
-        Path outputDirectory = tempDir.resolve("reports");
-        CheckLicensesMojo mojo = buildMojo(FixtureDependencies.ALL, List.of("json"), outputDirectory);
+        Path              outputDirectory = tempDir.resolve("reports");
+        CheckLicensesMojo mojo            = buildMojo(FixtureDependencies.ALL, List.of("json"), outputDirectory);
 
         assertThatThrownBy(mojo::execute)
                 .isInstanceOf(MojoFailureException.class)
@@ -95,8 +97,8 @@ class CheckLicensesMojoFixtureIntegrationTest {
 
     private CheckLicensesMojo buildMojo(List<FixtureDependency> fixtures, List<String> reportFormats, Path outputDirectory)
             throws IOException, ReflectiveOperationException {
-        Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir.resolve("repo"), fixtures);
-        MavenProject project = new MavenProject();
+        Path         repositoryRoot = FixtureRepositoryBuilder.build(tempDir.resolve("repo"), fixtures);
+        MavenProject project        = new MavenProject();
         project.setArtifacts(toArtifacts(fixtures, repositoryRoot));
 
         Path policyFile = tempDir.resolve("licenses.yml");
@@ -117,17 +119,26 @@ class CheckLicensesMojoFixtureIntegrationTest {
     private Set<Artifact> toArtifacts(List<FixtureDependency> fixtures, Path repositoryRoot) {
         Set<Artifact> artifacts = new LinkedHashSet<>();
         for (FixtureDependency fixture : fixtures) {
-            String baseName = fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion();
+            String baseName = fixture.getCoordinates()
+                                     .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                     .getVersion();
             Path jarFile = repositoryRoot
-                    .resolve(fixture.getCoordinates().getGroupId().replace('.', '/'))
-                    .resolve(fixture.getCoordinates().getArtifactId())
-                    .resolve(fixture.getCoordinates().getVersion())
+                    .resolve(fixture.getCoordinates()
+                                    .getGroupId()
+                                    .replace('.', '/'))
+                    .resolve(fixture.getCoordinates()
+                                    .getArtifactId())
+                    .resolve(fixture.getCoordinates()
+                                    .getVersion())
                     .resolve(baseName + ".jar");
 
             Artifact artifact = new DefaultArtifact(
-                    fixture.getCoordinates().getGroupId(),
-                    fixture.getCoordinates().getArtifactId(),
-                    VersionRange.createFromVersion(fixture.getCoordinates().getVersion()),
+                    fixture.getCoordinates()
+                           .getGroupId(),
+                    fixture.getCoordinates()
+                           .getArtifactId(),
+                    VersionRange.createFromVersion(fixture.getCoordinates()
+                                                          .getVersion()),
                     Artifact.SCOPE_COMPILE,
                     "jar",
                     null,

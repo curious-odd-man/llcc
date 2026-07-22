@@ -14,7 +14,8 @@ class LicenseCheckerConfigTest {
 
     @Test
     void builderDefaultsMatchAnUnconfiguredExtension() {
-        LicenseCheckerConfig config = LicenseCheckerConfig.builder().build();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                                                          .build();
 
         assertThat(config.getProjectLicense()).isEmpty();
         assertThat(config.getPolicyFile()).isEmpty();
@@ -30,9 +31,9 @@ class LicenseCheckerConfigTest {
     @Test
     void builderCapturesPolicyPackAndKnowledgePacks() {
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("apache-2.0", "1"))
-                .knowledgePacks(List.of(new PackReference("acme-corp")))
-                .build();
+                                                          .policyPack(new PackReference("apache-2.0", "1"))
+                                                          .knowledgePacks(List.of(new PackReference("acme-corp")))
+                                                          .build();
 
         assertThat(config.getPolicyFile()).isEmpty();
         assertThat(config.getPolicyPack()).contains(new PackReference("apache-2.0", "1"));
@@ -44,12 +45,12 @@ class LicenseCheckerConfigTest {
         Path policyFile = Paths.get("licenses.yml");
 
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .projectLicense("Apache-2.0")
-                .policyFile(policyFile)
-                .failOnUnknown(true)
-                .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.RUNTIME))
-                .reportFormats(List.of("json", "html"))
-                .build();
+                                                          .projectLicense("Apache-2.0")
+                                                          .policyFile(policyFile)
+                                                          .failOnUnknown(true)
+                                                          .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.RUNTIME))
+                                                          .reportFormats(List.of("json", "html"))
+                                                          .build();
 
         assertThat(config.getProjectLicense()).contains("Apache-2.0");
         assertThat(config.getPolicyFile()).contains(policyFile);
@@ -61,30 +62,41 @@ class LicenseCheckerConfigTest {
     @Test
     void overridesAreKeyedByGroupArtifact() {
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .overrides(Map.of(
-                        "org.foo:legacy-lib", OverrideConfig.license("Apache-2.0"),
-                        "org.bar:broken-lib", OverrideConfig.ignore()
-                ))
-                .build();
+                                                          .overrides(Map.of(
+                                                                  "org.foo:legacy-lib", OverrideConfig.license("Apache-2.0"),
+                                                                  "org.bar:broken-lib", OverrideConfig.ignore()
+                                                          ))
+                                                          .build();
 
-        assertThat(config.getOverrides().get("org.foo:legacy-lib").getLicense()).contains("Apache-2.0");
-        assertThat(config.getOverrides().get("org.bar:broken-lib").isIgnore()).isTrue();
+        assertThat(config.getOverrides()
+                         .get("org.foo:legacy-lib")
+                         .getLicense()).contains("Apache-2.0");
+        assertThat(config.getOverrides()
+                         .get("org.bar:broken-lib")
+                         .isIgnore()).isTrue();
     }
 
     @Test
     void equalsAndHashCodeAreValueBased() {
-        LicenseCheckerConfig a = LicenseCheckerConfig.builder().projectLicense("MIT").build();
-        LicenseCheckerConfig b = LicenseCheckerConfig.builder().projectLicense("MIT").build();
-        LicenseCheckerConfig different = LicenseCheckerConfig.builder().projectLicense("Apache-2.0").build();
+        LicenseCheckerConfig a         = LicenseCheckerConfig.builder()
+                                                             .projectLicense("MIT")
+                                                             .build();
+        LicenseCheckerConfig b         = LicenseCheckerConfig.builder()
+                                                             .projectLicense("MIT")
+                                                             .build();
+        LicenseCheckerConfig different = LicenseCheckerConfig.builder()
+                                                             .projectLicense("Apache-2.0")
+                                                             .build();
 
-        assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
+        assertThat(a).isEqualTo(b)
+                     .hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(different);
     }
 
     @Test
     void overrideConfigFactoriesProduceExpectedShapes() {
         OverrideConfig licenseOverride = OverrideConfig.license("Apache-2.0");
-        OverrideConfig ignoreOverride = OverrideConfig.ignore();
+        OverrideConfig ignoreOverride  = OverrideConfig.ignore();
 
         assertThat(licenseOverride.getLicense()).contains("Apache-2.0");
         assertThat(licenseOverride.isIgnore()).isFalse();

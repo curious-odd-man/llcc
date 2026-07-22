@@ -21,17 +21,17 @@ import java.util.Optional;
  */
 public final class LicenseFact {
 
-    private final String name;
-    private final String spdx;
-    private final List<String> aliases;
-    private final String family;
-    private final boolean osiApproved;
-    private final boolean fsfApproved;
-    private final Copyleft copyleft;
-    private final boolean patentGrant;
-    private final String reciprocal;
-    private final boolean allowsCommercialUse;
-    private final List<String> obligations;
+    private final String              name;
+    private final String              spdx;
+    private final List<String>        aliases;
+    private final String              family;
+    private final boolean             osiApproved;
+    private final boolean             fsfApproved;
+    private final Copyleft            copyleft;
+    private final boolean             patentGrant;
+    private final String              reciprocal;
+    private final boolean             allowsCommercialUse;
+    private final List<String>        obligations;
     private final Map<String, String> references;
 
     private LicenseFact(Builder builder) {
@@ -186,18 +186,18 @@ public final class LicenseFact {
 
     public static final class Builder {
 
-        private String name;
-        private String spdx;
-        private List<String> aliases = Collections.emptyList();
-        private String family;
-        private boolean osiApproved;
-        private boolean fsfApproved;
-        private Copyleft copyleft;
-        private boolean patentGrant;
-        private String reciprocal;
-        private boolean allowsCommercialUse;
-        private List<String> obligations = Collections.emptyList();
-        private Map<String, String> references = Collections.emptyMap();
+        private String              name;
+        private String              spdx;
+        private List<String>        aliases     = Collections.emptyList();
+        private String              family;
+        private boolean             osiApproved;
+        private boolean             fsfApproved;
+        private Copyleft            copyleft;
+        private boolean             patentGrant;
+        private String              reciprocal;
+        private boolean             allowsCommercialUse;
+        private List<String>        obligations = Collections.emptyList();
+        private Map<String, String> references  = Collections.emptyMap();
 
         private Builder() {
         }

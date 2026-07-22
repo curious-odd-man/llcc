@@ -37,8 +37,9 @@ public final class JarManifestReader {
                 return Map.of();
             }
             Map<String, String> attributes = new LinkedHashMap<>();
-            manifest.getMainAttributes().forEach((key, value) ->
-                    attributes.put(String.valueOf(key), String.valueOf(value)));
+            manifest.getMainAttributes()
+                    .forEach((key, value) ->
+                            attributes.put(String.valueOf(key), String.valueOf(value)));
             return attributes;
         } catch (IOException | RuntimeException e) {
             return Map.of();

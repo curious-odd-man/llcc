@@ -69,7 +69,7 @@ public final class LicenseFileDiscoverySource implements LicenseDiscoverySource 
         }
 
         return LicenseTextFingerprints.match(text)
-                .map(identifier -> new License(identifier, LicenseSource.LICENSE_FILE_SCAN));
+                                      .map(identifier -> new License(identifier, LicenseSource.LICENSE_FILE_SCAN));
     }
 
     private String readFirstLicenseFileEntry(Path artifactFile) {
@@ -89,16 +89,16 @@ public final class LicenseFileDiscoverySource implements LicenseDiscoverySource 
     }
 
     private boolean isCandidateFileName(String entryName) {
-        int lastSlash = Math.max(entryName.lastIndexOf('/'), entryName.lastIndexOf('\\'));
+        int    lastSlash  = Math.max(entryName.lastIndexOf('/'), entryName.lastIndexOf('\\'));
         String simpleName = lastSlash >= 0 ? entryName.substring(lastSlash + 1) : entryName;
         return CANDIDATE_FILE_NAMES.contains(simpleName.toLowerCase(Locale.ROOT));
     }
 
     private String readBounded(ZipFile zipFile, ZipEntry entry) throws IOException {
         try (InputStream in = zipFile.getInputStream(entry)) {
-            byte[] buffer = new byte[MAX_BYTES_READ];
-            int totalRead = 0;
-            int read;
+            byte[] buffer    = new byte[MAX_BYTES_READ];
+            int    totalRead = 0;
+            int    read;
             while (totalRead < buffer.length && (read = in.read(buffer, totalRead, buffer.length - totalRead)) != -1) {
                 totalRead += read;
             }

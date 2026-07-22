@@ -33,7 +33,7 @@ dependencies.
 
 ```kotlin
 plugins {
-    id("com.github.curiousoddman.llc") version "0.2.0-SNAPSHOT"
+    id("com.github.curiousoddman.llc") version "1.0.0"
 }
 
 licenseChecker {
@@ -57,7 +57,7 @@ wired in as a standard verification task).
     <plugin>
       <groupId>com.github.curiousoddman.llc</groupId>
       <artifactId>license-checker-maven-plugin</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>1.0.0</version>
       <configuration>
         <policyFile>${project.basedir}/licenses.yml</policyFile>
         <reportFormats>
@@ -77,7 +77,7 @@ wired in as a standard verification task).
 ```
 
 ```bash
-mvn com.github.curiousoddman.llc:license-checker-maven-plugin:0.1.0-SNAPSHOT:check
+mvn com.github.curiousoddman.llc:license-checker-maven-plugin:1.0.0:check
 ```
 
 (or just `mvn verify`, since the `check` goal binds to the `verify` phase by
@@ -97,17 +97,17 @@ Dependency Resolution → License Discovery → Policy Evaluation → Reports / 
    in priority order, and every one of them is consulted (not just the
    first hit), so a disagreement between sources is reported as a conflict
    even though evaluation proceeds with the highest-priority answer:
-   1. A syntactically-valid SPDX expression found directly in the POM/Gradle
-      metadata license field
-   2. Free-text POM license name, resolved through the policy's `aliases:`
-      table
-   3. Free-text Gradle module metadata license name (same alias resolution;
-      see [known limitations](#design-decisions-and-known-limitations) —
-      the Gradle plugin doesn't currently populate this one)
-   4. The jar's `META-INF/MANIFEST.MF` (`Bundle-License`, `License`,
-      `Implementation-License` headers)
-   5. A bundled `LICENSE`/`LICENSE.txt`/`COPYING` file, matched against a
-      small set of known license text fingerprints
+    1. A syntactically-valid SPDX expression found directly in the POM/Gradle
+       metadata license field
+    2. Free-text POM license name, resolved through the policy's `aliases:`
+       table
+    3. Free-text Gradle module metadata license name (same alias resolution;
+       see [known limitations](#design-decisions-and-known-limitations) —
+       the Gradle plugin doesn't currently populate this one)
+    4. The jar's `META-INF/MANIFEST.MF` (`Bundle-License`, `License`,
+       `Implementation-License` headers)
+    5. A bundled `LICENSE`/`LICENSE.txt`/`COPYING` file, matched against a
+       small set of known license text fingerprints
 
    A manual `overrides:` entry (see below) isn't part of this discovery
    chain at all — it's applied afterwards, during policy evaluation, and
@@ -269,17 +269,17 @@ layout the bundled `spdx-core` pack itself uses. Has no effect on the
 
 All properties live under the `licenseChecker { }` extension block.
 
-| Property | Type | Default | Notes |
-|---|---|---|---|
-| `projectLicense` | `Property<String>` | unset | Informational only in this version — not yet used in evaluation; reserved for a future project-vs-dependency compatibility check. |
-| `policyFile` | `RegularFileProperty` | `<project dir>/licenses.yml`, unless `policyPack` is set | Mutually exclusive with `policyPack` — setting one clears the other's default. Must resolve to an existing file, or `checkLicenses` fails with a clear configuration error. |
-| `policyPack` | `Property<String>` | unset | A built-in or published Policy Pack id, e.g. `"apache-2.0"`, or `"apache-2.0@1"` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`. |
-| `knowledgePacks` | `ListProperty<String>` | `[]` | Extra Knowledge Packs (same `"id"` / `"id@version"` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`. |
-| `failOnUnknown` | `Property<Boolean>` | `false` | When `true`, forces every otherwise-`unknown` dependency to `FAIL`, regardless of what the policy's (or pack's) own `unknown:` says. |
-| `includeScopes` | `ListProperty<String>` | `[]` (= all scopes) | One or more of `compile`, `runtime`, `test`, `provided`, `optional`. |
-| `excludeScopes` | `ListProperty<String>` | `[]` (= none excluded) | Same values as `includeScopes`. |
-| `reportFormats` | `ListProperty<String>` | `[]` | One or more of `json`, `xml`, `markdown` (or `md`), `html`. Console always runs in addition, whether or not it's listed. |
-| `outputDirectory` | `DirectoryProperty` | `build/reports/license-checker` | Where file-based report formats are written, as `license-report.<ext>`. |
+| Property          | Type                   | Default                                                  | Notes                                                                                                                                                                                                       |
+|-------------------|------------------------|----------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `projectLicense`  | `Property<String>`     | unset                                                    | Informational only in this version — not yet used in evaluation; reserved for a future project-vs-dependency compatibility check.                                                                           |
+| `policyFile`      | `RegularFileProperty`  | `<project dir>/licenses.yml`, unless `policyPack` is set | Mutually exclusive with `policyPack` — setting one clears the other's default. Must resolve to an existing file, or `checkLicenses` fails with a clear configuration error.                                 |
+| `policyPack`      | `Property<String>`     | unset                                                    | A built-in or published Policy Pack id, e.g. `"apache-2.0"`, or `"apache-2.0@1"` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`. |
+| `knowledgePacks`  | `ListProperty<String>` | `[]`                                                     | Extra Knowledge Packs (same `"id"` / `"id@version"` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`.                                                        |
+| `failOnUnknown`   | `Property<Boolean>`    | `false`                                                  | When `true`, forces every otherwise-`unknown` dependency to `FAIL`, regardless of what the policy's (or pack's) own `unknown:` says.                                                                        |
+| `includeScopes`   | `ListProperty<String>` | `[]` (= all scopes)                                      | One or more of `compile`, `runtime`, `test`, `provided`, `optional`.                                                                                                                                        |
+| `excludeScopes`   | `ListProperty<String>` | `[]` (= none excluded)                                   | Same values as `includeScopes`.                                                                                                                                                                             |
+| `reportFormats`   | `ListProperty<String>` | `[]`                                                     | One or more of `json`, `xml`, `markdown` (or `md`), `html`. Console always runs in addition, whether or not it's listed.                                                                                    |
+| `outputDirectory` | `DirectoryProperty`    | `build/reports/license-checker`                          | Where file-based report formats are written, as `license-report.<ext>`.                                                                                                                                     |
 
 `checkLicenses` is a real Gradle task with `@Input`/`@InputFile`/
 `@OutputDirectory`-annotated properties (plus the resolved dependency
@@ -292,18 +292,18 @@ config above, nor the resolved dependencies have changed.
 All parameters can be set via `<configuration>` or the matching
 `-DlicenseChecker.*` system property.
 
-| Parameter | Property | Default | Notes |
-|---|---|---|---|
-| `projectLicense` | `licenseChecker.projectLicense` | unset | Same "informational only" caveat as Gradle's. |
-| `policyFile` | `licenseChecker.policyFile` | unset | No longer defaults to `${project.basedir}/licenses.yml` — mutually exclusive with `policyPack`, and a fixed default would make `policyPack` impossible to use. Projects relying on the old default must now set `<policyFile>${project.basedir}/licenses.yml</policyFile>` explicitly, or switch to `<policyPack>`. |
-| `policyPack` | `licenseChecker.policyPack` | unset | A built-in or published Policy Pack id, e.g. `apache-2.0`, or `apache-2.0@1` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`. |
-| `knowledgePacks` | `licenseChecker.knowledgePacks` | empty | Extra Knowledge Packs (same `id` / `id@version` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`. |
-| `failOnUnknown` | `licenseChecker.failOnUnknown` | `false` | |
-| `includeScopes` | `licenseChecker.includeScopes` | empty (= all scopes) | |
-| `excludeScopes` | `licenseChecker.excludeScopes` | empty (= none excluded) | |
-| `reportFormats` | `licenseChecker.reportFormats` | empty | Console always runs in addition. |
-| `outputDirectory` | `licenseChecker.outputDirectory` | `${project.build.directory}/license-checker` | |
-| `skip` | `licenseChecker.skip` | `false` | Skips the goal entirely — no resolution, no reports. Gradle has no direct equivalent; use `-x checkLicenses` instead. |
+| Parameter         | Property                         | Default                                      | Notes                                                                                                                                                                                                                                                                                                               |
+|-------------------|----------------------------------|----------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `projectLicense`  | `licenseChecker.projectLicense`  | unset                                        | Same "informational only" caveat as Gradle's.                                                                                                                                                                                                                                                                       |
+| `policyFile`      | `licenseChecker.policyFile`      | unset                                        | No longer defaults to `${project.basedir}/licenses.yml` — mutually exclusive with `policyPack`, and a fixed default would make `policyPack` impossible to use. Projects relying on the old default must now set `<policyFile>${project.basedir}/licenses.yml</policyFile>` explicitly, or switch to `<policyPack>`. |
+| `policyPack`      | `licenseChecker.policyPack`      | unset                                        | A built-in or published Policy Pack id, e.g. `apache-2.0`, or `apache-2.0@1` to pin a version. See [Using a built-in Policy Pack](#using-a-built-in-policy-pack). Mutually exclusive with `policyFile`.                                                                                                             |
+| `knowledgePacks`  | `licenseChecker.knowledgePacks`  | empty                                        | Extra Knowledge Packs (same `id` / `id@version` form) for alias resolution alongside the built-in `spdx-core` pack. Only used with `policyPack`.                                                                                                                                                                    |
+| `failOnUnknown`   | `licenseChecker.failOnUnknown`   | `false`                                      |                                                                                                                                                                                                                                                                                                                     |
+| `includeScopes`   | `licenseChecker.includeScopes`   | empty (= all scopes)                         |                                                                                                                                                                                                                                                                                                                     |
+| `excludeScopes`   | `licenseChecker.excludeScopes`   | empty (= none excluded)                      |                                                                                                                                                                                                                                                                                                                     |
+| `reportFormats`   | `licenseChecker.reportFormats`   | empty                                        | Console always runs in addition.                                                                                                                                                                                                                                                                                    |
+| `outputDirectory` | `licenseChecker.outputDirectory` | `${project.build.directory}/license-checker` |                                                                                                                                                                                                                                                                                                                     |
+| `skip`            | `licenseChecker.skip`            | `false`                                      | Skips the goal entirely — no resolution, no reports. Gradle has no direct equivalent; use `-x checkLicenses` instead.                                                                                                                                                                                               |
 
 The `check` goal binds to the `verify` lifecycle phase by default and
 requires dependency resolution up to `test` scope.

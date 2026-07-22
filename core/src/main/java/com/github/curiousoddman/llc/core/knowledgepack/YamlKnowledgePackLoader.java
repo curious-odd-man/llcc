@@ -125,16 +125,17 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
 
         if (root == null) {
             // An empty document is a legitimate, if unusual, empty pack.
-            return KnowledgePack.builder().build();
+            return KnowledgePack.builder()
+                                .build();
         }
         if (!(root instanceof Map)) {
             throw new KnowledgePackValidationException(sourceDescription, List.of(
                     "The knowledge pack document must be a YAML mapping at the top level, but was " + describeType(root)));
         }
 
-        List<String> errors = new ArrayList<>();
-        Map<?, ?> document = (Map<?, ?>) root;
-        KnowledgePack.Builder builder = KnowledgePack.builder();
+        List<String>          errors   = new ArrayList<>();
+        Map<?, ?>             document = (Map<?, ?>) root;
+        KnowledgePack.Builder builder  = KnowledgePack.builder();
 
         checkForUnknownKeys(document, ALLOWED_TOP_LEVEL_KEYS, "knowledge pack", errors);
         readId(document, errors, builder);
@@ -166,7 +167,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             return;
         }
         Object value = document.get("id");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'id' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -178,7 +180,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             return;
         }
         Object value = document.get("version");
-        if (value == null || (value instanceof String && ((String) value).trim().isEmpty())) {
+        if (value == null || (value instanceof String && ((String) value).trim()
+                                                                         .isEmpty())) {
             errors.add("'version' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -186,7 +189,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         // but a bare `version: 1` would come back as a Long; accept either
         // and normalize to its string form rather than forcing pack authors
         // to quote plain integer versions.
-        builder.version(String.valueOf(value).trim());
+        builder.version(String.valueOf(value)
+                              .trim());
     }
 
     private void readLicenses(Map<?, ?> document, List<String> errors, KnowledgePack.Builder builder) {
@@ -201,11 +205,12 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         Map<String, LicenseFact> licenses = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
             Object rawKey = entry.getKey();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("License key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
-            String licenseId = (String) rawKey;
+            String licenseId  = (String) rawKey;
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
                 errors.add("'licenses[" + licenseId + "]' must be a mapping, but was " + describeType(entryValue));
@@ -223,7 +228,7 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         checkForUnknownKeys(factMap, ALLOWED_LICENSE_FACT_KEYS, "licenses['" + licenseId + "']", errors);
 
         LicenseFact.Builder fact = LicenseFact.builder();
-        boolean ok = true;
+        boolean             ok   = true;
 
         ok &= readOptionalString(factMap, "name", licenseId, errors, fact::name);
         ok &= readOptionalSpdxString(factMap, "spdx", licenseId, errors, fact::spdx);
@@ -246,7 +251,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             return true;
         }
         Object value = map.get(key);
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'licenses['" + licenseId + "']." + key + "' must be a non-empty string, but was " + describeType(value));
             return false;
         }
@@ -259,7 +265,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             return true;
         }
         Object value = map.get(key);
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'licenses['" + licenseId + "']." + key + "' must be a non-empty string, but was " + describeType(value));
             return false;
         }
@@ -309,12 +316,13 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             errors.add("'licenses['" + licenseId + "']." + key + "' must be a list of strings, but was " + describeType(value));
             return false;
         }
-        List<?> rawList = (List<?>) value;
+        List<?>      rawList = (List<?>) value;
         List<String> entries = new ArrayList<>();
-        boolean ok = true;
+        boolean      ok      = true;
         for (int i = 0; i < rawList.size(); i++) {
             Object entry = rawList.get(i);
-            if (!(entry instanceof String) || ((String) entry).trim().isEmpty()) {
+            if (!(entry instanceof String) || ((String) entry).trim()
+                                                              .isEmpty()) {
                 errors.add("'licenses['" + licenseId + "']." + key + "[" + i + "]' must be a non-empty string, but was " + describeType(entry));
                 ok = false;
                 continue;
@@ -337,16 +345,18 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
             return false;
         }
         Map<String, String> entries = new LinkedHashMap<>();
-        boolean ok = true;
+        boolean             ok      = true;
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey = entry.getKey();
+            Object rawKey   = entry.getKey();
             Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("'licenses['" + licenseId + "']." + key + "' key '" + rawKey + "' must be a non-empty string");
                 ok = false;
                 continue;
             }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim().isEmpty()) {
+            if (!(rawValue instanceof String) || ((String) rawValue).trim()
+                                                                    .isEmpty()) {
                 errors.add("'licenses['" + licenseId + "']." + key + "['" + rawKey + "']' must be a non-empty string, but was " + describeType(rawValue));
                 ok = false;
                 continue;
@@ -370,17 +380,19 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         }
         Map<String, String> aliases = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey = entry.getKey();
+            Object rawKey   = entry.getKey();
             Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Alias key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim().isEmpty()) {
+            if (!(rawValue instanceof String) || ((String) rawValue).trim()
+                                                                    .isEmpty()) {
                 errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
                 continue;
             }
-            String label = (String) rawKey;
+            String label  = (String) rawKey;
             String target = ((String) rawValue).trim();
             validateSpdxSyntax(target, "aliases['" + label + "']", errors);
             aliases.put(label, target);
@@ -400,7 +412,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         Map<String, ExpressionKind> expressions = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
             Object rawKey = entry.getKey();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Expression key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
@@ -438,7 +451,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         Map<String, List<String>> detection = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
             Object rawKey = entry.getKey();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Detection key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
@@ -455,12 +469,13 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 errors.add("'detection['" + licenseId + "'].contains' must be a list of strings, but was " + describeType(containsValue));
                 continue;
             }
-            List<?> rawHints = (List<?>) containsValue;
-            List<String> hints = new ArrayList<>();
-            boolean ok = true;
+            List<?>      rawHints = (List<?>) containsValue;
+            List<String> hints    = new ArrayList<>();
+            boolean      ok       = true;
             for (int i = 0; i < rawHints.size(); i++) {
                 Object hint = rawHints.get(i);
-                if (!(hint instanceof String) || ((String) hint).trim().isEmpty()) {
+                if (!(hint instanceof String) || ((String) hint).trim()
+                                                                .isEmpty()) {
                     errors.add("'detection['" + licenseId + "'].contains[" + i + "]' must be a non-empty string, but was " + describeType(hint));
                     ok = false;
                     continue;
@@ -486,7 +501,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
         Map<String, String> deprecated = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
             Object rawKey = entry.getKey();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Deprecated key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
@@ -499,7 +515,8 @@ public final class YamlKnowledgePackLoader implements KnowledgePackLoader {
                 continue;
             }
             Object replacementValue = ((Map<?, ?>) entryValue).get("replacement");
-            if (!(replacementValue instanceof String) || ((String) replacementValue).trim().isEmpty()) {
+            if (!(replacementValue instanceof String) || ((String) replacementValue).trim()
+                                                                                    .isEmpty()) {
                 errors.add("'deprecated['" + oldId + "'].replacement' must be a non-empty string, but was " + describeType(replacementValue));
                 continue;
             }

@@ -105,16 +105,17 @@ public final class YamlPolicyLoader implements PolicyLoader {
         if (root == null) {
             // An empty document is a legitimate, if unusual, empty policy:
             // everything falls through to the default unknown action.
-            return Policy.builder().build();
+            return Policy.builder()
+                         .build();
         }
         if (!(root instanceof Map)) {
             throw new PolicyValidationException(sourceDescription, List.of(
                     "The policy document must be a YAML mapping at the top level, but was " + describeType(root)));
         }
 
-        List<String> errors = new ArrayList<>();
-        Map<?, ?> document = (Map<?, ?>) root;
-        Policy.Builder builder = Policy.builder();
+        List<String>   errors   = new ArrayList<>();
+        Map<?, ?>      document = (Map<?, ?>) root;
+        Policy.Builder builder  = Policy.builder();
 
         checkForUnknownKeys(document, errors);
         readProjectLicense(document, errors, builder);
@@ -146,7 +147,8 @@ public final class YamlPolicyLoader implements PolicyLoader {
             return;
         }
         Object value = document.get("projectLicense");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'projectLicense' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -164,11 +166,12 @@ public final class YamlPolicyLoader implements PolicyLoader {
             errors.add("'" + key + "' must be a list of license identifiers, but was " + describeType(value));
             return;
         }
-        List<?> rawList = (List<?>) value;
+        List<?>      rawList = (List<?>) value;
         List<String> entries = new ArrayList<>();
         for (int i = 0; i < rawList.size(); i++) {
             Object entry = rawList.get(i);
-            if (!(entry instanceof String) || ((String) entry).trim().isEmpty()) {
+            if (!(entry instanceof String) || ((String) entry).trim()
+                                                              .isEmpty()) {
                 errors.add("'" + key + "[" + i + "]' must be a non-empty string, but was " + describeType(entry));
                 continue;
             }
@@ -211,7 +214,7 @@ public final class YamlPolicyLoader implements PolicyLoader {
                 errors.add("Override key '" + rawKey + "' must be in 'group:artifact' form (e.g. 'org.foo:legacy-lib')");
                 continue;
             }
-            String ga = (String) rawKey;
+            String ga         = (String) rawKey;
             Object entryValue = entry.getValue();
             if (!(entryValue instanceof Map)) {
                 errors.add("Override for '" + ga + "' must be a mapping with 'license' or 'ignore', but was " + describeType(entryValue));
@@ -226,16 +229,17 @@ public final class YamlPolicyLoader implements PolicyLoader {
     }
 
     private OverrideConfig readOverrideEntry(String ga, Map<?, ?> entryMap, List<String> errors) {
-        Object licenseValue = entryMap.get("license");
-        Object ignoreValue = entryMap.get("ignore");
-        boolean ignore = Boolean.TRUE.equals(ignoreValue);
+        Object  licenseValue = entryMap.get("license");
+        Object  ignoreValue  = entryMap.get("ignore");
+        boolean ignore       = Boolean.TRUE.equals(ignoreValue);
 
         if (licenseValue != null && ignore) {
             errors.add("Override for '" + ga + "' cannot set both 'license' and 'ignore: true'");
             return null;
         }
         if (licenseValue != null) {
-            if (!(licenseValue instanceof String) || ((String) licenseValue).trim().isEmpty()) {
+            if (!(licenseValue instanceof String) || ((String) licenseValue).trim()
+                                                                            .isEmpty()) {
                 errors.add("Override 'license' for '" + ga + "' must be a non-empty string, but was " + describeType(licenseValue));
                 return null;
             }
@@ -259,17 +263,19 @@ public final class YamlPolicyLoader implements PolicyLoader {
         }
         Map<String, String> aliases = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey = entry.getKey();
+            Object rawKey   = entry.getKey();
             Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Alias key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim().isEmpty()) {
+            if (!(rawValue instanceof String) || ((String) rawValue).trim()
+                                                                    .isEmpty()) {
                 errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
                 continue;
             }
-            String label = (String) rawKey;
+            String label  = (String) rawKey;
             String target = ((String) rawValue).trim();
             validateSpdxSyntax(target, "aliases['" + label + "']", errors);
             aliases.put(label, target);
@@ -290,7 +296,11 @@ public final class YamlPolicyLoader implements PolicyLoader {
         if (colon <= 0 || colon != key.lastIndexOf(':') || colon == key.length() - 1) {
             return false;
         }
-        return !key.substring(0, colon).trim().isEmpty() && !key.substring(colon + 1).trim().isEmpty();
+        return !key.substring(0, colon)
+                   .trim()
+                   .isEmpty() && !key.substring(colon + 1)
+                                     .trim()
+                                     .isEmpty();
     }
 
     private static String describeType(Object value) {

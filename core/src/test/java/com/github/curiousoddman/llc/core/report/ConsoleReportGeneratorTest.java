@@ -70,9 +70,9 @@ class ConsoleReportGeneratorTest {
     @Test
     void omitsDetailsSectionWhenEverythingPasses() {
         ReportEntry pass = ReportEntry.builder(
-                        new DependencyCoordinates("g", "a", "1.0"), DependencyScope.COMPILE, EvaluationStatus.PASS)
-                .reason("ok")
-                .build();
+                                              new DependencyCoordinates("g", "a", "1.0"), DependencyScope.COMPILE, EvaluationStatus.PASS)
+                                      .reason("ok")
+                                      .build();
         ReportModel model = new ReportModel(
                 new ReportSummary(Map.of(EvaluationStatus.PASS, 1L), EvaluationStatus.PASS),
                 List.of(pass));

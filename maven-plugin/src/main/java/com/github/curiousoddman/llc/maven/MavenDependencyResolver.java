@@ -135,9 +135,9 @@ public final class MavenDependencyResolver implements DependencyResolver {
                 : parseTrailAncestors(trail.subList(0, trail.size() - 1));
 
         return Dependency.builder(coordinates, scope)
-                .direct(direct)
-                .path(path)
-                .build();
+                         .direct(direct)
+                         .path(path)
+                         .build();
     }
 
     /**

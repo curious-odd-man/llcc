@@ -125,7 +125,8 @@ be swapped for `spdx-tools` later without touching callers, if a fuller grammar 
 necessary (e.g. when Knowledge Packs are introduced in a future version and start supplying
 more exotic expressions).
 
-**Please confirm or override this recommendation before implementation begins.** - Confirm. do option B Minimal custom parser
+**Please confirm or override this recommendation before implementation begins.** - Confirm. do option B Minimal custom
+parser
 
 ---
 

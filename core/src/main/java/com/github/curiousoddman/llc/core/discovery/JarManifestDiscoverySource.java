@@ -39,15 +39,18 @@ public final class JarManifestDiscoverySource implements LicenseDiscoverySource 
         Objects.requireNonNull(policy, "policy must not be null");
 
         for (String header : CANDIDATE_HEADERS) {
-            String raw = context.getManifestAttributes().get(header);
-            if (raw == null || raw.trim().isEmpty()) {
+            String raw = context.getManifestAttributes()
+                                .get(header);
+            if (raw == null || raw.trim()
+                                  .isEmpty()) {
                 continue;
             }
             String name = stripOsgiLinkParameter(raw.trim());
             if (name.isEmpty()) {
                 continue;
             }
-            String identifier = policy.resolveAlias(name).orElse(name);
+            String identifier = policy.resolveAlias(name)
+                                      .orElse(name);
             return Optional.of(new License(identifier, LicenseSource.JAR_MANIFEST, raw));
         }
         return Optional.empty();

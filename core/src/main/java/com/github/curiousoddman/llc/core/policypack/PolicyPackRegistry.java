@@ -50,11 +50,14 @@ public final class PolicyPackRegistry {
         Objects.requireNonNull(packs, "packs must not be null");
         Map<String, NavigableMap<Integer, PolicyPack>> byId = new LinkedHashMap<>();
         for (PolicyPack pack : packs) {
-            String id = pack.getId().orElseThrow(() -> new IllegalArgumentException(
-                    "Every policy pack registered in a PolicyPackRegistry must have an 'id': " + pack));
-            int version = pack.getVersion().orElseThrow(() -> new IllegalArgumentException(
-                    "Every policy pack registered in a PolicyPackRegistry must have a 'version': " + pack));
-            byId.computeIfAbsent(id, k -> new TreeMap<>()).put(version, pack);
+            String id = pack.getId()
+                            .orElseThrow(() -> new IllegalArgumentException(
+                                    "Every policy pack registered in a PolicyPackRegistry must have an 'id': " + pack));
+            int version = pack.getVersion()
+                              .orElseThrow(() -> new IllegalArgumentException(
+                                      "Every policy pack registered in a PolicyPackRegistry must have a 'version': " + pack));
+            byId.computeIfAbsent(id, k -> new TreeMap<>())
+                .put(version, pack);
         }
         this.packsById = byId;
     }
@@ -66,16 +69,16 @@ public final class PolicyPackRegistry {
      * containing just those.
      *
      * @throws IllegalStateException         if a bundled resource is
-     *                                        missing — this indicates a
-     *                                        broken build/packaging, not a
-     *                                        user-facing configuration error
+     *                                       missing — this indicates a
+     *                                       broken build/packaging, not a
+     *                                       user-facing configuration error
      * @throws PolicyPackValidationException if a bundled resource exists
-     *                                        but fails schema validation —
-     *                                        also a packaging bug
+     *                                       but fails schema validation —
+     *                                       also a packaging bug
      */
     public static PolicyPackRegistry buildIn() {
         YamlPolicyPackLoader loader = new YamlPolicyPackLoader();
-        List<PolicyPack> packs = new ArrayList<>();
+        List<PolicyPack>     packs  = new ArrayList<>();
         for (PackIdentity identity : BUILT_IN_PACKS) {
             String resourcePath = "/policy-packs/" + identity.getId() + "/" + identity.getVersion() + ".yml";
             String yaml;
@@ -104,7 +107,8 @@ public final class PolicyPackRegistry {
         if (versions == null || versions.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(versions.lastEntry().getValue());
+        return Optional.of(versions.lastEntry()
+                                   .getValue());
     }
 
     /**

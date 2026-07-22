@@ -175,7 +175,7 @@ class DefaultSpdxExpressionParserTest {
             "MIT AND Apache-2.0 AND BSD-3-Clause"
     })
     void canonicalStringRoundTripsToAnEquivalentTree(String original) {
-        SpdxExpression first = parser.parse(original);
+        SpdxExpression first    = parser.parse(original);
         SpdxExpression reparsed = parser.parse(first.toCanonicalString());
 
         assertThat(reparsed).isEqualTo(first);

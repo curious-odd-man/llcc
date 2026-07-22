@@ -16,11 +16,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class JarManifestDiscoverySourceTest {
 
-    private final JarManifestDiscoverySource source = new JarManifestDiscoverySource();
-    private final Policy emptyPolicy = Policy.builder().build();
+    private final JarManifestDiscoverySource source      = new JarManifestDiscoverySource();
+    private final Policy                     emptyPolicy = Policy.builder()
+                                                                 .build();
 
     private static Dependency dep() {
-        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0"), DependencyScope.COMPILE)
+                         .build();
     }
 
     @Test
@@ -34,20 +36,21 @@ class JarManifestDiscoverySourceTest {
         attrs.put("License", "MIT");
         attrs.put("Bundle-License", "Apache-2.0");
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(attrs)
-                .build();
+                                                                 .manifestAttributes(attrs)
+                                                                 .build();
 
         Optional<License> result = source.discover(context, emptyPolicy);
 
         assertThat(result).isPresent();
-        assertThat(result.get().getIdentifier()).isEqualTo("Apache-2.0");
+        assertThat(result.get()
+                         .getIdentifier()).isEqualTo("Apache-2.0");
     }
 
     @Test
     void fallsBackToLicenseHeaderWhenBundleLicenseAbsent() {
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(Map.of("License", "MIT"))
-                .build();
+                                                                 .manifestAttributes(Map.of("License", "MIT"))
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("MIT"));
@@ -56,8 +59,8 @@ class JarManifestDiscoverySourceTest {
     @Test
     void fallsBackToImplementationLicenseWhenOthersAbsent() {
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(Map.of("Implementation-License", "BSD-3-Clause"))
-                .build();
+                                                                 .manifestAttributes(Map.of("Implementation-License", "BSD-3-Clause"))
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("BSD-3-Clause"));
@@ -66,8 +69,8 @@ class JarManifestDiscoverySourceTest {
     @Test
     void stripsOsgiLinkParameter() {
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(Map.of("Bundle-License", "Apache-2.0;link=\"https://www.apache.org/licenses/LICENSE-2.0\""))
-                .build();
+                                                                 .manifestAttributes(Map.of("Bundle-License", "Apache-2.0;link=\"https://www.apache.org/licenses/LICENSE-2.0\""))
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("Apache-2.0"));
@@ -75,10 +78,12 @@ class JarManifestDiscoverySourceTest {
 
     @Test
     void appliesAliasResolution() {
-        Policy policy = Policy.builder().aliases(Map.of("The MIT License", "MIT")).build();
+        Policy policy = Policy.builder()
+                              .aliases(Map.of("The MIT License", "MIT"))
+                              .build();
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(Map.of("License", "The MIT License"))
-                .build();
+                                                                 .manifestAttributes(Map.of("License", "The MIT License"))
+                                                                 .build();
 
         assertThat(source.discover(context, policy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("MIT"));
@@ -90,8 +95,8 @@ class JarManifestDiscoverySourceTest {
         attrs.put("Bundle-License", "   ");
         attrs.put("License", "MIT");
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
-                .manifestAttributes(attrs)
-                .build();
+                                                                 .manifestAttributes(attrs)
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).hasValueSatisfying(
                 license -> assertThat(license.getIdentifier()).isEqualTo("MIT"));
@@ -99,7 +104,8 @@ class JarManifestDiscoverySourceTest {
 
     @Test
     void noManifestAttributesYieldsEmpty() {
-        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep()).build();
+        LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dep())
+                                                                 .build();
 
         assertThat(source.discover(context, emptyPolicy)).isEmpty();
     }

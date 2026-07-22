@@ -22,7 +22,7 @@ import java.util.Objects;
  */
 public final class DefaultLicenseDiscoveryEngine implements LicenseDiscoveryEngine {
 
-    private final List<LicenseDiscoverySource> sources;
+    private final List<LicenseDiscoverySource>   sources;
     private final List<LicenseDiscoveryProvider> externalProviders;
 
     public DefaultLicenseDiscoveryEngine() {
@@ -60,10 +60,12 @@ public final class DefaultLicenseDiscoveryEngine implements LicenseDiscoveryEngi
 
         List<License> candidates = new ArrayList<>();
         for (LicenseDiscoverySource source : sources) {
-            source.discover(context, policy).ifPresent(candidates::add);
+            source.discover(context, policy)
+                  .ifPresent(candidates::add);
         }
         for (LicenseDiscoveryProvider provider : externalProviders) {
-            provider.discover(context, policy).ifPresent(candidates::add);
+            provider.discover(context, policy)
+                    .ifPresent(candidates::add);
         }
         return new DiscoveryResult(context.getDependency(), candidates);
     }

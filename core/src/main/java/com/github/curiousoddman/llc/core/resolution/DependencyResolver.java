@@ -29,8 +29,8 @@ public interface DependencyResolver {
      * Resolves the dependency graph, filtered per {@code request}.
      *
      * @throws DependencyResolutionException if the underlying build tool
-     *                                        can't resolve its dependency
-     *                                        graph
+     *                                       can't resolve its dependency
+     *                                       graph
      */
     List<Dependency> resolveDependencies(DependencyResolutionRequest request);
 

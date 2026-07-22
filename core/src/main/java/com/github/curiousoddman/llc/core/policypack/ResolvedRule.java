@@ -10,7 +10,7 @@ import java.util.Objects;
  */
 public final class ResolvedRule {
 
-    private final LicenseRule rule;
+    private final LicenseRule  rule;
     private final PackIdentity source;
 
     public ResolvedRule(LicenseRule rule, PackIdentity source) {

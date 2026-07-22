@@ -12,7 +12,7 @@ package com.github.curiousoddman.llc.core.spdx;
 public class SpdxExpressionSyntaxException extends RuntimeException {
 
     private final String expression;
-    private final int position;
+    private final int    position;
 
     public SpdxExpressionSyntaxException(String message, String expression, int position) {
         super(message + " (position " + position + " in \"" + expression + "\")");

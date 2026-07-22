@@ -37,8 +37,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FixtureRosterTest {
 
     private final LicenseDiscoveryEngine discoveryEngine = new DefaultLicenseDiscoveryEngine();
-    private final PolicyEvaluator policyEvaluator = new DefaultPolicyEvaluator();
-    private Policy policy;
+    private final PolicyEvaluator        policyEvaluator = new DefaultPolicyEvaluator();
+    private       Policy                 policy;
 
     @TempDir
     Path tempDir;
@@ -57,17 +57,24 @@ class FixtureRosterTest {
     void fixtureMatchesItsOwnExpectations(FixtureDependency fixture) throws IOException {
         Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir, List.of(fixture));
         Path artifactFile = repositoryRoot
-                .resolve(fixture.getCoordinates().getGroupId().replace('.', '/'))
-                .resolve(fixture.getCoordinates().getArtifactId())
-                .resolve(fixture.getCoordinates().getVersion())
-                .resolve(fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion() + ".jar");
+                .resolve(fixture.getCoordinates()
+                                .getGroupId()
+                                .replace('.', '/'))
+                .resolve(fixture.getCoordinates()
+                                .getArtifactId())
+                .resolve(fixture.getCoordinates()
+                                .getVersion())
+                .resolve(fixture.getCoordinates()
+                                .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                .getVersion() + ".jar");
 
-        Dependency dependency = Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE).build();
+        Dependency dependency = Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE)
+                                          .build();
         LicenseDiscoveryContext context = LicenseDiscoveryContext.builder(dependency)
-                .pomLicenseNames(fixture.getPomLicenseNames())
-                .manifestAttributes(fixture.getManifestAttributes())
-                .artifactFile(artifactFile)
-                .build();
+                                                                 .pomLicenseNames(fixture.getPomLicenseNames())
+                                                                 .manifestAttributes(fixture.getManifestAttributes())
+                                                                 .artifactFile(artifactFile)
+                                                                 .build();
 
         DiscoveryResult discoveryResult = discoveryEngine.discover(context, policy);
 
@@ -75,14 +82,16 @@ class FixtureRosterTest {
                 .as("conflicting-candidates flag for %s", fixture)
                 .isEqualTo(fixture.isExpectedConflicting());
 
-        Optional<String> resolvedIdentifier = discoveryResult.getResolvedLicense().map(License::getIdentifier);
+        Optional<String> resolvedIdentifier = discoveryResult.getResolvedLicense()
+                                                             .map(License::getIdentifier);
         assertThat(resolvedIdentifier)
                 .as("resolved license identifier for %s", fixture)
                 .isEqualTo(fixture.getExpectedLicenseIdentifier());
 
-        Function<Dependency, Optional<License>> licenseResolver = dep -> discoveryResult.getResolvedLicense();
-        EvaluationResult evaluationResult = policyEvaluator.evaluateAll(List.of(dependency), licenseResolver, policy);
-        DependencyEvaluationResult result = evaluationResult.getResults().get(0);
+        Function<Dependency, Optional<License>> licenseResolver  = dep -> discoveryResult.getResolvedLicense();
+        EvaluationResult                        evaluationResult = policyEvaluator.evaluateAll(List.of(dependency), licenseResolver, policy);
+        DependencyEvaluationResult              result           = evaluationResult.getResults()
+                                                                                   .get(0);
 
         assertThat(result.getStatus())
                 .as("evaluation status for %s", fixture)
@@ -92,9 +101,9 @@ class FixtureRosterTest {
     @Test
     void rosterHasUniqueCoordinates() {
         long distinctCount = FixtureDependencies.ALL.stream()
-                .map(FixtureDependency::getCoordinates)
-                .distinct()
-                .count();
+                                                    .map(FixtureDependency::getCoordinates)
+                                                    .distinct()
+                                                    .count();
 
         assertThat(distinctCount).isEqualTo(FixtureDependencies.ALL.size());
     }
@@ -104,11 +113,17 @@ class FixtureRosterTest {
         Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir);
 
         for (FixtureDependency fixture : FixtureDependencies.ALL) {
-            String baseName = fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion();
+            String baseName = fixture.getCoordinates()
+                                     .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                     .getVersion();
             Path artifactDir = repositoryRoot
-                    .resolve(fixture.getCoordinates().getGroupId().replace('.', '/'))
-                    .resolve(fixture.getCoordinates().getArtifactId())
-                    .resolve(fixture.getCoordinates().getVersion());
+                    .resolve(fixture.getCoordinates()
+                                    .getGroupId()
+                                    .replace('.', '/'))
+                    .resolve(fixture.getCoordinates()
+                                    .getArtifactId())
+                    .resolve(fixture.getCoordinates()
+                                    .getVersion());
 
             assertThat(artifactDir.resolve(baseName + ".jar")).exists();
             assertThat(artifactDir.resolve(baseName + ".pom")).exists();

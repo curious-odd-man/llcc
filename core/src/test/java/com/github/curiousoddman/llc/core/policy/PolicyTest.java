@@ -13,7 +13,8 @@ class PolicyTest {
 
     @Test
     void builderDefaultsToEmptyPolicyWithUnknownAction() {
-        Policy policy = Policy.builder().build();
+        Policy policy = Policy.builder()
+                              .build();
 
         assertThat(policy.getProjectLicense()).isEmpty();
         assertThat(policy.getAllow()).isEmpty();
@@ -27,10 +28,10 @@ class PolicyTest {
     @Test
     void membershipChecksAreCaseInsensitive() {
         Policy policy = Policy.builder()
-                .allow(List.of("Apache-2.0", "MIT"))
-                .deny(List.of("GPL-3.0"))
-                .warn(List.of("LGPL-3.0"))
-                .build();
+                              .allow(List.of("Apache-2.0", "MIT"))
+                              .deny(List.of("GPL-3.0"))
+                              .warn(List.of("LGPL-3.0"))
+                              .build();
 
         assertThat(policy.isAllowed("apache-2.0")).isTrue();
         assertThat(policy.isAllowed("APACHE-2.0")).isTrue();
@@ -41,14 +42,18 @@ class PolicyTest {
 
     @Test
     void membershipChecksHandleNullGracefully() {
-        Policy policy = Policy.builder().allow(List.of("MIT")).build();
+        Policy policy = Policy.builder()
+                              .allow(List.of("MIT"))
+                              .build();
 
         assertThat(policy.isAllowed(null)).isFalse();
     }
 
     @Test
     void getAllowPreservesOriginalCasingAndOrder() {
-        Policy policy = Policy.builder().allow(List.of("MIT", "Apache-2.0", "BSD-3-Clause")).build();
+        Policy policy = Policy.builder()
+                              .allow(List.of("MIT", "Apache-2.0", "BSD-3-Clause"))
+                              .build();
 
         assertThat(policy.getAllow()).containsExactly("MIT", "Apache-2.0", "BSD-3-Clause");
     }
@@ -56,8 +61,8 @@ class PolicyTest {
     @Test
     void resolveAliasIsCaseSensitiveExactMatch() {
         Policy policy = Policy.builder()
-                .aliases(Map.of("Apache License 2.0", "Apache-2.0"))
-                .build();
+                              .aliases(Map.of("Apache License 2.0", "Apache-2.0"))
+                              .build();
 
         assertThat(policy.resolveAlias("Apache License 2.0")).contains("Apache-2.0");
         assertThat(policy.resolveAlias("apache license 2.0")).isEmpty();
@@ -68,41 +73,56 @@ class PolicyTest {
     @Test
     void overridesAreExposedByGroupArtifactKey() {
         Policy policy = Policy.builder()
-                .overrides(Map.of("org.foo:legacy-lib", OverrideConfig.license("Apache-2.0")))
-                .build();
+                              .overrides(Map.of("org.foo:legacy-lib", OverrideConfig.license("Apache-2.0")))
+                              .build();
 
-        assertThat(policy.getOverrides().get("org.foo:legacy-lib").getLicense()).contains("Apache-2.0");
+        assertThat(policy.getOverrides()
+                         .get("org.foo:legacy-lib")
+                         .getLicense()).contains("Apache-2.0");
     }
 
     @Test
     void listsAreUnmodifiable() {
-        Policy policy = Policy.builder().allow(List.of("MIT")).build();
+        Policy policy = Policy.builder()
+                              .allow(List.of("MIT"))
+                              .build();
 
-        assertThatThrownBy(() -> policy.getAllow().add("Apache-2.0"))
+        assertThatThrownBy(() -> policy.getAllow()
+                                       .add("Apache-2.0"))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
     void equalsAndHashCodeAreValueBased() {
-        Policy a = Policy.builder().allow(List.of("MIT")).unknownAction(UnknownLicenseAction.FAIL).build();
-        Policy b = Policy.builder().allow(List.of("MIT")).unknownAction(UnknownLicenseAction.FAIL).build();
-        Policy different = Policy.builder().allow(List.of("MIT")).unknownAction(UnknownLicenseAction.WARN).build();
+        Policy a         = Policy.builder()
+                                 .allow(List.of("MIT"))
+                                 .unknownAction(UnknownLicenseAction.FAIL)
+                                 .build();
+        Policy b         = Policy.builder()
+                                 .allow(List.of("MIT"))
+                                 .unknownAction(UnknownLicenseAction.FAIL)
+                                 .build();
+        Policy different = Policy.builder()
+                                 .allow(List.of("MIT"))
+                                 .unknownAction(UnknownLicenseAction.WARN)
+                                 .build();
 
-        assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
+        assertThat(a).isEqualTo(b)
+                     .hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(different);
     }
 
     @Test
     void withUnknownActionReplacesOnlyThatFieldAndLeavesOriginalUnchanged() {
         Policy original = Policy.builder()
-                .projectLicense("Apache-2.0")
-                .allow(List.of("MIT"))
-                .deny(List.of("GPL-3.0"))
-                .warn(List.of("MPL-2.0"))
-                .unknownAction(UnknownLicenseAction.WARN)
-                .overrides(Map.of("org.foo:legacy-lib", OverrideConfig.license("Apache-2.0")))
-                .aliases(Map.of("Apache License 2.0", "Apache-2.0"))
-                .build();
+                                .projectLicense("Apache-2.0")
+                                .allow(List.of("MIT"))
+                                .deny(List.of("GPL-3.0"))
+                                .warn(List.of("MPL-2.0"))
+                                .unknownAction(UnknownLicenseAction.WARN)
+                                .overrides(Map.of("org.foo:legacy-lib", OverrideConfig.license("Apache-2.0")))
+                                .aliases(Map.of("Apache License 2.0", "Apache-2.0"))
+                                .build();
 
         Policy withForcedFail = original.withUnknownAction(UnknownLicenseAction.FAIL);
 

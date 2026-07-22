@@ -56,9 +56,15 @@ class YamlPolicyLoaderTest {
         Policy policy = loader.loadFromString(yaml, "<test>");
 
         assertThat(policy.getOverrides()).hasSize(2);
-        assertThat(policy.getOverrides().get("org.foo:legacy-lib").getLicense()).contains("Apache-2.0");
-        assertThat(policy.getOverrides().get("org.foo:legacy-lib").isIgnore()).isFalse();
-        assertThat(policy.getOverrides().get("org.bar:broken-lib").isIgnore()).isTrue();
+        assertThat(policy.getOverrides()
+                         .get("org.foo:legacy-lib")
+                         .getLicense()).contains("Apache-2.0");
+        assertThat(policy.getOverrides()
+                         .get("org.foo:legacy-lib")
+                         .isIgnore()).isFalse();
+        assertThat(policy.getOverrides()
+                         .get("org.bar:broken-lib")
+                         .isIgnore()).isTrue();
     }
 
     @Test
@@ -151,14 +157,16 @@ class YamlPolicyLoaderTest {
     void emptyDocumentProducesEmptyPolicy() {
         Policy policy = loader.loadFromString("", "<test>");
 
-        assertThat(policy).isEqualTo(Policy.builder().build());
+        assertThat(policy).isEqualTo(Policy.builder()
+                                           .build());
     }
 
     @Test
     void blankDocumentProducesEmptyPolicy() {
         Policy policy = loader.loadFromString("   \n\n", "<test>");
 
-        assertThat(policy).isEqualTo(Policy.builder().build());
+        assertThat(policy).isEqualTo(Policy.builder()
+                                           .build());
     }
 
     @Test

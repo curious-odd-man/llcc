@@ -18,9 +18,9 @@ import java.util.Optional;
  */
 public final class License {
 
-    private final String identifier;
+    private final String        identifier;
     private final LicenseSource source;
-    private final String rawText;
+    private final String        rawText;
 
     public License(String identifier, LicenseSource source) {
         this(identifier, source, null);

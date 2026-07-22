@@ -20,17 +20,19 @@ import java.util.Objects;
 public final class EvaluationResult {
 
     private final List<DependencyEvaluationResult> results;
-    private final EvaluationStatus overallStatus;
+    private final EvaluationStatus                 overallStatus;
 
     public EvaluationResult(List<DependencyEvaluationResult> results) {
         Objects.requireNonNull(results, "results must not be null");
         List<DependencyEvaluationResult> sorted = new ArrayList<>(results);
-        sorted.sort(Comparator.comparing(r -> r.getDependency().getCoordinates().toGav()));
+        sorted.sort(Comparator.comparing(r -> r.getDependency()
+                                               .getCoordinates()
+                                               .toGav()));
         this.results = Collections.unmodifiableList(sorted);
         this.overallStatus = sorted.stream()
-                .map(DependencyEvaluationResult::getStatus)
-                .max(Comparator.comparingInt(EvaluationStatus::severity))
-                .orElse(EvaluationStatus.PASS);
+                                   .map(DependencyEvaluationResult::getStatus)
+                                   .max(Comparator.comparingInt(EvaluationStatus::severity))
+                                   .orElse(EvaluationStatus.PASS);
     }
 
     /**

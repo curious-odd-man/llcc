@@ -16,17 +16,22 @@ class SpdxTokenizerTest {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("Apache-2.0");
 
         assertThat(tokens).hasSize(2);
-        assertThat(tokens.get(0).getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
-        assertThat(tokens.get(0).getText()).isEqualTo("Apache-2.0");
-        assertThat(tokens.get(1).getType()).isEqualTo(SpdxTokenType.EOF);
+        assertThat(tokens.get(0)
+                         .getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
+        assertThat(tokens.get(0)
+                         .getText()).isEqualTo("Apache-2.0");
+        assertThat(tokens.get(1)
+                         .getType()).isEqualTo(SpdxTokenType.EOF);
     }
 
     @Test
     void tokenizesOrLaterSuffixAsPartOfIdentifierToken() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("GPL-2.0+");
 
-        assertThat(tokens.get(0).getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
-        assertThat(tokens.get(0).getText()).isEqualTo("GPL-2.0+");
+        assertThat(tokens.get(0)
+                         .getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
+        assertThat(tokens.get(0)
+                         .getText()).isEqualTo("GPL-2.0+");
     }
 
     @ParameterizedTest
@@ -38,7 +43,8 @@ class SpdxTokenizerTest {
     void recognizesUpperCaseKeywords(String text, SpdxTokenType expectedType) {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize(text);
 
-        assertThat(tokens.get(0).getType()).isEqualTo(expectedType);
+        assertThat(tokens.get(0)
+                         .getType()).isEqualTo(expectedType);
     }
 
     @ParameterizedTest
@@ -46,52 +52,61 @@ class SpdxTokenizerTest {
     void keywordsAreCaseSensitiveSoOtherCasingsLexAsIdentifiers(String text) {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize(text);
 
-        assertThat(tokens.get(0).getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
-        assertThat(tokens.get(0).getText()).isEqualTo(text);
+        assertThat(tokens.get(0)
+                         .getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
+        assertThat(tokens.get(0)
+                         .getText()).isEqualTo(text);
     }
 
     @Test
     void tokenizesParentheses() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("(MIT)");
 
-        assertThat(tokens).extracting(SpdxToken::getType).containsExactly(
-                SpdxTokenType.LPAREN, SpdxTokenType.IDENTIFIER, SpdxTokenType.RPAREN, SpdxTokenType.EOF
-        );
+        assertThat(tokens).extracting(SpdxToken::getType)
+                          .containsExactly(
+                                  SpdxTokenType.LPAREN, SpdxTokenType.IDENTIFIER, SpdxTokenType.RPAREN, SpdxTokenType.EOF
+                          );
     }
 
     @Test
     void tokenizesFullExpressionWithWhitespaceVariations() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("(MIT OR  Apache-2.0)   AND\tGPL-2.0+ WITH Classpath-exception-2.0");
 
-        assertThat(tokens).extracting(SpdxToken::getType).containsExactly(
-                SpdxTokenType.LPAREN,
-                SpdxTokenType.IDENTIFIER,
-                SpdxTokenType.OR,
-                SpdxTokenType.IDENTIFIER,
-                SpdxTokenType.RPAREN,
-                SpdxTokenType.AND,
-                SpdxTokenType.IDENTIFIER,
-                SpdxTokenType.WITH,
-                SpdxTokenType.IDENTIFIER,
-                SpdxTokenType.EOF
-        );
+        assertThat(tokens).extracting(SpdxToken::getType)
+                          .containsExactly(
+                                  SpdxTokenType.LPAREN,
+                                  SpdxTokenType.IDENTIFIER,
+                                  SpdxTokenType.OR,
+                                  SpdxTokenType.IDENTIFIER,
+                                  SpdxTokenType.RPAREN,
+                                  SpdxTokenType.AND,
+                                  SpdxTokenType.IDENTIFIER,
+                                  SpdxTokenType.WITH,
+                                  SpdxTokenType.IDENTIFIER,
+                                  SpdxTokenType.EOF
+                          );
     }
 
     @Test
     void tokenizesLicenseRefIdentifier() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("LicenseRef-my-company-license");
 
-        assertThat(tokens.get(0).getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
-        assertThat(tokens.get(0).getText()).isEqualTo("LicenseRef-my-company-license");
+        assertThat(tokens.get(0)
+                         .getType()).isEqualTo(SpdxTokenType.IDENTIFIER);
+        assertThat(tokens.get(0)
+                         .getText()).isEqualTo("LicenseRef-my-company-license");
     }
 
     @Test
     void tracksTokenPositionsForErrorReporting() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("MIT AND Apache-2.0");
 
-        assertThat(tokens.get(0).getPosition()).isEqualTo(0);
-        assertThat(tokens.get(1).getPosition()).isEqualTo(4);
-        assertThat(tokens.get(2).getPosition()).isEqualTo(8);
+        assertThat(tokens.get(0)
+                         .getPosition()).isEqualTo(0);
+        assertThat(tokens.get(1)
+                         .getPosition()).isEqualTo(4);
+        assertThat(tokens.get(2)
+                         .getPosition()).isEqualTo(8);
     }
 
     @Test
@@ -111,6 +126,7 @@ class SpdxTokenizerTest {
     void emptyStringTokenizesToJustEof() {
         List<SpdxToken> tokens = SpdxTokenizer.tokenize("");
 
-        assertThat(tokens).extracting(SpdxToken::getType).containsExactly(SpdxTokenType.EOF);
+        assertThat(tokens).extracting(SpdxToken::getType)
+                          .containsExactly(SpdxTokenType.EOF);
     }
 }

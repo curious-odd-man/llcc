@@ -32,10 +32,12 @@ public final class PackIdentity {
     public PackIdentity(String id, String version) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.version = Objects.requireNonNull(version, "version must not be null");
-        if (id.trim().isEmpty()) {
+        if (id.trim()
+              .isEmpty()) {
             throw new IllegalArgumentException("id must not be blank");
         }
-        if (version.trim().isEmpty()) {
+        if (version.trim()
+                   .isEmpty()) {
             throw new IllegalArgumentException("version must not be blank");
         }
     }

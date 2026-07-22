@@ -15,12 +15,13 @@ import java.util.Objects;
 public final class LicenseRule {
 
     private final Decision action;
-    private final String reason;
+    private final String   reason;
 
     private LicenseRule(Decision action, String reason) {
         this.action = Objects.requireNonNull(action, "action must not be null");
         this.reason = Objects.requireNonNull(reason, "reason must not be null");
-        if (reason.trim().isEmpty()) {
+        if (reason.trim()
+                  .isEmpty()) {
             throw new IllegalArgumentException("reason must not be blank");
         }
     }

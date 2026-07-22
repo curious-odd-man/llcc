@@ -35,7 +35,8 @@ class YamlKnowledgePackLoaderTest {
         assertThat(pack.getVersion()).contains("1.0.0");
         assertThat(pack.getLicenses()).containsKey("Apache-2.0");
 
-        LicenseFact apache = pack.getLicenses().get("Apache-2.0");
+        LicenseFact apache = pack.getLicenses()
+                                 .get("Apache-2.0");
         assertThat(apache.getName()).contains("Apache License 2.0");
         assertThat(apache.getSpdx()).contains("Apache-2.0");
         assertThat(apache.getAliases()).containsExactly("Apache License Version 2.0", "Apache 2");
@@ -65,7 +66,8 @@ class YamlKnowledgePackLoaderTest {
 
         KnowledgePack pack = loader.loadFromString(yaml, "<test>");
 
-        LicenseFact apache = pack.getLicenses().get("Apache-2.0");
+        LicenseFact apache = pack.getLicenses()
+                                 .get("Apache-2.0");
         assertThat(apache.getCopyleft()).contains(Copyleft.NONE);
         assertThat(apache.isPatentGrant()).isTrue();
         assertThat(apache.getReciprocal()).contains("none");
@@ -94,7 +96,9 @@ class YamlKnowledgePackLoaderTest {
 
         KnowledgePack pack = loader.loadFromString(yaml, "<test>");
 
-        assertThat(pack.getLicenses().get("Apache-2.0").getObligations())
+        assertThat(pack.getLicenses()
+                       .get("Apache-2.0")
+                       .getObligations())
                 .containsExactly("include-license", "include-notice", "preserve-copyright");
     }
 
@@ -111,7 +115,9 @@ class YamlKnowledgePackLoaderTest {
 
         KnowledgePack pack = loader.loadFromString(yaml, "<test>");
 
-        assertThat(pack.getLicenses().get("Apache-2.0").getReferences())
+        assertThat(pack.getLicenses()
+                       .get("Apache-2.0")
+                       .getReferences())
                 .containsEntry("spdx", "https://spdx.org/licenses/Apache-2.0.html")
                 .containsEntry("text", "https://www.apache.org/licenses/LICENSE-2.0.txt")
                 .containsEntry("osi", "https://opensource.org/license/apache-2-0");
@@ -160,14 +166,16 @@ class YamlKnowledgePackLoaderTest {
     void emptyDocumentProducesEmptyPack() {
         KnowledgePack pack = loader.loadFromString("", "<test>");
 
-        assertThat(pack).isEqualTo(KnowledgePack.builder().build());
+        assertThat(pack).isEqualTo(KnowledgePack.builder()
+                                                .build());
     }
 
     @Test
     void blankDocumentProducesEmptyPack() {
         KnowledgePack pack = loader.loadFromString("   \n\n", "<test>");
 
-        assertThat(pack).isEqualTo(KnowledgePack.builder().build());
+        assertThat(pack).isEqualTo(KnowledgePack.builder()
+                                                .build());
     }
 
     @Test

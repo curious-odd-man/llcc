@@ -21,7 +21,8 @@ class GradleDependencyResolverTest {
 
     @Test
     void resolveDependenciesRejectsNullRequest() {
-        Project project = ProjectBuilder.builder().build();
+        Project                  project  = ProjectBuilder.builder()
+                                                          .build();
         GradleDependencyResolver resolver = new GradleDependencyResolver(project);
 
         assertThatThrownBy(() -> resolver.resolveDependencies(null))

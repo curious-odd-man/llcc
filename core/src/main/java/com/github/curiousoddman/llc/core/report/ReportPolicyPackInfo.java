@@ -17,8 +17,8 @@ import java.util.Objects;
  */
 public final class ReportPolicyPackInfo {
 
-    private final String id;
-    private final String version;
+    private final String       id;
+    private final String       version;
     private final List<String> lineage;
 
     public ReportPolicyPackInfo(String id, String version, List<String> lineage) {

@@ -62,9 +62,9 @@ public abstract class CheckLicensesTask extends DefaultTask {
         // known until other plugins have configured the project — so this can't be a simple
         // annotated @Classpath property and is instead registered lazily here in the constructor.
         getInputs().files((Callable<FileCollection>) this::resolvedDependencyFiles)
-                .withPropertyName("resolvedDependencyFiles")
-                .withPathSensitivity(PathSensitivity.NAME_ONLY)
-                .optional(true);
+                   .withPropertyName("resolvedDependencyFiles")
+                   .withPathSensitivity(PathSensitivity.NAME_ONLY)
+                   .optional(true);
     }
 
     @InputFile
@@ -119,8 +119,10 @@ public abstract class CheckLicensesTask extends DefaultTask {
             throw new GradleException("licenseChecker configuration error: " + e.getMessage(), e);
         }
 
-        getLogger().lifecycle(result.getRenderedReport(ReportFormat.CONSOLE).orElse(""));
-        writeFileReports(result, getOutputDirectory().get().getAsFile());
+        getLogger().lifecycle(result.getRenderedReport(ReportFormat.CONSOLE)
+                                    .orElse(""));
+        writeFileReports(result, getOutputDirectory().get()
+                                                     .getAsFile());
 
         if (result.hasFailures()) {
             throw new GradleException(
@@ -132,7 +134,8 @@ public abstract class CheckLicensesTask extends DefaultTask {
     private LicenseCheckerConfig toConfig() {
         return GradleConfigMapper.toConfig(
                 getProjectLicense().getOrNull(),
-                getPolicyFile().isPresent() ? getPolicyFile().get().getAsFile() : null,
+                getPolicyFile().isPresent() ? getPolicyFile().get()
+                                                             .getAsFile() : null,
                 getPolicyPack().getOrNull(),
                 getKnowledgePacks().getOrElse(List.of()),
                 getFailOnUnknown().getOrElse(false),
@@ -144,7 +147,8 @@ public abstract class CheckLicensesTask extends DefaultTask {
     private FileCollection resolvedDependencyFiles() {
         ConfigurableFileCollection files = getProject().files();
         for (String configurationName : CANDIDATE_CLASSPATH_CONFIGURATIONS) {
-            Configuration configuration = getProject().getConfigurations().findByName(configurationName);
+            Configuration configuration = getProject().getConfigurations()
+                                                      .findByName(configurationName);
             if (configuration != null && configuration.isCanBeResolved()) {
                 files.from(configuration);
             }
@@ -153,16 +157,18 @@ public abstract class CheckLicensesTask extends DefaultTask {
     }
 
     private void writeFileReports(EngineResult result, File outputDirectory) {
-        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports().entrySet()) {
+        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports()
+                                                           .entrySet()) {
             ReportFormat format = entry.getKey();
             if (!format.isFileBased()) {
                 continue;
             }
             String extension = format.getFileExtension()
-                    .orElseThrow(() -> new IllegalStateException("File-based format with no extension: " + format));
+                                     .orElseThrow(() -> new IllegalStateException("File-based format with no extension: " + format));
             try {
                 Files.createDirectories(outputDirectory.toPath());
-                Path reportFile = outputDirectory.toPath().resolve("license-report." + extension);
+                Path reportFile = outputDirectory.toPath()
+                                                 .resolve("license-report." + extension);
                 Files.writeString(reportFile, entry.getValue());
             } catch (IOException e) {
                 throw new GradleException(

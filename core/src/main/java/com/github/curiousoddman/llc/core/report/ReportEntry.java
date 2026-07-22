@@ -27,17 +27,17 @@ import java.util.Optional;
  */
 public final class ReportEntry {
 
-    private final DependencyCoordinates coordinates;
-    private final DependencyScope scope;
-    private final boolean direct;
-    private final EvaluationStatus status;
-    private final String licenseIdentifier;
-    private final LicenseSource licenseSource;
-    private final String matchedRule;
-    private final String reason;
+    private final DependencyCoordinates       coordinates;
+    private final DependencyScope             scope;
+    private final boolean                     direct;
+    private final EvaluationStatus            status;
+    private final String                      licenseIdentifier;
+    private final LicenseSource               licenseSource;
+    private final String                      matchedRule;
+    private final String                      reason;
     private final List<DependencyCoordinates> dependencyPath;
-    private final List<String> possibleActions;
-    private final ReportPolicyAttribution policyAttribution;
+    private final List<String>                possibleActions;
+    private final ReportPolicyAttribution     policyAttribution;
 
     private ReportEntry(Builder builder) {
         this.coordinates = Objects.requireNonNull(builder.coordinates, "coordinates must not be null");
@@ -164,17 +164,17 @@ public final class ReportEntry {
 
     public static final class Builder {
 
-        private final DependencyCoordinates coordinates;
-        private final DependencyScope scope;
-        private final EvaluationStatus status;
-        private boolean direct = true;
-        private String licenseIdentifier;
-        private LicenseSource licenseSource;
-        private String matchedRule;
-        private String reason = "";
-        private List<DependencyCoordinates> dependencyPath = List.of();
-        private List<String> possibleActions = List.of();
-        private ReportPolicyAttribution policyAttribution;
+        private final DependencyCoordinates       coordinates;
+        private final DependencyScope             scope;
+        private final EvaluationStatus            status;
+        private       boolean                     direct          = true;
+        private       String                      licenseIdentifier;
+        private       LicenseSource               licenseSource;
+        private       String                      matchedRule;
+        private       String                      reason          = "";
+        private       List<DependencyCoordinates> dependencyPath  = List.of();
+        private       List<String>                possibleActions = List.of();
+        private       ReportPolicyAttribution     policyAttribution;
 
         private Builder(DependencyCoordinates coordinates, DependencyScope scope, EvaluationStatus status) {
             this.coordinates = coordinates;

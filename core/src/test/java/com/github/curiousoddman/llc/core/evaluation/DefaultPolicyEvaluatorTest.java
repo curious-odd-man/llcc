@@ -26,17 +26,18 @@ class DefaultPolicyEvaluatorTest {
     private final DefaultPolicyEvaluator evaluator = new DefaultPolicyEvaluator();
 
     private static final Policy REQUIREMENTS_EXAMPLE_POLICY = Policy.builder()
-            .projectLicense("Apache-2.0")
-            .allow(List.of("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause"))
-            .deny(List.of("GPL-3.0", "AGPL-3.0"))
-            .warn(List.of("LGPL-3.0"))
-            .unknownAction(UnknownLicenseAction.FAIL)
-            .build();
+                                                                    .projectLicense("Apache-2.0")
+                                                                    .allow(List.of("Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause"))
+                                                                    .deny(List.of("GPL-3.0", "AGPL-3.0"))
+                                                                    .warn(List.of("LGPL-3.0"))
+                                                                    .unknownAction(UnknownLicenseAction.FAIL)
+                                                                    .build();
 
     private static Dependency depOf(String artifactId) {
         return Dependency.builder(
-                new DependencyCoordinates("com.example", artifactId, "1.0.0"), DependencyScope.COMPILE
-        ).build();
+                                 new DependencyCoordinates("com.example", artifactId, "1.0.0"), DependencyScope.COMPILE
+                         )
+                         .build();
     }
 
     private static License license(String identifier) {
@@ -48,8 +49,8 @@ class DefaultPolicyEvaluatorTest {
     @ParameterizedTest(name = "{0} -> {1}")
     @MethodSource("precedenceCases")
     void evaluatesAllowDenyWarnUnknownPrecedence(String licenseId, EvaluationStatus expectedStatus, String expectedRulePrefix) {
-        Dependency dependency = depOf("lib");
-        DependencyEvaluationResult result = evaluator.evaluate(dependency, Optional.of(license(licenseId)), REQUIREMENTS_EXAMPLE_POLICY);
+        Dependency                 dependency = depOf("lib");
+        DependencyEvaluationResult result     = evaluator.evaluate(dependency, Optional.of(license(licenseId)), REQUIREMENTS_EXAMPLE_POLICY);
 
         assertThat(result.getStatus()).isEqualTo(expectedStatus);
         assertThat(result.getMatchedRule()).hasValueSatisfying(rule -> assertThat(rule).startsWith(expectedRulePrefix));
@@ -69,9 +70,9 @@ class DefaultPolicyEvaluatorTest {
     @Test
     void denyWinsWhenLicenseAppearsInBothDenyAndAllow() {
         Policy conflicting = Policy.builder()
-                .allow(List.of("GPL-3.0"))
-                .deny(List.of("GPL-3.0"))
-                .build();
+                                   .allow(List.of("GPL-3.0"))
+                                   .deny(List.of("GPL-3.0"))
+                                   .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("GPL-3.0")), conflicting);
 
@@ -82,9 +83,9 @@ class DefaultPolicyEvaluatorTest {
     @Test
     void warnWinsOverAllowWhenLicenseAppearsInBoth() {
         Policy conflicting = Policy.builder()
-                .allow(List.of("LGPL-3.0"))
-                .warn(List.of("LGPL-3.0"))
-                .build();
+                                   .allow(List.of("LGPL-3.0"))
+                                   .warn(List.of("LGPL-3.0"))
+                                   .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("LGPL-3.0")), conflicting);
 
@@ -104,7 +105,9 @@ class DefaultPolicyEvaluatorTest {
     @ParameterizedTest(name = "unknown={0} -> {1}")
     @MethodSource("unknownActionCases")
     void appliesUnknownActionForUnmatchedLicense(UnknownLicenseAction action, EvaluationStatus expectedStatus) {
-        Policy policy = Policy.builder().unknownAction(action).build();
+        Policy policy = Policy.builder()
+                              .unknownAction(action)
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("Some-Custom-License")), policy);
 
@@ -124,7 +127,9 @@ class DefaultPolicyEvaluatorTest {
     @ParameterizedTest(name = "no license, unknown={0} -> {1}")
     @MethodSource("unknownActionCases")
     void appliesUnknownActionWhenNoLicenseDiscoveredAtAll(UnknownLicenseAction action, EvaluationStatus expectedStatus) {
-        Policy policy = Policy.builder().unknownAction(action).build();
+        Policy policy = Policy.builder()
+                              .unknownAction(action)
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.empty(), policy);
 
@@ -138,9 +143,9 @@ class DefaultPolicyEvaluatorTest {
     @Test
     void ignoreOverrideAlwaysPassesRegardlessOfDenyList() {
         Policy policy = Policy.builder()
-                .deny(List.of("GPL-3.0"))
-                .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
-                .build();
+                              .deny(List.of("GPL-3.0"))
+                              .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("GPL-3.0")), policy);
 
@@ -153,8 +158,8 @@ class DefaultPolicyEvaluatorTest {
     @Test
     void ignoreOverrideWorksEvenWithNoDiscoveredLicense() {
         Policy policy = Policy.builder()
-                .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
-                .build();
+                              .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.empty(), policy);
 
@@ -166,10 +171,10 @@ class DefaultPolicyEvaluatorTest {
     void licenseOverrideReplacesDiscoveredLicenseForMatching() {
         // Discovered as GPL-3.0 (denied), but overridden to Apache-2.0 (allowed).
         Policy policy = Policy.builder()
-                .allow(List.of("Apache-2.0"))
-                .deny(List.of("GPL-3.0"))
-                .overrides(Map.of("com.example:lib", OverrideConfig.license("Apache-2.0")))
-                .build();
+                              .allow(List.of("Apache-2.0"))
+                              .deny(List.of("GPL-3.0"))
+                              .overrides(Map.of("com.example:lib", OverrideConfig.license("Apache-2.0")))
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("GPL-3.0")), policy);
 
@@ -179,15 +184,16 @@ class DefaultPolicyEvaluatorTest {
             assertThat(l.getIdentifier()).isEqualTo("Apache-2.0");
             assertThat(l.getSource()).isEqualTo(LicenseSource.MANUAL_OVERRIDE);
         });
-        assertThat(result.getReason()).contains("overridden to 'Apache-2.0'").contains("originally detected as 'GPL-3.0'");
+        assertThat(result.getReason()).contains("overridden to 'Apache-2.0'")
+                                      .contains("originally detected as 'GPL-3.0'");
     }
 
     @Test
     void licenseOverrideWorksWithNoDiscoveredLicense() {
         Policy policy = Policy.builder()
-                .allow(List.of("Apache-2.0"))
-                .overrides(Map.of("com.example:lib", OverrideConfig.license("Apache-2.0")))
-                .build();
+                              .allow(List.of("Apache-2.0"))
+                              .overrides(Map.of("com.example:lib", OverrideConfig.license("Apache-2.0")))
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.empty(), policy);
 
@@ -197,22 +203,26 @@ class DefaultPolicyEvaluatorTest {
 
     @Test
     void overrideIsMatchedByGroupArtifactNotVersion() {
-        Dependency v1 = Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0.0"), DependencyScope.COMPILE).build();
-        Dependency v2 = Dependency.builder(new DependencyCoordinates("com.example", "lib", "2.0.0"), DependencyScope.COMPILE).build();
+        Dependency v1 = Dependency.builder(new DependencyCoordinates("com.example", "lib", "1.0.0"), DependencyScope.COMPILE)
+                                  .build();
+        Dependency v2 = Dependency.builder(new DependencyCoordinates("com.example", "lib", "2.0.0"), DependencyScope.COMPILE)
+                                  .build();
         Policy policy = Policy.builder()
-                .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
-                .build();
+                              .overrides(Map.of("com.example:lib", OverrideConfig.ignore()))
+                              .build();
 
-        assertThat(evaluator.evaluate(v1, Optional.empty(), policy).getStatus()).isEqualTo(EvaluationStatus.PASS);
-        assertThat(evaluator.evaluate(v2, Optional.empty(), policy).getStatus()).isEqualTo(EvaluationStatus.PASS);
+        assertThat(evaluator.evaluate(v1, Optional.empty(), policy)
+                            .getStatus()).isEqualTo(EvaluationStatus.PASS);
+        assertThat(evaluator.evaluate(v2, Optional.empty(), policy)
+                            .getStatus()).isEqualTo(EvaluationStatus.PASS);
     }
 
     @Test
     void unrelatedOverrideDoesNotAffectOtherDependencies() {
         Policy policy = Policy.builder()
-                .deny(List.of("GPL-3.0"))
-                .overrides(Map.of("com.example:other-lib", OverrideConfig.ignore()))
-                .build();
+                              .deny(List.of("GPL-3.0"))
+                              .overrides(Map.of("com.example:other-lib", OverrideConfig.ignore()))
+                              .build();
 
         DependencyEvaluationResult result = evaluator.evaluate(depOf("lib"), Optional.of(license("GPL-3.0")), policy);
 
@@ -223,8 +233,8 @@ class DefaultPolicyEvaluatorTest {
 
     @Test
     void evaluateAllAggregatesResultsAndOverallStatus() {
-        Dependency pass = depOf("good-lib");
-        Dependency fail = depOf("bad-lib");
+        Dependency       pass         = depOf("good-lib");
+        Dependency       fail         = depOf("bad-lib");
         List<Dependency> dependencies = List.of(pass, fail);
 
         Map<Dependency, Optional<License>> licenses = Map.of(

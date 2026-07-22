@@ -33,7 +33,7 @@ public final class StaticDependencyResolver implements DependencyResolver {
     public List<Dependency> resolveDependencies(DependencyResolutionRequest request) {
         Objects.requireNonNull(request, "request must not be null");
         return dependencies.stream()
-                .filter(dependency -> request.includes(dependency.getScope()))
-                .collect(Collectors.toList());
+                           .filter(dependency -> request.includes(dependency.getScope()))
+                           .collect(Collectors.toList());
     }
 }

@@ -33,16 +33,21 @@ public final class XmlReportGenerator implements ReportGenerator {
 
         StringWriter out = new StringWriter();
         try {
-            XMLStreamWriter writer = XMLOutputFactory.newInstance().createXMLStreamWriter(out);
+            XMLStreamWriter writer = XMLOutputFactory.newInstance()
+                                                     .createXMLStreamWriter(out);
             writer.writeStartDocument("UTF-8", "1.0");
             newLine(writer, 0);
 
             writer.writeStartElement("report");
-            writer.writeAttribute("status", model.getSummary().getOverallStatus().name());
+            writer.writeAttribute("status", model.getSummary()
+                                                 .getOverallStatus()
+                                                 .name());
 
             writeSummary(writer, model.getSummary());
-            if (model.getPolicyPackInfo().isPresent()) {
-                writePolicyPackInfo(writer, model.getPolicyPackInfo().get());
+            if (model.getPolicyPackInfo()
+                     .isPresent()) {
+                writePolicyPackInfo(writer, model.getPolicyPackInfo()
+                                                 .get());
             }
             writeDependencies(writer, model.getEntries());
 
@@ -97,38 +102,49 @@ public final class XmlReportGenerator implements ReportGenerator {
     private void writeDependency(XMLStreamWriter writer, ReportEntry entry) throws XMLStreamException {
         newLine(writer, 2);
         writer.writeStartElement("dependency");
-        writer.writeAttribute("gav", entry.getCoordinates().toGav());
-        writer.writeAttribute("scope", entry.getScope().name());
+        writer.writeAttribute("gav", entry.getCoordinates()
+                                          .toGav());
+        writer.writeAttribute("scope", entry.getScope()
+                                            .name());
         writer.writeAttribute("direct", Boolean.toString(entry.isDirect()));
-        writer.writeAttribute("status", entry.getStatus().name());
+        writer.writeAttribute("status", entry.getStatus()
+                                             .name());
 
-        if (entry.getLicenseIdentifier().isPresent()) {
+        if (entry.getLicenseIdentifier()
+                 .isPresent()) {
             newLine(writer, 3);
             writer.writeEmptyElement("license");
-            writer.writeAttribute("identifier", entry.getLicenseIdentifier().get());
-            entry.getLicenseSource().ifPresent(source -> {
-                try {
-                    writer.writeAttribute("source", source.name());
-                } catch (XMLStreamException e) {
-                    throw new ReportGenerationException("Failed to write license source attribute", e);
-                }
-            });
+            writer.writeAttribute("identifier", entry.getLicenseIdentifier()
+                                                     .get());
+            entry.getLicenseSource()
+                 .ifPresent(source -> {
+                     try {
+                         writer.writeAttribute("source", source.name());
+                     } catch (XMLStreamException e) {
+                         throw new ReportGenerationException("Failed to write license source attribute", e);
+                     }
+                 });
         }
 
-        if (entry.getMatchedRule().isPresent()) {
+        if (entry.getMatchedRule()
+                 .isPresent()) {
             newLine(writer, 3);
-            writeTextElement(writer, "matchedRule", entry.getMatchedRule().get());
+            writeTextElement(writer, "matchedRule", entry.getMatchedRule()
+                                                         .get());
         }
 
         newLine(writer, 3);
         writeTextElement(writer, "reason", entry.getReason());
 
-        if (entry.getPolicyAttribution().isPresent()) {
+        if (entry.getPolicyAttribution()
+                 .isPresent()) {
             newLine(writer, 3);
-            writePolicyAttribution(writer, entry.getPolicyAttribution().get());
+            writePolicyAttribution(writer, entry.getPolicyAttribution()
+                                                .get());
         }
 
-        if (!entry.getDependencyPath().isEmpty()) {
+        if (!entry.getDependencyPath()
+                  .isEmpty()) {
             newLine(writer, 3);
             writer.writeStartElement("dependencyPath");
             for (DependencyCoordinates coordinates : entry.getDependencyPath()) {
@@ -139,7 +155,8 @@ public final class XmlReportGenerator implements ReportGenerator {
             writer.writeEndElement(); // dependencyPath
         }
 
-        if (!entry.getPossibleActions().isEmpty()) {
+        if (!entry.getPossibleActions()
+                  .isEmpty()) {
             newLine(writer, 3);
             writer.writeStartElement("possibleActions");
             for (String action : entry.getPossibleActions()) {

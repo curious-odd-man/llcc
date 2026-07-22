@@ -16,10 +16,10 @@ import java.util.stream.Collectors;
  */
 public final class DiscoveryResult {
 
-    private final Dependency dependency;
+    private final Dependency    dependency;
     private final List<License> candidates;
-    private final License resolvedLicense;
-    private final boolean conflicting;
+    private final License       resolvedLicense;
+    private final boolean       conflicting;
 
     public DiscoveryResult(Dependency dependency, List<License> candidates) {
         this.dependency = Objects.requireNonNull(dependency, "dependency must not be null");
@@ -34,9 +34,10 @@ public final class DiscoveryResult {
             return false;
         }
         long distinctIdentifiers = candidates.stream()
-                .map(license -> license.getIdentifier().toLowerCase(Locale.ROOT))
-                .distinct()
-                .count();
+                                             .map(license -> license.getIdentifier()
+                                                                    .toLowerCase(Locale.ROOT))
+                                             .distinct()
+                                             .count();
         return distinctIdentifiers > 1;
     }
 
@@ -77,14 +78,15 @@ public final class DiscoveryResult {
      */
     public List<String> describeCandidates() {
         return candidates.stream()
-                .map(license -> license.getIdentifier() + " (" + license.getSource() + ")")
-                .collect(Collectors.toList());
+                         .map(license -> license.getIdentifier() + " (" + license.getSource() + ")")
+                         .collect(Collectors.toList());
     }
 
     @Override
     public String toString() {
         return "DiscoveryResult{"
-                + "dependency=" + dependency.getCoordinates().toGav()
+                + "dependency=" + dependency.getCoordinates()
+                                            .toGav()
                 + ", resolvedLicense=" + (resolvedLicense == null ? "none" : resolvedLicense.getIdentifier())
                 + ", conflicting=" + conflicting
                 + ", candidates=" + candidates.size()

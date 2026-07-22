@@ -67,14 +67,15 @@ public final class MavenLicenseDiscoveryContextFactory implements Function<Depen
                 .orElse(List.of());
 
         LicenseDiscoveryContext.Builder builder = LicenseDiscoveryContext.builder(dependency)
-                .manifestAttributes(manifestAttributes)
-                .pomLicenseNames(pomLicenseNames);
+                                                                         .manifestAttributes(manifestAttributes)
+                                                                         .pomLicenseNames(pomLicenseNames);
         artifactFile.ifPresent(builder::artifactFile);
         return builder.build();
     }
 
     private Optional<Artifact> findArtifact(Dependency dependency) {
-        return Optional.ofNullable(artifactsByGav().get(dependency.getCoordinates().toGav()));
+        return Optional.ofNullable(artifactsByGav().get(dependency.getCoordinates()
+                                                                  .toGav()));
     }
 
     private Map<String, Artifact> artifactsByGav() {
@@ -98,8 +99,9 @@ public final class MavenLicenseDiscoveryContextFactory implements Function<Depen
     }
 
     private static Path siblingPomFile(Path jarFile) {
-        String fileName = jarFile.getFileName().toString();
-        int lastDot = fileName.lastIndexOf('.');
+        String fileName = jarFile.getFileName()
+                                 .toString();
+        int    lastDot  = fileName.lastIndexOf('.');
         String baseName = lastDot >= 0 ? fileName.substring(0, lastDot) : fileName;
         return jarFile.resolveSibling(baseName + ".pom");
     }

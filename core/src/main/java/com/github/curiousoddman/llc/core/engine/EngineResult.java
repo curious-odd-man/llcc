@@ -17,8 +17,8 @@ import java.util.Optional;
  */
 public final class EngineResult {
 
-    private final EvaluationResult evaluationResult;
-    private final ReportModel reportModel;
+    private final EvaluationResult          evaluationResult;
+    private final ReportModel               reportModel;
     private final Map<ReportFormat, String> renderedReports;
 
     public EngineResult(EvaluationResult evaluationResult, ReportModel reportModel, Map<ReportFormat, String> renderedReports) {

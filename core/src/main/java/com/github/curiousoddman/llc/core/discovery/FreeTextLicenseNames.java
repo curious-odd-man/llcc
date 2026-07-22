@@ -27,19 +27,20 @@ final class FreeTextLicenseNames {
 
     static Optional<License> resolve(List<String> rawNames, LicenseSource source, Policy policy) {
         List<String> trimmed = rawNames.stream()
-                .map(name -> name == null ? "" : name.trim())
-                .filter(name -> !name.isEmpty())
-                .collect(Collectors.toList());
+                                       .map(name -> name == null ? "" : name.trim())
+                                       .filter(name -> !name.isEmpty())
+                                       .collect(Collectors.toList());
         if (trimmed.isEmpty()) {
             return Optional.empty();
         }
 
         List<String> aliasResolved = trimmed.stream()
-                .map(name -> policy.resolveAlias(name).orElse(name))
-                .collect(Collectors.toList());
+                                            .map(name -> policy.resolveAlias(name)
+                                                               .orElse(name))
+                                            .collect(Collectors.toList());
 
         String identifier = String.join(" OR ", aliasResolved);
-        String rawText = String.join(" OR ", trimmed);
+        String rawText    = String.join(" OR ", trimmed);
         return Optional.of(new License(identifier, source, rawText));
     }
 }

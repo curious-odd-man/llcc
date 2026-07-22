@@ -17,11 +17,11 @@ public interface PolicyPackLoader {
 
     /**
      * @throws PolicyPackLoadException       if {@code packFile} can't be
-     *                                        read, or its content isn't
-     *                                        valid YAML
+     *                                       read, or its content isn't
+     *                                       valid YAML
      * @throws PolicyPackValidationException if the YAML is well-formed but
-     *                                        doesn't conform to the Policy
-     *                                        Pack schema
+     *                                       doesn't conform to the Policy
+     *                                       Pack schema
      */
     PolicyPack load(Path packFile);
 

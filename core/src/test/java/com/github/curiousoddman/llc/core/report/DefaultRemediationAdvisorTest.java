@@ -17,8 +17,9 @@ class DefaultRemediationAdvisorTest {
 
     private static Dependency dependency() {
         return Dependency.builder(
-                new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
-        ).build();
+                                 new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
+                         )
+                         .build();
     }
 
     @Test
@@ -48,7 +49,8 @@ class DefaultRemediationAdvisorTest {
                 "No license could be determined for this dependency.");
 
         assertThat(advisor.suggest(result))
-                .anyMatch(s -> s.toLowerCase().contains("license"));
+                .anyMatch(s -> s.toLowerCase()
+                                .contains("license"));
     }
 
     @Test

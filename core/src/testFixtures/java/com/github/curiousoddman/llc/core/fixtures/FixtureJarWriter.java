@@ -32,9 +32,12 @@ public final class FixtureJarWriter {
         Objects.requireNonNull(jarFile, "jarFile must not be null");
 
         Manifest manifest = new Manifest();
-        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
-        for (Map.Entry<String, String> attribute : fixture.getManifestAttributes().entrySet()) {
-            manifest.getMainAttributes().putValue(attribute.getKey(), attribute.getValue());
+        manifest.getMainAttributes()
+                .put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        for (Map.Entry<String, String> attribute : fixture.getManifestAttributes()
+                                                          .entrySet()) {
+            manifest.getMainAttributes()
+                    .putValue(attribute.getKey(), attribute.getValue());
         }
 
         if (jarFile.getParent() != null) {
@@ -43,7 +46,8 @@ public final class FixtureJarWriter {
 
         try (OutputStream fileOut = Files.newOutputStream(jarFile);
              JarOutputStream jarOut = new JarOutputStream(fileOut, manifest)) {
-            writeEntry(jarOut, "fixture-marker.txt", fixture.getCoordinates().toGav() + "\n");
+            writeEntry(jarOut, "fixture-marker.txt", fixture.getCoordinates()
+                                                            .toGav() + "\n");
 
             Optional<String> licenseFileText = fixture.getLicenseFileText();
             if (licenseFileText.isPresent()) {

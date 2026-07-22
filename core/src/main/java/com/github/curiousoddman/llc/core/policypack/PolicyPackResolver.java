@@ -37,11 +37,11 @@ public final class PolicyPackResolver {
      *               {@link PolicyPack} it names, or {@link Optional#empty()}
      *               if no such pack is known
      * @throws PolicyPackValidationException if {@code pack} (or any
-     *                                        ancestor) is missing an id or
-     *                                        version, if an {@code extends}
-     *                                        id can't be resolved via
-     *                                        {@code lookup}, or if the chain
-     *                                        contains a cycle
+     *                                       ancestor) is missing an id or
+     *                                       version, if an {@code extends}
+     *                                       id can't be resolved via
+     *                                       {@code lookup}, or if the chain
+     *                                       contains a cycle
      */
     public ResolvedPolicyPack resolve(PolicyPack pack, Function<String, Optional<PolicyPack>> lookup) {
         Objects.requireNonNull(pack, "pack must not be null");
@@ -51,7 +51,7 @@ public final class PolicyPackResolver {
         // detect cycles, then reverse so the merge below can apply parent-first,
         // child-overrides-parent semantics in a single forward pass.
         List<PolicyPack> childToRoot = new ArrayList<>();
-        List<String> visitedIds = new ArrayList<>();
+        List<String>     visitedIds  = new ArrayList<>();
 
         PolicyPack current = pack;
         while (true) {
@@ -83,20 +83,24 @@ public final class PolicyPackResolver {
         Collections.reverse(rootToChild);
 
         Map<String, ResolvedRule> licenses = new LinkedHashMap<>();
-        Map<String, String> aliases = new LinkedHashMap<>();
-        List<PackIdentity> lineage = new ArrayList<>();
-        UnknownLicenseAction unknown = null;
+        Map<String, String>       aliases  = new LinkedHashMap<>();
+        List<PackIdentity>        lineage  = new ArrayList<>();
+        UnknownLicenseAction      unknown  = null;
 
         for (PolicyPack p : rootToChild) {
-            PackIdentity identity = new PackIdentity(p.getId().get(), requireVersion(p));
+            PackIdentity identity = new PackIdentity(p.getId()
+                                                      .get(), requireVersion(p));
             lineage.add(identity);
 
-            for (Map.Entry<String, LicenseRule> entry : p.getLicenses().entrySet()) {
+            for (Map.Entry<String, LicenseRule> entry : p.getLicenses()
+                                                         .entrySet()) {
                 licenses.put(entry.getKey(), new ResolvedRule(entry.getValue(), identity));
             }
             aliases.putAll(p.getAliases());
-            if (p.getUnknown().isPresent()) {
-                unknown = p.getUnknown().get();
+            if (p.getUnknown()
+                 .isPresent()) {
+                unknown = p.getUnknown()
+                           .get();
             }
         }
         if (unknown == null) {
@@ -107,13 +111,16 @@ public final class PolicyPackResolver {
     }
 
     private static String requireId(PolicyPack pack, String describedAsChildOf) {
-        return pack.getId().orElseThrow(() -> new PolicyPackValidationException(
-                "Policy pack" + (describedAsChildOf == null ? "" : " (parent of '" + describedAsChildOf + "')")
-                        + " has no 'id', which is required to resolve inheritance"));
+        return pack.getId()
+                   .orElseThrow(() -> new PolicyPackValidationException(
+                           "Policy pack" + (describedAsChildOf == null ? "" : " (parent of '" + describedAsChildOf + "')")
+                                   + " has no 'id', which is required to resolve inheritance"));
     }
 
     private static int requireVersion(PolicyPack pack) {
-        return pack.getVersion().orElseThrow(() -> new PolicyPackValidationException(
-                "Policy pack '" + pack.getId().orElse("<unknown>") + "' has no 'version', which is required to resolve inheritance"));
+        return pack.getVersion()
+                   .orElseThrow(() -> new PolicyPackValidationException(
+                           "Policy pack '" + pack.getId()
+                                                 .orElse("<unknown>") + "' has no 'version', which is required to resolve inheritance"));
     }
 }

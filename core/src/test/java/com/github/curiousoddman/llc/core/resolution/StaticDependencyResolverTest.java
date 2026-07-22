@@ -13,13 +13,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class StaticDependencyResolverTest {
 
     private static Dependency depOf(String artifactId, DependencyScope scope) {
-        return Dependency.builder(new DependencyCoordinates("com.example", artifactId, "1.0.0"), scope).build();
+        return Dependency.builder(new DependencyCoordinates("com.example", artifactId, "1.0.0"), scope)
+                         .build();
     }
 
     @Test
     void resolvesAllDependenciesWithAnUnfilteredRequest() {
-        Dependency compile = depOf("a", DependencyScope.COMPILE);
-        Dependency test = depOf("b", DependencyScope.TEST);
+        Dependency               compile  = depOf("a", DependencyScope.COMPILE);
+        Dependency               test     = depOf("b", DependencyScope.TEST);
         StaticDependencyResolver resolver = new StaticDependencyResolver(List.of(compile, test));
 
         List<Dependency> resolved = resolver.resolveDependencies(DependencyResolutionRequest.allScopes());
@@ -29,8 +30,8 @@ class StaticDependencyResolverTest {
 
     @Test
     void defaultNoArgMethodUsesAllScopes() {
-        Dependency compile = depOf("a", DependencyScope.COMPILE);
-        Dependency test = depOf("b", DependencyScope.TEST);
+        Dependency               compile  = depOf("a", DependencyScope.COMPILE);
+        Dependency               test     = depOf("b", DependencyScope.TEST);
         StaticDependencyResolver resolver = new StaticDependencyResolver(List.of(compile, test));
 
         List<Dependency> resolved = resolver.resolveDependencies();
@@ -40,13 +41,13 @@ class StaticDependencyResolverTest {
 
     @Test
     void appliesScopeFilteringLikeARealAdapterWould() {
-        Dependency compile = depOf("a", DependencyScope.COMPILE);
-        Dependency test = depOf("b", DependencyScope.TEST);
+        Dependency               compile  = depOf("a", DependencyScope.COMPILE);
+        Dependency               test     = depOf("b", DependencyScope.TEST);
         StaticDependencyResolver resolver = new StaticDependencyResolver(List.of(compile, test));
 
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
-                .includeScopes(List.of(DependencyScope.COMPILE))
-                .build();
+                                                                         .includeScopes(List.of(DependencyScope.COMPILE))
+                                                                         .build();
 
         assertThat(resolver.resolveDependencies(request)).containsExactly(compile);
     }

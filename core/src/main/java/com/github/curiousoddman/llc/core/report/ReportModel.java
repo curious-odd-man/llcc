@@ -28,8 +28,8 @@ import java.util.Optional;
  */
 public final class ReportModel {
 
-    private final ReportSummary summary;
-    private final List<ReportEntry> entries;
+    private final ReportSummary        summary;
+    private final List<ReportEntry>    entries;
     private final ReportPolicyPackInfo policyPackInfo;
 
     public ReportModel(ReportSummary summary, List<ReportEntry> entries) {
@@ -47,7 +47,8 @@ public final class ReportModel {
         Objects.requireNonNull(entries, "entries must not be null");
 
         List<ReportEntry> sorted = new ArrayList<>(entries);
-        sorted.sort(Comparator.comparing(e -> e.getCoordinates().toGav()));
+        sorted.sort(Comparator.comparing(e -> e.getCoordinates()
+                                               .toGav()));
         this.entries = Collections.unmodifiableList(sorted);
         this.policyPackInfo = policyPackInfo;
     }

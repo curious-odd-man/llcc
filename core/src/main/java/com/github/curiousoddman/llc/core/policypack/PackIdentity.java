@@ -12,11 +12,12 @@ import java.util.Objects;
 public final class PackIdentity {
 
     private final String id;
-    private final int version;
+    private final int    version;
 
     public PackIdentity(String id, int version) {
         this.id = Objects.requireNonNull(id, "id must not be null");
-        if (id.trim().isEmpty()) {
+        if (id.trim()
+              .isEmpty()) {
             throw new IllegalArgumentException("id must not be blank");
         }
         this.version = version;

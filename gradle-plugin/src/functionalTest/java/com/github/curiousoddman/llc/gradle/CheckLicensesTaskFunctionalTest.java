@@ -44,7 +44,8 @@ class CheckLicensesTaskFunctionalTest {
         assertThat(result.getOutput()).contains("BUILD FAILED");
         assertThat(result.getOutput()).contains("License check failed");
         assertThat(result.getOutput())
-                .contains(FixtureDependencies.GPL_VIA_LICENSE_FILE.getCoordinates().toGav());
+                .contains(FixtureDependencies.GPL_VIA_LICENSE_FILE.getCoordinates()
+                                                                  .toGav());
 
         Path jsonReport = projectDir.resolve("build/reports/license-checker/license-report.json");
         assertThat(jsonReport).exists();
@@ -53,21 +54,24 @@ class CheckLicensesTaskFunctionalTest {
     @Test
     void buildSucceedsWhenNoDeniedLicenseIsPresent(@TempDir Path projectDir) throws IOException {
         List<FixtureDependency> fixtures = FixtureDependencies.ALL.stream()
-                .filter(fixture -> fixture.getExpectedStatus() != FAIL)
-                .collect(Collectors.toList());
+                                                                  .filter(fixture -> fixture.getExpectedStatus() != FAIL)
+                                                                  .collect(Collectors.toList());
 
         BuildResult result = runCheckLicenses(projectDir, fixtures, false);
 
         assertThat(result.getOutput()).contains("BUILD SUCCESSFUL");
         for (FixtureDependency fixture : fixtures) {
-            assertThat(result.getOutput()).contains(fixture.getCoordinates().getArtifactId());
+            assertThat(result.getOutput()).contains(fixture.getCoordinates()
+                                                           .getArtifactId());
         }
 
         Path jsonReport = projectDir.resolve("build/reports/license-checker/license-report.json");
         assertThat(jsonReport).exists();
-        String json = Files.readString(jsonReport).replaceAll("\\s+", "");
+        String json = Files.readString(jsonReport)
+                           .replaceAll("\\s+", "");
         for (FixtureDependency fixture : fixtures) {
-            assertThat(json).contains(fixture.getCoordinates().toGav());
+            assertThat(json).contains(fixture.getCoordinates()
+                                             .toGav());
         }
     }
 
@@ -79,9 +83,9 @@ class CheckLicensesTaskFunctionalTest {
         Files.writeString(projectDir.resolve("build.gradle.kts"), buildScript(repositoryRoot, fixtures));
 
         GradleRunner runner = GradleRunner.create()
-                .withProjectDir(projectDir.toFile())
-                .withPluginClasspath()
-                .withArguments("checkLicenses", "--stacktrace");
+                                          .withProjectDir(projectDir.toFile())
+                                          .withPluginClasspath()
+                                          .withArguments("checkLicenses", "--stacktrace");
 
         return expectFailure ? runner.buildAndFail() : runner.build();
     }
@@ -89,22 +93,27 @@ class CheckLicensesTaskFunctionalTest {
     private String buildScript(Path repositoryRoot, List<FixtureDependency> fixtures) {
         StringBuilder script = new StringBuilder();
         script.append("plugins {\n")
-                .append("    id(\"java\")\n")
-                .append("    id(\"com.github.curiousoddman.llc\")\n")
-                .append("}\n\n");
+              .append("    id(\"java\")\n")
+              .append("    id(\"com.github.curiousoddman.llc\")\n")
+              .append("}\n\n");
         script.append("repositories {\n")
-                .append("    maven { url = uri(\"").append(repositoryRoot.toUri()).append("\") }\n")
-                .append("}\n\n");
+              .append("    maven { url = uri(\"")
+              .append(repositoryRoot.toUri())
+              .append("\") }\n")
+              .append("}\n\n");
         script.append("dependencies {\n");
         for (FixtureDependency fixture : fixtures) {
-            script.append("    implementation(\"").append(fixture.getCoordinates().toGav()).append("\")\n");
+            script.append("    implementation(\"")
+                  .append(fixture.getCoordinates()
+                                 .toGav())
+                  .append("\")\n");
         }
         script.append("}\n\n");
         script.append("licenseChecker {\n")
-                .append("    policyFile.set(file(\"licenses.yml\"))\n")
-                .append("    includeScopes.set(listOf(\"runtime\"))\n")
-                .append("    reportFormats.set(listOf(\"json\"))\n")
-                .append("}\n");
+              .append("    policyFile.set(file(\"licenses.yml\"))\n")
+              .append("    includeScopes.set(listOf(\"runtime\"))\n")
+              .append("    reportFormats.set(listOf(\"json\"))\n")
+              .append("}\n");
         return script.toString();
     }
 }

@@ -23,12 +23,13 @@ public enum ExpressionKind {
      * Parses the YAML scalar value of an expression entry's {@code kind:} field.
      *
      * @throws IllegalArgumentException if {@code raw} doesn't match any
-     *                                   known kind; the message lists the
-     *                                   accepted values, for use directly in
-     *                                   a validation error.
+     *                                  known kind; the message lists the
+     *                                  accepted values, for use directly in
+     *                                  a validation error.
      */
     public static ExpressionKind fromYaml(String raw) {
-        String normalized = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw == null ? "" : raw.trim()
+                                                  .toLowerCase(Locale.ROOT);
         switch (normalized) {
             case "and":
                 return AND;

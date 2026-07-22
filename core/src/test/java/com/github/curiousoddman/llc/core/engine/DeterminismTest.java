@@ -46,18 +46,21 @@ class DeterminismTest {
 
     @Test
     void shufflingDependencyResolutionOrderDoesNotChangeAnyRenderedReport() throws IOException {
-        List<FixtureDependency> fixtures = FixtureDependencies.ALL;
-        Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir, fixtures);
+        List<FixtureDependency> fixtures       = FixtureDependencies.ALL;
+        Path                    repositoryRoot = FixtureRepositoryBuilder.build(tempDir, fixtures);
 
-        List<FixtureDependency> forwardOrder = new ArrayList<>(fixtures);
+        List<FixtureDependency> forwardOrder  = new ArrayList<>(fixtures);
         List<FixtureDependency> reversedOrder = new ArrayList<>(fixtures);
         Collections.reverse(reversedOrder);
 
-        EngineResult first = runEngine(repositoryRoot, forwardOrder);
+        EngineResult first  = runEngine(repositoryRoot, forwardOrder);
         EngineResult second = runEngine(repositoryRoot, reversedOrder);
 
-        assertThat(first.getRenderedReports().keySet()).isEqualTo(second.getRenderedReports().keySet());
-        for (ReportFormat format : first.getRenderedReports().keySet()) {
+        assertThat(first.getRenderedReports()
+                        .keySet()).isEqualTo(second.getRenderedReports()
+                                                   .keySet());
+        for (ReportFormat format : first.getRenderedReports()
+                                        .keySet()) {
             assertThat(first.getRenderedReport(format))
                     .as("%s report should be identical regardless of resolution order", format)
                     .isEqualTo(second.getRenderedReport(format));
@@ -66,10 +69,10 @@ class DeterminismTest {
 
     @Test
     void runningTheSameInputTwiceInARowIsFullyIdempotent() throws IOException {
-        List<FixtureDependency> fixtures = FixtureDependencies.ALL;
-        Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir, fixtures);
+        List<FixtureDependency> fixtures       = FixtureDependencies.ALL;
+        Path                    repositoryRoot = FixtureRepositoryBuilder.build(tempDir, fixtures);
 
-        EngineResult first = runEngine(repositoryRoot, fixtures);
+        EngineResult first  = runEngine(repositoryRoot, fixtures);
         EngineResult second = runEngine(repositoryRoot, fixtures);
 
         assertThat(first.getRenderedReports()).isEqualTo(second.getRenderedReports());
@@ -78,25 +81,33 @@ class DeterminismTest {
 
     private EngineResult runEngine(Path repositoryRoot, List<FixtureDependency> orderedFixtures) {
         DependencyResolver resolver = request -> orderedFixtures.stream()
-                .map(fixture -> Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE).build())
-                .collect(Collectors.toList());
+                                                                .map(fixture -> Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE)
+                                                                                          .build())
+                                                                .collect(Collectors.toList());
 
         Function<Dependency, LicenseDiscoveryContext> contextFactory = dependency -> {
             FixtureDependency fixture = orderedFixtures.stream()
-                    .filter(f -> f.getCoordinates().equals(dependency.getCoordinates()))
-                    .findFirst()
-                    .orElseThrow();
-            String baseName = fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion();
+                                                       .filter(f -> f.getCoordinates()
+                                                                     .equals(dependency.getCoordinates()))
+                                                       .findFirst()
+                                                       .orElseThrow();
+            String baseName = fixture.getCoordinates()
+                                     .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                     .getVersion();
             Path artifactFile = repositoryRoot
-                    .resolve(fixture.getCoordinates().getGroupId().replace('.', '/'))
-                    .resolve(fixture.getCoordinates().getArtifactId())
-                    .resolve(fixture.getCoordinates().getVersion())
+                    .resolve(fixture.getCoordinates()
+                                    .getGroupId()
+                                    .replace('.', '/'))
+                    .resolve(fixture.getCoordinates()
+                                    .getArtifactId())
+                    .resolve(fixture.getCoordinates()
+                                    .getVersion())
                     .resolve(baseName + ".jar");
             return LicenseDiscoveryContext.builder(dependency)
-                    .pomLicenseNames(fixture.getPomLicenseNames())
-                    .manifestAttributes(fixture.getManifestAttributes())
-                    .artifactFile(artifactFile)
-                    .build();
+                                          .pomLicenseNames(fixture.getPomLicenseNames())
+                                          .manifestAttributes(fixture.getManifestAttributes())
+                                          .artifactFile(artifactFile)
+                                          .build();
         };
 
         PolicyLoader fixedPolicyLoader = new PolicyLoader() {
@@ -116,9 +127,9 @@ class DeterminismTest {
                 new DefaultLicenseDiscoveryEngine(), new DefaultPolicyEvaluator(), new ReportModelFactory());
 
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(Path.of("licenses.yml")) // ignored by fixedPolicyLoader; just needs to be present
-                .reportFormats(List.of("json", "xml", "markdown", "html"))
-                .build();
+                                                          .policyFile(Path.of("licenses.yml")) // ignored by fixedPolicyLoader; just needs to be present
+                                                          .reportFormats(List.of("json", "xml", "markdown", "html"))
+                                                          .build();
 
         return engine.run(config);
     }

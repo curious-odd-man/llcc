@@ -19,7 +19,7 @@ import java.util.Objects;
 public final class ReportSummary {
 
     private final Map<EvaluationStatus, Long> countsByStatus;
-    private final EvaluationStatus overallStatus;
+    private final EvaluationStatus            overallStatus;
 
     public ReportSummary(Map<EvaluationStatus, Long> countsByStatus, EvaluationStatus overallStatus) {
         Objects.requireNonNull(countsByStatus, "countsByStatus must not be null");
@@ -36,7 +36,10 @@ public final class ReportSummary {
      * Total number of dependencies evaluated, across every status.
      */
     public long getTotalCount() {
-        return countsByStatus.values().stream().mapToLong(Long::longValue).sum();
+        return countsByStatus.values()
+                             .stream()
+                             .mapToLong(Long::longValue)
+                             .sum();
     }
 
     public long getCount(EvaluationStatus status) {

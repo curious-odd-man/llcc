@@ -77,12 +77,12 @@ import java.util.stream.Collectors;
  */
 public final class LicenseCheckEngine {
 
-    private final DependencyResolver dependencyResolver;
+    private final DependencyResolver                            dependencyResolver;
     private final Function<Dependency, LicenseDiscoveryContext> discoveryContextFactory;
-    private final PolicyLoader policyLoader;
-    private final LicenseDiscoveryEngine discoveryEngine;
-    private final PolicyEvaluator policyEvaluator;
-    private final ReportModelFactory reportModelFactory;
+    private final PolicyLoader                                  policyLoader;
+    private final LicenseDiscoveryEngine                        discoveryEngine;
+    private final PolicyEvaluator                               policyEvaluator;
+    private final ReportModelFactory                            reportModelFactory;
 
     public LicenseCheckEngine(
             DependencyResolver dependencyResolver,
@@ -113,64 +113,71 @@ public final class LicenseCheckEngine {
     /**
      * Runs one full license check.
      *
-     * @throws LicenseCheckerConfigurationException if {@code config} has neither/both of
-     *                                               {@code policyFile}/{@code policyPack} set,
-     *                                               references an unknown {@code policyPack} or
-     *                                               {@code knowledgePacks} id, or lists an
-     *                                               unrecognized report format
-     * @throws com.github.curiousoddman.llc.core.policy.PolicyLoadException       if the policy file can't be read/parsed
-     * @throws com.github.curiousoddman.llc.core.policy.PolicyValidationException if the policy file doesn't conform to schema
+     * @throws LicenseCheckerConfigurationException                                       if {@code config} has neither/both of
+     *                                                                                    {@code policyFile}/{@code policyPack} set,
+     *                                                                                    references an unknown {@code policyPack} or
+     *                                                                                    {@code knowledgePacks} id, or lists an
+     *                                                                                    unrecognized report format
+     * @throws com.github.curiousoddman.llc.core.policy.PolicyLoadException               if the policy file can't be read/parsed
+     * @throws com.github.curiousoddman.llc.core.policy.PolicyValidationException         if the policy file doesn't conform to schema
      * @throws com.github.curiousoddman.llc.core.policypack.PolicyPackValidationException if the policy pack's
-     *                                               {@code extends} chain has a cycle or missing parent
+     *                                                                                    {@code extends} chain has a cycle or missing parent
      * @throws com.github.curiousoddman.llc.core.resolution.DependencyResolutionException if dependency resolution fails
      */
     public EngineResult run(LicenseCheckerConfig config) {
         Objects.requireNonNull(config, "config must not be null");
         validateMutualExclusivity(config);
 
-        Policy discoveryAliasPolicy;
+        Policy               discoveryAliasPolicy;
         PolicyDecisionSource source;
         ReportPolicyPackInfo policyPackInfo = null;
 
-        if (config.getPolicyFile().isPresent()) {
-            Policy policy = policyLoader.load(config.getPolicyFile().get());
+        if (config.getPolicyFile()
+                  .isPresent()) {
+            Policy policy = policyLoader.load(config.getPolicyFile()
+                                                    .get());
             discoveryAliasPolicy = policy;
             source = new FlatPolicyDecisionSource(policy);
         } else {
-            PackReference policyPackRef = config.getPolicyPack().get();
+            PackReference      policyPackRef      = config.getPolicyPack()
+                                                          .get();
             PolicyPackRegistry policyPackRegistry = PolicyPackRegistry.buildIn();
-            PolicyPack policyPack = resolvePolicyPack(policyPackRegistry, policyPackRef);
-            ResolvedPolicyPack resolved = new PolicyPackResolver().resolve(policyPack, policyPackRegistry::lookup);
+            PolicyPack         policyPack         = resolvePolicyPack(policyPackRegistry, policyPackRef);
+            ResolvedPolicyPack resolved           = new PolicyPackResolver().resolve(policyPack, policyPackRegistry::lookup);
 
             source = new PolicyPackDecisionSource(resolved);
-            discoveryAliasPolicy = Policy.builder().aliases(mergedAliases(resolved, config)).build();
+            discoveryAliasPolicy = Policy.builder()
+                                         .aliases(mergedAliases(resolved, config))
+                                         .build();
             policyPackInfo = toReportPolicyPackInfo(resolved);
         }
 
         source = effectiveSource(source, config);
 
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
-                .includeScopes(config.getIncludeScopes())
-                .excludeScopes(config.getExcludeScopes())
-                .build();
+                                                                         .includeScopes(config.getIncludeScopes())
+                                                                         .excludeScopes(config.getExcludeScopes())
+                                                                         .build();
         List<Dependency> dependencies = dependencyResolver.resolveDependencies(request);
 
         Function<Dependency, Optional<License>> licenseResolver = dependency -> {
-            LicenseDiscoveryContext context = discoveryContextFactory.apply(dependency);
-            DiscoveryResult discoveryResult = discoveryEngine.discover(context, discoveryAliasPolicy);
+            LicenseDiscoveryContext context         = discoveryContextFactory.apply(dependency);
+            DiscoveryResult         discoveryResult = discoveryEngine.discover(context, discoveryAliasPolicy);
             return discoveryResult.getResolvedLicense();
         };
         EvaluationResult evaluationResult = policyEvaluator.evaluateAll(dependencies, licenseResolver, source);
 
-        ReportModel reportModel = reportModelFactory.from(evaluationResult, policyPackInfo);
+        ReportModel               reportModel     = reportModelFactory.from(evaluationResult, policyPackInfo);
         Map<ReportFormat, String> renderedReports = renderReports(reportModel, config.getReportFormats());
 
         return new EngineResult(evaluationResult, reportModel, renderedReports);
     }
 
     private static void validateMutualExclusivity(LicenseCheckerConfig config) {
-        boolean hasFile = config.getPolicyFile().isPresent();
-        boolean hasPack = config.getPolicyPack().isPresent();
+        boolean hasFile = config.getPolicyFile()
+                                .isPresent();
+        boolean hasPack = config.getPolicyPack()
+                                .isPresent();
         if (hasFile && hasPack) {
             throw new LicenseCheckerConfigurationException(
                     "Both policyFile and policyPack are configured; exactly one must be set. Set only one of "
@@ -187,9 +194,11 @@ public final class LicenseCheckEngine {
 
     private static PolicyPack resolvePolicyPack(PolicyPackRegistry registry, PackReference ref) {
         Optional<PolicyPack> found;
-        if (ref.getVersion().isPresent()) {
-            String rawVersion = ref.getVersion().get();
-            int version;
+        if (ref.getVersion()
+               .isPresent()) {
+            String rawVersion = ref.getVersion()
+                                   .get();
+            int    version;
             try {
                 version = Integer.parseInt(rawVersion.trim());
             } catch (NumberFormatException e) {
@@ -203,8 +212,13 @@ public final class LicenseCheckEngine {
         }
         return found.orElseThrow(() -> new LicenseCheckerConfigurationException(
                 "Unknown policyPack id '" + ref + "'. Available built-in packs: "
-                        + registry.getPacks().stream().map(p -> p.getId().orElse("?"))
-                        .distinct().sorted().collect(Collectors.joining(", "))));
+                        + registry.getPacks()
+                                  .stream()
+                                  .map(p -> p.getId()
+                                             .orElse("?"))
+                                  .distinct()
+                                  .sorted()
+                                  .collect(Collectors.joining(", "))));
     }
 
     /**
@@ -215,7 +229,8 @@ public final class LicenseCheckEngine {
     private static Map<String, String> mergedAliases(ResolvedPolicyPack resolved, LicenseCheckerConfig config) {
         Map<String, String> merged = new LinkedHashMap<>();
         for (KnowledgePack pack : buildKnowledgePackRegistry(config).getPacks()) {
-            for (Map.Entry<String, String> entry : pack.getAliases().entrySet()) {
+            for (Map.Entry<String, String> entry : pack.getAliases()
+                                                       .entrySet()) {
                 merged.putIfAbsent(entry.getKey(), entry.getValue());
             }
         }
@@ -233,13 +248,14 @@ public final class LicenseCheckEngine {
      */
     private static KnowledgePackRegistry buildKnowledgePackRegistry(LicenseCheckerConfig config) {
         KnowledgePackRegistry builtIn = KnowledgePackRegistry.buildIn();
-        if (config.getKnowledgePacks().isEmpty()) {
+        if (config.getKnowledgePacks()
+                  .isEmpty()) {
             return builtIn;
         }
 
-        ClasspathPackSource source = new ClasspathPackSource("knowledge-packs");
-        PackVersionResolver versionResolver = new PackVersionResolver(source);
-        YamlKnowledgePackLoader loader = new YamlKnowledgePackLoader();
+        ClasspathPackSource     source          = new ClasspathPackSource("knowledge-packs");
+        PackVersionResolver     versionResolver = new PackVersionResolver(source);
+        YamlKnowledgePackLoader loader          = new YamlKnowledgePackLoader();
 
         List<KnowledgePack> combined = new ArrayList<>();
         for (PackReference ref : config.getKnowledgePacks()) {
@@ -253,9 +269,10 @@ public final class LicenseCheckEngine {
             ClasspathPackSource source, PackVersionResolver versionResolver, YamlKnowledgePackLoader loader, PackReference ref
     ) {
         com.github.curiousoddman.llc.core.pack.PackIdentity identity = ref.getVersion()
-                .map(v -> new com.github.curiousoddman.llc.core.pack.PackIdentity(ref.getId(), v))
-                .orElseGet(() -> versionResolver.latest(ref.getId()).orElseThrow(() ->
-                        new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.")));
+                                                                          .map(v -> new com.github.curiousoddman.llc.core.pack.PackIdentity(ref.getId(), v))
+                                                                          .orElseGet(() -> versionResolver.latest(ref.getId())
+                                                                                                          .orElseThrow(() ->
+                                                                                                                  new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.")));
         try (InputStream in = source.open(identity)) {
             String yaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             return loader.loadFromString(yaml, identity.toString());
@@ -268,11 +285,11 @@ public final class LicenseCheckEngine {
     }
 
     private static ReportPolicyPackInfo toReportPolicyPackInfo(ResolvedPolicyPack resolved) {
-        List<com.github.curiousoddman.llc.core.policypack.PackIdentity> lineage = resolved.getLineage();
-        com.github.curiousoddman.llc.core.policypack.PackIdentity requested = lineage.get(lineage.size() - 1);
+        List<com.github.curiousoddman.llc.core.policypack.PackIdentity> lineage   = resolved.getLineage();
+        com.github.curiousoddman.llc.core.policypack.PackIdentity       requested = lineage.get(lineage.size() - 1);
         List<String> lineageDisplay = lineage.stream()
-                .map(com.github.curiousoddman.llc.core.policypack.PackIdentity::toString)
-                .collect(Collectors.toList());
+                                             .map(com.github.curiousoddman.llc.core.policypack.PackIdentity::toString)
+                                             .collect(Collectors.toList());
         return new ReportPolicyPackInfo(requested.getId(), String.valueOf(requested.getVersion()), lineageDisplay);
     }
 
@@ -294,7 +311,8 @@ public final class LicenseCheckEngine {
 
     private Map<ReportFormat, String> renderReports(ReportModel reportModel, List<String> requestedFormats) {
         Map<ReportFormat, String> rendered = new LinkedHashMap<>();
-        rendered.put(ReportFormat.CONSOLE, ReportGeneratorFactory.forFormat(ReportFormat.CONSOLE).generate(reportModel));
+        rendered.put(ReportFormat.CONSOLE, ReportGeneratorFactory.forFormat(ReportFormat.CONSOLE)
+                                                                 .generate(reportModel));
 
         for (String raw : requestedFormats) {
             ReportFormat format;

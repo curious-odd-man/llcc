@@ -34,14 +34,14 @@ import java.util.Optional;
  */
 public final class PolicyPack {
 
-    private final String id;
-    private final String name;
-    private final Integer version;
-    private final String description;
-    private final String extendsId;
+    private final String                   id;
+    private final String                   name;
+    private final Integer                  version;
+    private final String                   description;
+    private final String                   extendsId;
     private final Map<String, LicenseRule> licenses;
-    private final UnknownLicenseAction unknown;
-    private final Map<String, String> aliases;
+    private final UnknownLicenseAction     unknown;
+    private final Map<String, String>      aliases;
 
     private PolicyPack(Builder builder) {
         this.id = builder.id;
@@ -171,14 +171,14 @@ public final class PolicyPack {
 
     public static final class Builder {
 
-        private String id;
-        private String name;
-        private Integer version;
-        private String description;
-        private String extendsId;
+        private String                   id;
+        private String                   name;
+        private Integer                  version;
+        private String                   description;
+        private String                   extendsId;
         private Map<String, LicenseRule> licenses = Collections.emptyMap();
-        private UnknownLicenseAction unknown;
-        private Map<String, String> aliases = Collections.emptyMap();
+        private UnknownLicenseAction     unknown;
+        private Map<String, String>      aliases  = Collections.emptyMap();
 
         private Builder() {
         }

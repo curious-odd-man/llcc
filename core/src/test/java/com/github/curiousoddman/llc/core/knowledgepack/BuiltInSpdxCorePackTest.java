@@ -16,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class BuiltInSpdxCorePackTest {
 
-    private static final String RESOURCE_PATH = "/knowledge-packs/spdx-core/1.0.0.yml";
-    private static final int EXPECTED_LICENSE_COUNT = 11;
+    private static final String RESOURCE_PATH          = "/knowledge-packs/spdx-core/1.0.0.yml";
+    private static final int    EXPECTED_LICENSE_COUNT = 11;
 
     @Test
     void bundledResourceParsesAndValidatesCleanly() throws IOException {
@@ -36,21 +36,26 @@ class BuiltInSpdxCorePackTest {
     void everyLicenseKeyMatchesItsOwnSpdxField() throws IOException {
         KnowledgePack pack = new YamlKnowledgePackLoader().loadFromString(readResource(), RESOURCE_PATH);
 
-        pack.getLicenses().forEach((key, fact) ->
-                assertThat(fact.getSpdx()).as("spdx field for '" + key + "'").contains(key));
+        pack.getLicenses()
+            .forEach((key, fact) ->
+                    assertThat(fact.getSpdx()).as("spdx field for '" + key + "'")
+                                              .contains(key));
     }
 
     @Test
     void everyAliasTargetPointsToADeclaredLicense() throws IOException {
         KnowledgePack pack = new YamlKnowledgePackLoader().loadFromString(readResource(), RESOURCE_PATH);
 
-        pack.getAliases().forEach((label, target) ->
-                assertThat(pack.getLicenses()).as("alias '" + label + "' target").containsKey(target));
+        pack.getAliases()
+            .forEach((label, target) ->
+                    assertThat(pack.getLicenses()).as("alias '" + label + "' target")
+                                                  .containsKey(target));
     }
 
     private static String readResource() throws IOException {
         try (InputStream in = BuiltInSpdxCorePackTest.class.getResourceAsStream(RESOURCE_PATH)) {
-            assertThat(in).as("bundled resource " + RESOURCE_PATH).isNotNull();
+            assertThat(in).as("bundled resource " + RESOURCE_PATH)
+                          .isNotNull();
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }

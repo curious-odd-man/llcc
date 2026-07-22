@@ -12,11 +12,11 @@ public interface KnowledgePackLoader {
 
     /**
      * @throws KnowledgePackLoadException       if {@code packFile} can't be
-     *                                           read, or its content isn't
-     *                                           valid YAML
+     *                                          read, or its content isn't
+     *                                          valid YAML
      * @throws KnowledgePackValidationException if the YAML is well-formed
-     *                                           but doesn't conform to the
-     *                                           Knowledge Pack schema
+     *                                          but doesn't conform to the
+     *                                          Knowledge Pack schema
      */
     KnowledgePack load(Path packFile);
 

@@ -16,7 +16,7 @@ import java.util.Objects;
  */
 public final class LicenseIdExpression implements SpdxExpression {
 
-    private final String identifier;
+    private final String  identifier;
     private final boolean orLater;
 
     public LicenseIdExpression(String identifier, boolean orLater) {

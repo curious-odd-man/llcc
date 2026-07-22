@@ -34,16 +34,16 @@ import java.util.Set;
  */
 public final class Policy {
 
-    private final String projectLicense;
-    private final List<String> allow;
-    private final List<String> deny;
-    private final List<String> warn;
-    private final Set<String> allowLookup;
-    private final Set<String> denyLookup;
-    private final Set<String> warnLookup;
-    private final UnknownLicenseAction unknownAction;
+    private final String                      projectLicense;
+    private final List<String>                allow;
+    private final List<String>                deny;
+    private final List<String>                warn;
+    private final Set<String>                 allowLookup;
+    private final Set<String>                 denyLookup;
+    private final Set<String>                 warnLookup;
+    private final UnknownLicenseAction        unknownAction;
     private final Map<String, OverrideConfig> overrides;
-    private final Map<String, String> aliases;
+    private final Map<String, String>         aliases;
 
     private Policy(Builder builder) {
         this.projectLicense = builder.projectLicense;
@@ -218,13 +218,13 @@ public final class Policy {
 
     public static final class Builder {
 
-        private String projectLicense;
-        private List<String> allow = Collections.emptyList();
-        private List<String> deny = Collections.emptyList();
-        private List<String> warn = Collections.emptyList();
-        private UnknownLicenseAction unknownAction = UnknownLicenseAction.UNKNOWN;
-        private Map<String, OverrideConfig> overrides = Collections.emptyMap();
-        private Map<String, String> aliases = Collections.emptyMap();
+        private String                      projectLicense;
+        private List<String>                allow         = Collections.emptyList();
+        private List<String>                deny          = Collections.emptyList();
+        private List<String>                warn          = Collections.emptyList();
+        private UnknownLicenseAction        unknownAction = UnknownLicenseAction.UNKNOWN;
+        private Map<String, OverrideConfig> overrides     = Collections.emptyMap();
+        private Map<String, String>         aliases       = Collections.emptyMap();
 
         private Builder() {
         }

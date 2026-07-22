@@ -49,8 +49,10 @@ class JarManifestReaderTest {
 
     private static void writeJarWithManifest(Path jarFile, Map<String, String> attributes) throws IOException {
         Manifest manifest = new Manifest();
-        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
-        attributes.forEach((key, value) -> manifest.getMainAttributes().putValue(key, value));
+        manifest.getMainAttributes()
+                .put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        attributes.forEach((key, value) -> manifest.getMainAttributes()
+                                                   .putValue(key, value));
 
         try (OutputStream fileOut = Files.newOutputStream(jarFile);
              JarOutputStream jarOut = new JarOutputStream(fileOut, manifest)) {

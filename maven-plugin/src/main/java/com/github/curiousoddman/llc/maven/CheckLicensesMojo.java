@@ -122,7 +122,8 @@ public class CheckLicensesMojo extends AbstractMojo {
             throw new MojoExecutionException("license-checker configuration error: " + e.getMessage(), e);
         }
 
-        getLog().info(result.getRenderedReport(ReportFormat.CONSOLE).orElse(""));
+        getLog().info(result.getRenderedReport(ReportFormat.CONSOLE)
+                            .orElse(""));
         writeFileReports(result);
 
         if (result.hasFailures()) {
@@ -133,16 +134,18 @@ public class CheckLicensesMojo extends AbstractMojo {
     }
 
     private void writeFileReports(EngineResult result) throws MojoExecutionException {
-        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports().entrySet()) {
+        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports()
+                                                           .entrySet()) {
             ReportFormat format = entry.getKey();
             if (!format.isFileBased()) {
                 continue;
             }
             String extension = format.getFileExtension()
-                    .orElseThrow(() -> new IllegalStateException("File-based format with no extension: " + format));
+                                     .orElseThrow(() -> new IllegalStateException("File-based format with no extension: " + format));
             try {
                 Files.createDirectories(outputDirectory.toPath());
-                Path reportFile = outputDirectory.toPath().resolve("license-report." + extension);
+                Path reportFile = outputDirectory.toPath()
+                                                 .resolve("license-report." + extension);
                 Files.writeString(reportFile, entry.getValue());
             } catch (IOException e) {
                 throw new MojoExecutionException(

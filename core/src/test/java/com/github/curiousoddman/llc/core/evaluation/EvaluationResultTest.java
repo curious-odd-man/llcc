@@ -20,9 +20,10 @@ class EvaluationResultTest {
 
     private static DependencyEvaluationResult resultFor(String artifactId, EvaluationStatus status) {
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("com.example", artifactId, "1.0.0"),
-                DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("com.example", artifactId, "1.0.0"),
+                                                  DependencyScope.COMPILE
+                                          )
+                                          .build();
         License license = new License("Apache-2.0", LicenseSource.MAVEN_POM);
         return new DependencyEvaluationResult(dependency, license, status, null, "because reasons");
     }
@@ -39,7 +40,7 @@ class EvaluationResultTest {
     @MethodSource("severityCases")
     void overallStatusIsMostSevereStatusPresent(List<EvaluationStatus> statuses, EvaluationStatus expectedOverall) {
         List<DependencyEvaluationResult> results = new java.util.ArrayList<>();
-        int i = 0;
+        int                              i       = 0;
         for (EvaluationStatus status : statuses) {
             results.add(resultFor("artifact-" + (i++), status));
         }
@@ -68,7 +69,9 @@ class EvaluationResultTest {
         EvaluationResult result = new EvaluationResult(List.of(zebra, alpha));
 
         assertThat(result.getResults())
-                .extracting(r -> r.getDependency().getCoordinates().toGav())
+                .extracting(r -> r.getDependency()
+                                  .getCoordinates()
+                                  .toGav())
                 .containsExactly("com.example:alpha-lib:1.0.0", "com.example:zebra-lib:1.0.0");
     }
 
@@ -87,15 +90,17 @@ class EvaluationResultTest {
     void resultsListIsUnmodifiable() {
         EvaluationResult result = new EvaluationResult(List.of(resultFor("a", EvaluationStatus.PASS)));
 
-        assertThatThrownBy(() -> result.getResults().add(resultFor("b", EvaluationStatus.PASS)))
+        assertThatThrownBy(() -> result.getResults()
+                                       .add(resultFor("b", EvaluationStatus.PASS)))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 
     @Test
     void dependencyEvaluationResultExposesLicenseAndMatchedRule() {
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
+                                          )
+                                          .build();
         License license = new License("GPL-3.0", LicenseSource.MAVEN_POM);
 
         DependencyEvaluationResult result = new DependencyEvaluationResult(
@@ -111,8 +116,9 @@ class EvaluationResultTest {
     @Test
     void dependencyEvaluationResultAllowsMissingLicenseAndRule() {
         Dependency dependency = Dependency.builder(
-                new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
-        ).build();
+                                                  new DependencyCoordinates("org.foo", "bar", "1.2.3"), DependencyScope.COMPILE
+                                          )
+                                          .build();
 
         DependencyEvaluationResult result = new DependencyEvaluationResult(
                 dependency, null, EvaluationStatus.UNKNOWN, null, "No license could be determined."

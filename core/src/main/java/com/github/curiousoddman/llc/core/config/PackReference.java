@@ -26,7 +26,8 @@ public final class PackReference {
 
     public PackReference(String id, String version) {
         this.id = Objects.requireNonNull(id, "id must not be null");
-        if (id.trim().isEmpty()) {
+        if (id.trim()
+              .isEmpty()) {
             throw new IllegalArgumentException("id must not be blank");
         }
         this.version = version;

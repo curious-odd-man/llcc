@@ -16,7 +16,7 @@ import java.util.Objects;
 public final class WithExpression implements SpdxExpression {
 
     private final LicenseIdExpression license;
-    private final String exceptionIdentifier;
+    private final String              exceptionIdentifier;
 
     public WithExpression(LicenseIdExpression license, String exceptionIdentifier) {
         this.license = Objects.requireNonNull(license, "license must not be null");

@@ -20,12 +20,12 @@ import java.util.Optional;
 public final class ResolvedPolicyPack {
 
     private final Map<String, ResolvedRule> licenses;
-    private final Map<String, String> aliases;
-    private final UnknownLicenseAction unknown;
-    private final List<PackIdentity> lineage;
+    private final Map<String, String>       aliases;
+    private final UnknownLicenseAction      unknown;
+    private final List<PackIdentity>        lineage;
 
     ResolvedPolicyPack(Map<String, ResolvedRule> licenses, Map<String, String> aliases,
-                        UnknownLicenseAction unknown, List<PackIdentity> lineage) {
+                       UnknownLicenseAction unknown, List<PackIdentity> lineage) {
         this.licenses = Collections.unmodifiableMap(new LinkedHashMap<>(licenses));
         this.aliases = Collections.unmodifiableMap(new LinkedHashMap<>(aliases));
         this.unknown = Objects.requireNonNull(unknown, "unknown must not be null");

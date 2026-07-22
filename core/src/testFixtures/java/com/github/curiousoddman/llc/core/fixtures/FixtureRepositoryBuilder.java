@@ -40,7 +40,9 @@ public final class FixtureRepositoryBuilder {
             Path artifactDirectory = artifactDirectory(repositoryRoot, fixture.getCoordinates());
             Files.createDirectories(artifactDirectory);
 
-            String baseName = fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion();
+            String baseName = fixture.getCoordinates()
+                                     .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                     .getVersion();
             FixtureJarWriter.write(fixture, artifactDirectory.resolve(baseName + ".jar"));
             FixturePomWriter.write(fixture, artifactDirectory.resolve(baseName + ".pom"));
         }
@@ -49,9 +51,11 @@ public final class FixtureRepositoryBuilder {
 
     private static Path artifactDirectory(Path repositoryRoot, DependencyCoordinates coordinates) {
         Path groupPath = repositoryRoot;
-        for (String segment : coordinates.getGroupId().split("\\.")) {
+        for (String segment : coordinates.getGroupId()
+                                         .split("\\.")) {
             groupPath = groupPath.resolve(segment);
         }
-        return groupPath.resolve(coordinates.getArtifactId()).resolve(coordinates.getVersion());
+        return groupPath.resolve(coordinates.getArtifactId())
+                        .resolve(coordinates.getVersion());
     }
 }

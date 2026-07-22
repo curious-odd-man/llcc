@@ -50,10 +50,10 @@ public final class MavenConfigMapper {
             List<String> reportFormats
     ) {
         LicenseCheckerConfig.Builder builder = LicenseCheckerConfig.builder()
-                .failOnUnknown(failOnUnknown)
-                .includeScopes(toScopes("includeScopes", includeScopes))
-                .excludeScopes(toScopes("excludeScopes", excludeScopes))
-                .reportFormats(reportFormats == null ? List.of() : List.copyOf(reportFormats));
+                                                                   .failOnUnknown(failOnUnknown)
+                                                                   .includeScopes(toScopes("includeScopes", includeScopes))
+                                                                   .excludeScopes(toScopes("excludeScopes", excludeScopes))
+                                                                   .reportFormats(reportFormats == null ? List.of() : List.copyOf(reportFormats));
 
         if (projectLicense != null && !projectLicense.isBlank()) {
             builder.projectLicense(projectLicense);
@@ -109,8 +109,10 @@ public final class MavenConfigMapper {
         if (at < 0) {
             return new PackReference(raw.trim());
         }
-        String id = raw.substring(0, at).trim();
-        String version = raw.substring(at + 1).trim();
+        String id      = raw.substring(0, at)
+                            .trim();
+        String version = raw.substring(at + 1)
+                            .trim();
         if (id.isEmpty() || version.isEmpty()) {
             throw new LicenseCheckerConfigurationException(
                     "Invalid entry in " + propertyName + ": '" + raw + "' must be in \"id\" or \"id@version\" form");

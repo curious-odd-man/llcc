@@ -50,7 +50,8 @@ class LicenseCheckEngineFixtureTest {
         EngineResult result = runEngine(FixtureDependencies.ALL, List.of("json", "xml", "markdown", "html"));
 
         assertThat(result.hasFailures()).isTrue();
-        assertThat(result.getEvaluationResult().getOverallStatus()).isEqualTo(EvaluationStatus.FAIL);
+        assertThat(result.getEvaluationResult()
+                         .getOverallStatus()).isEqualTo(EvaluationStatus.FAIL);
 
         for (FixtureDependency fixture : FixtureDependencies.ALL) {
             assertThat(statusOf(result, fixture))
@@ -63,14 +64,17 @@ class LicenseCheckEngineFixtureTest {
     void everyRequestedFormatIsRenderedAndMentionsEveryFixture() throws IOException {
         EngineResult result = runEngine(FixtureDependencies.ALL, List.of("json", "xml", "markdown", "html"));
 
-        assertThat(result.getRenderedReports().keySet()).containsExactlyInAnyOrder(
+        assertThat(result.getRenderedReports()
+                         .keySet()).containsExactlyInAnyOrder(
                 ReportFormat.CONSOLE, ReportFormat.JSON, ReportFormat.XML, ReportFormat.MARKDOWN, ReportFormat.HTML);
 
-        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports().entrySet()) {
+        for (Map.Entry<ReportFormat, String> entry : result.getRenderedReports()
+                                                           .entrySet()) {
             for (FixtureDependency fixture : FixtureDependencies.ALL) {
                 assertThat(entry.getValue())
                         .as("%s report should mention %s", entry.getKey(), fixture)
-                        .contains(fixture.getCoordinates().getArtifactId());
+                        .contains(fixture.getCoordinates()
+                                         .getArtifactId());
             }
         }
     }
@@ -78,39 +82,48 @@ class LicenseCheckEngineFixtureTest {
     @Test
     void excludingTheDeniedFixtureYieldsAnOverallNonFailStatus() throws IOException {
         List<FixtureDependency> withoutDenied = FixtureDependencies.ALL.stream()
-                .filter(f -> f.getExpectedStatus() != EvaluationStatus.FAIL)
-                .collect(Collectors.toList());
+                                                                       .filter(f -> f.getExpectedStatus() != EvaluationStatus.FAIL)
+                                                                       .collect(Collectors.toList());
 
         EngineResult result = runEngine(withoutDenied, List.of());
 
         assertThat(result.hasFailures()).isFalse();
         // WARN_LIB (WARNING) is the most severe status left once GPL_VIA_LICENSE_FILE is excluded.
-        assertThat(result.getEvaluationResult().getOverallStatus()).isEqualTo(EvaluationStatus.WARNING);
+        assertThat(result.getEvaluationResult()
+                         .getOverallStatus()).isEqualTo(EvaluationStatus.WARNING);
     }
 
     private EngineResult runEngine(List<FixtureDependency> fixtures, List<String> reportFormats) throws IOException {
         Path repositoryRoot = FixtureRepositoryBuilder.build(tempDir, fixtures);
 
         DependencyResolver resolver = request -> fixtures.stream()
-                .map(fixture -> Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE).build())
-                .collect(Collectors.toList());
+                                                         .map(fixture -> Dependency.builder(fixture.getCoordinates(), DependencyScope.COMPILE)
+                                                                                   .build())
+                                                         .collect(Collectors.toList());
 
         Function<Dependency, LicenseDiscoveryContext> contextFactory = dependency -> {
             FixtureDependency fixture = fixtures.stream()
-                    .filter(f -> f.getCoordinates().equals(dependency.getCoordinates()))
-                    .findFirst()
-                    .orElseThrow();
-            String baseName = fixture.getCoordinates().getArtifactId() + "-" + fixture.getCoordinates().getVersion();
+                                                .filter(f -> f.getCoordinates()
+                                                              .equals(dependency.getCoordinates()))
+                                                .findFirst()
+                                                .orElseThrow();
+            String baseName = fixture.getCoordinates()
+                                     .getArtifactId() + "-" + fixture.getCoordinates()
+                                                                     .getVersion();
             Path artifactFile = repositoryRoot
-                    .resolve(fixture.getCoordinates().getGroupId().replace('.', '/'))
-                    .resolve(fixture.getCoordinates().getArtifactId())
-                    .resolve(fixture.getCoordinates().getVersion())
+                    .resolve(fixture.getCoordinates()
+                                    .getGroupId()
+                                    .replace('.', '/'))
+                    .resolve(fixture.getCoordinates()
+                                    .getArtifactId())
+                    .resolve(fixture.getCoordinates()
+                                    .getVersion())
                     .resolve(baseName + ".jar");
             return LicenseDiscoveryContext.builder(dependency)
-                    .pomLicenseNames(fixture.getPomLicenseNames())
-                    .manifestAttributes(fixture.getManifestAttributes())
-                    .artifactFile(artifactFile)
-                    .build();
+                                          .pomLicenseNames(fixture.getPomLicenseNames())
+                                          .manifestAttributes(fixture.getManifestAttributes())
+                                          .artifactFile(artifactFile)
+                                          .build();
         };
 
         PolicyLoader fixedPolicyLoader = new PolicyLoader() {
@@ -130,18 +143,22 @@ class LicenseCheckEngineFixtureTest {
                 new DefaultLicenseDiscoveryEngine(), new DefaultPolicyEvaluator(), new ReportModelFactory());
 
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(Path.of("licenses.yml")) // ignored by fixedPolicyLoader; just needs to be present
-                .reportFormats(reportFormats)
-                .build();
+                                                          .policyFile(Path.of("licenses.yml")) // ignored by fixedPolicyLoader; just needs to be present
+                                                          .reportFormats(reportFormats)
+                                                          .build();
 
         return engine.run(config);
     }
 
     private static EvaluationStatus statusOf(EngineResult result, FixtureDependency fixture) {
-        return result.getEvaluationResult().getResults().stream()
-                .filter(r -> r.getDependency().getCoordinates().equals(fixture.getCoordinates()))
-                .findFirst()
-                .map(DependencyEvaluationResult::getStatus)
-                .orElseThrow();
+        return result.getEvaluationResult()
+                     .getResults()
+                     .stream()
+                     .filter(r -> r.getDependency()
+                                   .getCoordinates()
+                                   .equals(fixture.getCoordinates()))
+                     .findFirst()
+                     .map(DependencyEvaluationResult::getStatus)
+                     .orElseThrow();
     }
 }

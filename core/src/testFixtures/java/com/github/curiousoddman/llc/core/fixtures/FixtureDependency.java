@@ -21,13 +21,13 @@ import java.util.Optional;
 public final class FixtureDependency {
 
     private final DependencyCoordinates coordinates;
-    private final String description;
-    private final List<String> pomLicenseNames;
-    private final Map<String, String> manifestAttributes;
-    private final String licenseFileText;
-    private final String expectedLicenseIdentifier;
-    private final EvaluationStatus expectedStatus;
-    private final boolean expectedConflicting;
+    private final String                description;
+    private final List<String>          pomLicenseNames;
+    private final Map<String, String>   manifestAttributes;
+    private final String                licenseFileText;
+    private final String                expectedLicenseIdentifier;
+    private final EvaluationStatus      expectedStatus;
+    private final boolean               expectedConflicting;
 
     FixtureDependency(Builder builder) {
         this.coordinates = Objects.requireNonNull(builder.coordinates, "coordinates must not be null");
@@ -114,13 +114,13 @@ public final class FixtureDependency {
     static final class Builder {
 
         private final DependencyCoordinates coordinates;
-        private final String description;
-        private List<String> pomLicenseNames = List.of();
-        private Map<String, String> manifestAttributes = Map.of();
-        private String licenseFileText;
-        private String expectedLicenseIdentifier;
-        private EvaluationStatus expectedStatus;
-        private boolean expectedConflicting;
+        private final String                description;
+        private       List<String>          pomLicenseNames    = List.of();
+        private       Map<String, String>   manifestAttributes = Map.of();
+        private       String                licenseFileText;
+        private       String                expectedLicenseIdentifier;
+        private       EvaluationStatus      expectedStatus;
+        private       boolean               expectedConflicting;
 
         private Builder(DependencyCoordinates coordinates, String description) {
             this.coordinates = coordinates;

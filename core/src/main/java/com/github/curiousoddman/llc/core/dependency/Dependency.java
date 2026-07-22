@@ -15,9 +15,9 @@ import java.util.Objects;
  */
 public final class Dependency {
 
-    private final DependencyCoordinates coordinates;
-    private final DependencyScope scope;
-    private final boolean direct;
+    private final DependencyCoordinates       coordinates;
+    private final DependencyScope             scope;
+    private final boolean                     direct;
     private final List<DependencyCoordinates> exclusions;
     private final List<DependencyCoordinates> path;
 
@@ -94,11 +94,11 @@ public final class Dependency {
 
     public static final class Builder {
 
-        private final DependencyCoordinates coordinates;
-        private final DependencyScope scope;
-        private boolean direct = true;
-        private List<DependencyCoordinates> exclusions = Collections.emptyList();
-        private List<DependencyCoordinates> path = Collections.emptyList();
+        private final DependencyCoordinates       coordinates;
+        private final DependencyScope             scope;
+        private       boolean                     direct     = true;
+        private       List<DependencyCoordinates> exclusions = Collections.emptyList();
+        private       List<DependencyCoordinates> path       = Collections.emptyList();
 
         private Builder(DependencyCoordinates coordinates, DependencyScope scope) {
             this.coordinates = coordinates;

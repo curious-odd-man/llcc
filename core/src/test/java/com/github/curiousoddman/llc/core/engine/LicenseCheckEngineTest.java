@@ -26,36 +26,42 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LicenseCheckEngineTest {
 
-    private static final DependencyCoordinates ALLOWED = new DependencyCoordinates("org.foo", "allowed-lib", "1.0.0");
-    private static final DependencyCoordinates DENIED = new DependencyCoordinates("org.bar", "denied-lib", "2.0.0");
+    private static final DependencyCoordinates ALLOWED    = new DependencyCoordinates("org.foo", "allowed-lib", "1.0.0");
+    private static final DependencyCoordinates DENIED     = new DependencyCoordinates("org.bar", "denied-lib", "2.0.0");
     private static final DependencyCoordinates UNRESOLVED = new DependencyCoordinates("org.baz", "mystery-lib", "3.0.0");
 
     private static final Path FAKE_POLICY_PATH = Path.of("licenses.yml");
 
     @Test
     void runsFullPipelineAndAggregatesStatus() {
-        LicenseCheckEngine engine = engineWithFixedPolicy();
-        LicenseCheckerConfig config = LicenseCheckerConfig.builder().policyFile(FAKE_POLICY_PATH).build();
+        LicenseCheckEngine   engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
-        assertThat(result.getEvaluationResult().getResults()).hasSize(3);
-        assertThat(result.getEvaluationResult().getOverallStatus()).isEqualTo(EvaluationStatus.FAIL);
+        assertThat(result.getEvaluationResult()
+                         .getResults()).hasSize(3);
+        assertThat(result.getEvaluationResult()
+                         .getOverallStatus()).isEqualTo(EvaluationStatus.FAIL);
         assertThat(result.hasFailures()).isTrue();
-        assertThat(result.getReportModel().getEntries()).hasSize(3);
+        assertThat(result.getReportModel()
+                         .getEntries()).hasSize(3);
     }
 
     @Test
     void alwaysRendersConsolePlusRequestedFormats() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(FAKE_POLICY_PATH)
-                .reportFormats(List.of("json", "html"))
-                .build();
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .reportFormats(List.of("json", "html"))
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
-        assertThat(result.getRenderedReports().keySet())
+        assertThat(result.getRenderedReports()
+                         .keySet())
                 .containsExactlyInAnyOrder(ReportFormat.CONSOLE, ReportFormat.JSON, ReportFormat.HTML);
         assertThat(result.getRenderedReport(ReportFormat.CONSOLE)).isPresent();
         assertThat(result.getRenderedReport(ReportFormat.XML)).isEmpty();
@@ -65,23 +71,24 @@ class LicenseCheckEngineTest {
     void duplicateOrConsoleEntryInReportFormatsIsNotRenderedTwice() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(FAKE_POLICY_PATH)
-                .reportFormats(List.of("console", "json", "json"))
-                .build();
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .reportFormats(List.of("console", "json", "json"))
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
         assertThat(result.getRenderedReports()).hasSize(2);
-        assertThat(result.getRenderedReports().keySet()).containsExactlyInAnyOrder(ReportFormat.CONSOLE, ReportFormat.JSON);
+        assertThat(result.getRenderedReports()
+                         .keySet()).containsExactlyInAnyOrder(ReportFormat.CONSOLE, ReportFormat.JSON);
     }
 
     @Test
     void failOnUnknownForcesUnknownEntriesToFail() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(FAKE_POLICY_PATH)
-                .failOnUnknown(true)
-                .build();
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .failOnUnknown(true)
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
@@ -90,8 +97,10 @@ class LicenseCheckEngineTest {
 
     @Test
     void withoutFailOnUnknownLeavesPolicysOwnUnknownActionAlone() {
-        LicenseCheckEngine engine = engineWithFixedPolicy();
-        LicenseCheckerConfig config = LicenseCheckerConfig.builder().policyFile(FAKE_POLICY_PATH).build();
+        LicenseCheckEngine   engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
@@ -100,8 +109,9 @@ class LicenseCheckEngineTest {
 
     @Test
     void throwsConfigurationExceptionWhenPolicyFileMissing() {
-        LicenseCheckEngine engine = engineWithFixedPolicy();
-        LicenseCheckerConfig config = LicenseCheckerConfig.builder().build();
+        LicenseCheckEngine   engine = engineWithFixedPolicy();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -112,9 +122,9 @@ class LicenseCheckEngineTest {
     void throwsConfigurationExceptionForUnknownReportFormat() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(FAKE_POLICY_PATH)
-                .reportFormats(List.of("sarif"))
-                .build();
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .reportFormats(List.of("sarif"))
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -138,7 +148,9 @@ class LicenseCheckEngineTest {
                 fakeResolver(), LicenseCheckEngineTest::contextFor, failingLoader,
                 new DefaultLicenseDiscoveryEngine(), new DefaultPolicyEvaluator(), new ReportModelFactory());
 
-        LicenseCheckerConfig config = LicenseCheckerConfig.builder().policyFile(FAKE_POLICY_PATH).build();
+        LicenseCheckerConfig config = LicenseCheckerConfig.builder()
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config)).isInstanceOf(PolicyLoadException.class);
     }
@@ -149,13 +161,17 @@ class LicenseCheckEngineTest {
     void runsAgainstABuiltInPolicyPack() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("mit"))
-                .build();
+                                                          .policyPack(new PackReference("mit"))
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
-        assertThat(result.getReportModel().getPolicyPackInfo()).isPresent();
-        assertThat(result.getReportModel().getPolicyPackInfo().get().getId()).isEqualTo("mit");
+        assertThat(result.getReportModel()
+                         .getPolicyPackInfo()).isPresent();
+        assertThat(result.getReportModel()
+                         .getPolicyPackInfo()
+                         .get()
+                         .getId()).isEqualTo("mit");
         assertThat(statusOf(result, ALLOWED)).isEqualTo(EvaluationStatus.PASS);
         assertThat(statusOf(result, DENIED)).isEqualTo(EvaluationStatus.FAIL);
     }
@@ -164,25 +180,31 @@ class LicenseCheckEngineTest {
     void policyPackEntriesCarryAttribution() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("mit"))
-                .build();
+                                                          .policyPack(new PackReference("mit"))
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
-        var deniedEntry = result.getReportModel().getEntries().stream()
-                .filter(e -> e.getCoordinates().equals(DENIED))
-                .findFirst().orElseThrow();
+        var deniedEntry = result.getReportModel()
+                                .getEntries()
+                                .stream()
+                                .filter(e -> e.getCoordinates()
+                                              .equals(DENIED))
+                                .findFirst()
+                                .orElseThrow();
         assertThat(deniedEntry.getPolicyAttribution()).isPresent();
-        assertThat(deniedEntry.getPolicyAttribution().get().getPolicyId()).isEqualTo("mit");
+        assertThat(deniedEntry.getPolicyAttribution()
+                              .get()
+                              .getPolicyId()).isEqualTo("mit");
     }
 
     @Test
     void rejectsBothPolicyFileAndPolicyPackConfigured() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyFile(FAKE_POLICY_PATH)
-                .policyPack(new PackReference("mit"))
-                .build();
+                                                          .policyFile(FAKE_POLICY_PATH)
+                                                          .policyPack(new PackReference("mit"))
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -194,8 +216,8 @@ class LicenseCheckEngineTest {
     void rejectsUnknownPolicyPackId() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("does-not-exist"))
-                .build();
+                                                          .policyPack(new PackReference("does-not-exist"))
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -206,8 +228,8 @@ class LicenseCheckEngineTest {
     void rejectsUnparseablePolicyPackVersion() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("mit", "not-a-number"))
-                .build();
+                                                          .policyPack(new PackReference("mit", "not-a-number"))
+                                                          .build();
 
         assertThatThrownBy(() -> engine.run(config))
                 .isInstanceOf(LicenseCheckerConfigurationException.class)
@@ -218,20 +240,27 @@ class LicenseCheckEngineTest {
     void resolvesAPinnedPolicyPackVersion() {
         LicenseCheckEngine engine = engineWithFixedPolicy();
         LicenseCheckerConfig config = LicenseCheckerConfig.builder()
-                .policyPack(new PackReference("mit", "1"))
-                .build();
+                                                          .policyPack(new PackReference("mit", "1"))
+                                                          .build();
 
         EngineResult result = engine.run(config);
 
-        assertThat(result.getReportModel().getPolicyPackInfo().get().getVersion()).isEqualTo("1");
+        assertThat(result.getReportModel()
+                         .getPolicyPackInfo()
+                         .get()
+                         .getVersion()).isEqualTo("1");
     }
 
     private static EvaluationStatus statusOf(EngineResult result, DependencyCoordinates coordinates) {
-        return result.getEvaluationResult().getResults().stream()
-                .filter(r -> r.getDependency().getCoordinates().equals(coordinates))
-                .findFirst()
-                .orElseThrow()
-                .getStatus();
+        return result.getEvaluationResult()
+                     .getResults()
+                     .stream()
+                     .filter(r -> r.getDependency()
+                                   .getCoordinates()
+                                   .equals(coordinates))
+                     .findFirst()
+                     .orElseThrow()
+                     .getStatus();
     }
 
     private static LicenseCheckEngine engineWithFixedPolicy() {
@@ -242,9 +271,12 @@ class LicenseCheckEngineTest {
 
     private static DependencyResolver fakeResolver() {
         return request -> List.of(
-                Dependency.builder(ALLOWED, DependencyScope.COMPILE).build(),
-                Dependency.builder(DENIED, DependencyScope.COMPILE).build(),
-                Dependency.builder(UNRESOLVED, DependencyScope.COMPILE).build()
+                Dependency.builder(ALLOWED, DependencyScope.COMPILE)
+                          .build(),
+                Dependency.builder(DENIED, DependencyScope.COMPILE)
+                          .build(),
+                Dependency.builder(UNRESOLVED, DependencyScope.COMPILE)
+                          .build()
         );
     }
 
@@ -254,7 +286,8 @@ class LicenseCheckEngineTest {
      * run against {@link #fixedPolicyLoader()}'s policy (allow Apache-2.0, deny GPL-3.0).
      */
     private static LicenseDiscoveryContext contextFor(Dependency dependency) {
-        String artifactId = dependency.getCoordinates().getArtifactId();
+        String              artifactId = dependency.getCoordinates()
+                                                   .getArtifactId();
         Map<String, String> manifestAttributes;
         if ("allowed-lib".equals(artifactId)) {
             manifestAttributes = Map.of("License", "Apache-2.0");
@@ -264,15 +297,15 @@ class LicenseCheckEngineTest {
             manifestAttributes = Map.of();
         }
         return LicenseDiscoveryContext.builder(dependency)
-                .manifestAttributes(manifestAttributes)
-                .build();
+                                      .manifestAttributes(manifestAttributes)
+                                      .build();
     }
 
     private static PolicyLoader fixedPolicyLoader() {
         Policy policy = Policy.builder()
-                .allow(List.of("Apache-2.0"))
-                .deny(List.of("GPL-3.0"))
-                .build();
+                              .allow(List.of("Apache-2.0"))
+                              .deny(List.of("GPL-3.0"))
+                              .build();
         return new PolicyLoader() {
             @Override
             public Policy load(Path policyFile) {

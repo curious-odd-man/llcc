@@ -64,7 +64,7 @@ final class LicenseTextFingerprints {
 
     private static final class Fingerprint {
 
-        private final String identifier;
+        private final String       identifier;
         private final List<String> markers;
 
         private Fingerprint(String identifier, String... markers) {

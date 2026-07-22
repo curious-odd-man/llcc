@@ -18,7 +18,7 @@ class ReportGeneratorFactoryTest {
 
     @Test
     void returnsAFreshInstanceEachTime() {
-        ReportGenerator first = ReportGeneratorFactory.forFormat(ReportFormat.JSON);
+        ReportGenerator first  = ReportGeneratorFactory.forFormat(ReportFormat.JSON);
         ReportGenerator second = ReportGeneratorFactory.forFormat(ReportFormat.JSON);
 
         assertThat(first).isNotSameAs(second);

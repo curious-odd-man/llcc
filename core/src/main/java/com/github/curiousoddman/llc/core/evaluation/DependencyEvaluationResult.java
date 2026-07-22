@@ -16,12 +16,12 @@ import java.util.Optional;
  */
 public final class DependencyEvaluationResult {
 
-    private final Dependency dependency;
-    private final License license;
+    private final Dependency       dependency;
+    private final License          license;
     private final EvaluationStatus status;
-    private final String matchedRule;
-    private final String reason;
-    private final RuleAttribution attribution;
+    private final String           matchedRule;
+    private final String           reason;
+    private final RuleAttribution  attribution;
 
     public DependencyEvaluationResult(
             Dependency dependency,
@@ -101,7 +101,8 @@ public final class DependencyEvaluationResult {
 
     @Override
     public String toString() {
-        return status + " " + dependency.getCoordinates().toGav()
+        return status + " " + dependency.getCoordinates()
+                                        .toGav()
                 + (license != null ? " [" + license.getIdentifier() + "]" : " [no license]")
                 + " - " + reason;
     }

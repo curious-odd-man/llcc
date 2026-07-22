@@ -22,8 +22,8 @@ class DependencyResolutionRequestTest {
     @Test
     void nonEmptyIncludeScopesRestrictsToThoseScopes() {
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
-                .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.RUNTIME))
-                .build();
+                                                                         .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.RUNTIME))
+                                                                         .build();
 
         assertThat(request.includes(DependencyScope.COMPILE)).isTrue();
         assertThat(request.includes(DependencyScope.RUNTIME)).isTrue();
@@ -34,9 +34,9 @@ class DependencyResolutionRequestTest {
     @Test
     void excludeScopesWinsOverIncludeScopes() {
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
-                .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.TEST))
-                .excludeScopes(List.of(DependencyScope.TEST))
-                .build();
+                                                                         .includeScopes(List.of(DependencyScope.COMPILE, DependencyScope.TEST))
+                                                                         .excludeScopes(List.of(DependencyScope.TEST))
+                                                                         .build();
 
         assertThat(request.includes(DependencyScope.COMPILE)).isTrue();
         assertThat(request.includes(DependencyScope.TEST)).isFalse();
@@ -45,8 +45,8 @@ class DependencyResolutionRequestTest {
     @Test
     void excludeScopesAppliesEvenWithEmptyIncludeScopes() {
         DependencyResolutionRequest request = DependencyResolutionRequest.builder()
-                .excludeScopes(List.of(DependencyScope.TEST))
-                .build();
+                                                                         .excludeScopes(List.of(DependencyScope.TEST))
+                                                                         .build();
 
         assertThat(request.includes(DependencyScope.TEST)).isFalse();
         assertThat(request.includes(DependencyScope.COMPILE)).isTrue();
@@ -54,19 +54,23 @@ class DependencyResolutionRequestTest {
 
     @Test
     void includesRejectsNullScope() {
-        assertThatThrownBy(() -> DependencyResolutionRequest.allScopes().includes(null))
+        assertThatThrownBy(() -> DependencyResolutionRequest.allScopes()
+                                                            .includes(null))
                 .isInstanceOf(NullPointerException.class);
     }
 
     @Test
     void equalsAndHashCodeAreValueBased() {
         DependencyResolutionRequest a = DependencyResolutionRequest.builder()
-                .includeScopes(List.of(DependencyScope.COMPILE)).build();
+                                                                   .includeScopes(List.of(DependencyScope.COMPILE))
+                                                                   .build();
         DependencyResolutionRequest b = DependencyResolutionRequest.builder()
-                .includeScopes(List.of(DependencyScope.COMPILE)).build();
+                                                                   .includeScopes(List.of(DependencyScope.COMPILE))
+                                                                   .build();
         DependencyResolutionRequest different = DependencyResolutionRequest.allScopes();
 
-        assertThat(a).isEqualTo(b).hasSameHashCodeAs(b);
+        assertThat(a).isEqualTo(b)
+                     .hasSameHashCodeAs(b);
         assertThat(a).isNotEqualTo(different);
     }
 
@@ -74,7 +78,8 @@ class DependencyResolutionRequestTest {
     void listsAreUnmodifiable() {
         DependencyResolutionRequest request = DependencyResolutionRequest.allScopes();
 
-        assertThatThrownBy(() -> request.getIncludeScopes().add(DependencyScope.COMPILE))
+        assertThatThrownBy(() -> request.getIncludeScopes()
+                                        .add(DependencyScope.COMPILE))
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 }

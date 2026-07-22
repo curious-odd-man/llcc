@@ -122,16 +122,17 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
 
         if (root == null) {
             // An empty document is a legitimate, if unusual, empty pack.
-            return PolicyPack.builder().build();
+            return PolicyPack.builder()
+                             .build();
         }
         if (!(root instanceof Map)) {
             throw new PolicyPackValidationException(sourceDescription, List.of(
                     "The policy pack document must be a YAML mapping at the top level, but was " + describeType(root)));
         }
 
-        List<String> errors = new ArrayList<>();
-        Map<?, ?> document = (Map<?, ?>) root;
-        PolicyPack.Builder builder = PolicyPack.builder();
+        List<String>       errors   = new ArrayList<>();
+        Map<?, ?>          document = (Map<?, ?>) root;
+        PolicyPack.Builder builder  = PolicyPack.builder();
 
         checkForUnknownKeys(document, errors);
         readId(document, errors, builder);
@@ -164,7 +165,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             return;
         }
         Object value = document.get("id");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'id' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -176,7 +178,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             return;
         }
         Object value = document.get("name");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'name' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -211,7 +214,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             return;
         }
         Object value = document.get("description");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'description' must be a non-empty string, but was " + describeType(value));
             return;
         }
@@ -223,7 +227,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             return;
         }
         Object value = document.get("extends");
-        if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
+        if (!(value instanceof String) || ((String) value).trim()
+                                                          .isEmpty()) {
             errors.add("'extends' must be a non-empty string naming a parent policy pack id, but was " + describeType(value));
             return;
         }
@@ -244,7 +249,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
         Map<String, LicenseRule> licenses = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
             Object rawKey = entry.getKey();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("License key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
@@ -273,7 +279,7 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
         }
 
         Decision action = null;
-        boolean ok = true;
+        boolean  ok     = true;
 
         Object actionValue = ruleMap.get("action");
         if (actionValue == null) {
@@ -291,13 +297,14 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
             }
         }
 
-        String reason = null;
+        String reason      = null;
         Object reasonValue = ruleMap.get("reason");
         if (reasonValue == null) {
             errors.add("'licenses['" + licenseId + "'].reason' is required — each rule must explain its decision "
                     + "(requirements-policy-packs.md §7)");
             ok = false;
-        } else if (!(reasonValue instanceof String) || ((String) reasonValue).trim().isEmpty()) {
+        } else if (!(reasonValue instanceof String) || ((String) reasonValue).trim()
+                                                                             .isEmpty()) {
             errors.add("'licenses['" + licenseId + "'].reason' must be a non-empty string, but was " + describeType(reasonValue));
             ok = false;
         } else {
@@ -338,7 +345,8 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
      * consistency with {@link Decision#DENY}.
      */
     private static UnknownLicenseAction parseUnknownAction(String raw) {
-        String normalized = raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+        String normalized = raw == null ? "" : raw.trim()
+                                                  .toLowerCase(Locale.ROOT);
         switch (normalized) {
             case "allow":
                 return UnknownLicenseAction.ALLOW;
@@ -362,17 +370,19 @@ public final class YamlPolicyPackLoader implements PolicyPackLoader {
         }
         Map<String, String> aliases = new LinkedHashMap<>();
         for (Map.Entry<?, ?> entry : ((Map<?, ?>) value).entrySet()) {
-            Object rawKey = entry.getKey();
+            Object rawKey   = entry.getKey();
             Object rawValue = entry.getValue();
-            if (!(rawKey instanceof String) || ((String) rawKey).trim().isEmpty()) {
+            if (!(rawKey instanceof String) || ((String) rawKey).trim()
+                                                                .isEmpty()) {
                 errors.add("Alias key '" + rawKey + "' must be a non-empty string");
                 continue;
             }
-            if (!(rawValue instanceof String) || ((String) rawValue).trim().isEmpty()) {
+            if (!(rawValue instanceof String) || ((String) rawValue).trim()
+                                                                    .isEmpty()) {
                 errors.add("Alias target for '" + rawKey + "' must be a non-empty string, but was " + describeType(rawValue));
                 continue;
             }
-            String label = (String) rawKey;
+            String label  = (String) rawKey;
             String target = ((String) rawValue).trim();
             validateSpdxSyntax(target, "aliases['" + label + "']", errors);
             aliases.put(label, target);

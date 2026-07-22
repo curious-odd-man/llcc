@@ -13,13 +13,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FlatPolicyDecisionSourceTest {
 
     private final Policy policy = Policy.builder()
-            .allow(List.of("MIT"))
-            .deny(List.of("GPL-3.0"))
-            .warn(List.of("MPL-2.0"))
-            .unknownAction(UnknownLicenseAction.WARN)
-            .aliases(Map.of("The MIT License", "MIT"))
-            .overrides(Map.of("org.foo:bar", OverrideConfig.ignore()))
-            .build();
+                                        .allow(List.of("MIT"))
+                                        .deny(List.of("GPL-3.0"))
+                                        .warn(List.of("MPL-2.0"))
+                                        .unknownAction(UnknownLicenseAction.WARN)
+                                        .aliases(Map.of("The MIT License", "MIT"))
+                                        .overrides(Map.of("org.foo:bar", OverrideConfig.ignore()))
+                                        .build();
 
     private final FlatPolicyDecisionSource source = new FlatPolicyDecisionSource(policy);
 

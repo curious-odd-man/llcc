@@ -28,7 +28,9 @@ public final class DefaultRemediationAdvisor implements RemediationAdvisor {
                 actions.add("add an approved override if this usage has been cleared");
                 break;
             case WARNING:
-                if (result.getMatchedRule().map(rule -> rule.startsWith("warn:")).orElse(false)) {
+                if (result.getMatchedRule()
+                          .map(rule -> rule.startsWith("warn:"))
+                          .orElse(false)) {
                     actions.add("review this license against your organization's policy");
                 }
                 actions.add("add an explicit allow/deny rule to the policy once reviewed");

@@ -65,11 +65,21 @@ class YamlPolicyPackLoaderTest {
         assertThat(pack.getExtends()).isEmpty();
 
         assertThat(pack.getLicenses()).hasSize(7);
-        assertThat(pack.getLicenses().get("Apache-2.0").getAction()).isEqualTo(Decision.ALLOW);
-        assertThat(pack.getLicenses().get("LGPL-3.0").getAction()).isEqualTo(Decision.WARN);
-        assertThat(pack.getLicenses().get("GPL-3.0").getAction()).isEqualTo(Decision.DENY);
-        assertThat(pack.getLicenses().get("AGPL-3.0").getAction()).isEqualTo(Decision.DENY);
-        assertThat(pack.getLicenses().get("GPL-3.0").getReason())
+        assertThat(pack.getLicenses()
+                       .get("Apache-2.0")
+                       .getAction()).isEqualTo(Decision.ALLOW);
+        assertThat(pack.getLicenses()
+                       .get("LGPL-3.0")
+                       .getAction()).isEqualTo(Decision.WARN);
+        assertThat(pack.getLicenses()
+                       .get("GPL-3.0")
+                       .getAction()).isEqualTo(Decision.DENY);
+        assertThat(pack.getLicenses()
+                       .get("AGPL-3.0")
+                       .getAction()).isEqualTo(Decision.DENY);
+        assertThat(pack.getLicenses()
+                       .get("GPL-3.0")
+                       .getReason())
                 .contains("distribution model");
     }
 
@@ -81,7 +91,8 @@ class YamlPolicyPackLoaderTest {
 
         assertThatThrownBy(() -> loader.loadFromString(yaml, "<test>"))
                 .isInstanceOf(PolicyPackValidationException.class)
-                .hasMessageContaining("reason").hasMessageContaining("required");
+                .hasMessageContaining("reason")
+                .hasMessageContaining("required");
     }
 
     @Test
@@ -99,7 +110,8 @@ class YamlPolicyPackLoaderTest {
 
         assertThatThrownBy(() -> loader.loadFromString(yaml, "<test>"))
                 .isInstanceOf(PolicyPackValidationException.class)
-                .hasMessageContaining("action").hasMessageContaining("required");
+                .hasMessageContaining("action")
+                .hasMessageContaining("required");
     }
 
     // --- invalid decision type -------------------------------------------------
@@ -119,7 +131,9 @@ class YamlPolicyPackLoaderTest {
 
         PolicyPack pack = loader.loadFromString(yaml, "<test>");
 
-        assertThat(pack.getLicenses().get("Some-Custom-License").getAction()).isEqualTo(Decision.UNKNOWN);
+        assertThat(pack.getLicenses()
+                       .get("Some-Custom-License")
+                       .getAction()).isEqualTo(Decision.UNKNOWN);
     }
 
     // --- invalid SPDX key --------------------------------------------------------
@@ -274,8 +288,12 @@ class YamlPolicyPackLoaderTest {
         PolicyPack pack = loader.loadFromString(yaml, "<test>");
 
         assertThat(pack.getExtends()).contains("apache-2.0");
-        assertThat(pack.getLicenses().get("LGPL-3.0").getAction()).isEqualTo(Decision.DENY);
-        assertThat(pack.getLicenses().get("Internal-Approved").getAction()).isEqualTo(Decision.ALLOW);
+        assertThat(pack.getLicenses()
+                       .get("LGPL-3.0")
+                       .getAction()).isEqualTo(Decision.DENY);
+        assertThat(pack.getLicenses()
+                       .get("Internal-Approved")
+                       .getAction()).isEqualTo(Decision.ALLOW);
     }
 
     // --- structural validation ----------------------------------------------------
@@ -284,7 +302,8 @@ class YamlPolicyPackLoaderTest {
     void emptyDocumentProducesEmptyPack() {
         PolicyPack pack = loader.loadFromString("", "<test>");
 
-        assertThat(pack).isEqualTo(PolicyPack.builder().build());
+        assertThat(pack).isEqualTo(PolicyPack.builder()
+                                             .build());
     }
 
     @Test

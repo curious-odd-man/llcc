@@ -18,8 +18,14 @@ class PolicyPackRegistryTest {
 
     @Test
     void lookupReturnsTheLatestVersionByDefault() {
-        PolicyPack v1 = PolicyPack.builder().id("acme").version(1).build();
-        PolicyPack v2 = PolicyPack.builder().id("acme").version(2).build();
+        PolicyPack         v1       = PolicyPack.builder()
+                                                .id("acme")
+                                                .version(1)
+                                                .build();
+        PolicyPack         v2       = PolicyPack.builder()
+                                                .id("acme")
+                                                .version(2)
+                                                .build();
         PolicyPackRegistry registry = new PolicyPackRegistry(List.of(v1, v2));
 
         assertThat(registry.lookup("acme")).contains(v2);
@@ -27,8 +33,14 @@ class PolicyPackRegistryTest {
 
     @Test
     void lookupWithExplicitVersionReturnsThatVersion() {
-        PolicyPack v1 = PolicyPack.builder().id("acme").version(1).build();
-        PolicyPack v2 = PolicyPack.builder().id("acme").version(2).build();
+        PolicyPack         v1       = PolicyPack.builder()
+                                                .id("acme")
+                                                .version(1)
+                                                .build();
+        PolicyPack         v2       = PolicyPack.builder()
+                                                .id("acme")
+                                                .version(2)
+                                                .build();
         PolicyPackRegistry registry = new PolicyPackRegistry(List.of(v1, v2));
 
         assertThat(registry.lookup("acme", 1)).contains(v1);
@@ -38,7 +50,9 @@ class PolicyPackRegistryTest {
 
     @Test
     void constructorRejectsPackWithoutId() {
-        PolicyPack noId = PolicyPack.builder().version(1).build();
+        PolicyPack noId = PolicyPack.builder()
+                                    .version(1)
+                                    .build();
 
         assertThatThrownBy(() -> new PolicyPackRegistry(List.of(noId)))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -47,7 +61,9 @@ class PolicyPackRegistryTest {
 
     @Test
     void constructorRejectsPackWithoutVersion() {
-        PolicyPack noVersion = PolicyPack.builder().id("acme").build();
+        PolicyPack noVersion = PolicyPack.builder()
+                                         .id("acme")
+                                         .build();
 
         assertThatThrownBy(() -> new PolicyPackRegistry(List.of(noVersion)))
                 .isInstanceOf(IllegalArgumentException.class)
@@ -56,8 +72,16 @@ class PolicyPackRegistryTest {
 
     @Test
     void withAdditionalOverridesSameIdAndVersion() {
-        PolicyPack original = PolicyPack.builder().id("acme").version(1).description("original").build();
-        PolicyPack override = PolicyPack.builder().id("acme").version(1).description("overridden").build();
+        PolicyPack original = PolicyPack.builder()
+                                        .id("acme")
+                                        .version(1)
+                                        .description("original")
+                                        .build();
+        PolicyPack override = PolicyPack.builder()
+                                        .id("acme")
+                                        .version(1)
+                                        .description("overridden")
+                                        .build();
 
         PolicyPackRegistry registry = new PolicyPackRegistry(List.of(original)).withAdditional(List.of(override));
 
@@ -66,8 +90,14 @@ class PolicyPackRegistryTest {
 
     @Test
     void withAdditionalKeepsUnrelatedExistingPacks() {
-        PolicyPack acme = PolicyPack.builder().id("acme").version(1).build();
-        PolicyPack other = PolicyPack.builder().id("other").version(1).build();
+        PolicyPack acme  = PolicyPack.builder()
+                                     .id("acme")
+                                     .version(1)
+                                     .build();
+        PolicyPack other = PolicyPack.builder()
+                                     .id("other")
+                                     .version(1)
+                                     .build();
 
         PolicyPackRegistry registry = new PolicyPackRegistry(List.of(acme)).withAdditional(List.of(other));
 

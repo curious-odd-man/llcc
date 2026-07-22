@@ -53,9 +53,10 @@ public final class ReportModelFactory {
     public ReportModel from(EvaluationResult evaluationResult, ReportPolicyPackInfo policyPackInfo) {
         Objects.requireNonNull(evaluationResult, "evaluationResult must not be null");
 
-        List<ReportEntry> entries = evaluationResult.getResults().stream()
-                .map(this::toEntry)
-                .collect(Collectors.toList());
+        List<ReportEntry> entries = evaluationResult.getResults()
+                                                    .stream()
+                                                    .map(this::toEntry)
+                                                    .collect(Collectors.toList());
 
         ReportSummary summary = toSummary(evaluationResult);
 
@@ -66,20 +67,23 @@ public final class ReportModelFactory {
         Dependency dependency = result.getDependency();
 
         ReportEntry.Builder builder = ReportEntry.builder(
-                        dependency.getCoordinates(), dependency.getScope(), result.getStatus())
-                .direct(dependency.isDirect())
-                .reason(result.getReason())
-                .matchedRule(result.getMatchedRule().orElse(null))
-                .dependencyPath(fullPath(dependency))
-                .possibleActions(remediationAdvisor.suggest(result));
+                                                         dependency.getCoordinates(), dependency.getScope(), result.getStatus())
+                                                 .direct(dependency.isDirect())
+                                                 .reason(result.getReason())
+                                                 .matchedRule(result.getMatchedRule()
+                                                                    .orElse(null))
+                                                 .dependencyPath(fullPath(dependency))
+                                                 .possibleActions(remediationAdvisor.suggest(result));
 
-        result.getLicense().ifPresent(license -> builder
-                .licenseIdentifier(license.getIdentifier())
-                .licenseSource(license.getSource()));
+        result.getLicense()
+              .ifPresent(license -> builder
+                      .licenseIdentifier(license.getIdentifier())
+                      .licenseSource(license.getSource()));
 
-        result.getAttribution().ifPresent(attribution -> builder.policyAttribution(new ReportPolicyAttribution(
-                attribution.getPolicyId(), attribution.getPolicyVersion(),
-                attribution.getMatchedPolicyId(), attribution.getMatchedPolicyVersion())));
+        result.getAttribution()
+              .ifPresent(attribution -> builder.policyAttribution(new ReportPolicyAttribution(
+                      attribution.getPolicyId(), attribution.getPolicyVersion(),
+                      attribution.getMatchedPolicyId(), attribution.getMatchedPolicyVersion())));
 
         return builder.build();
     }
@@ -93,7 +97,8 @@ public final class ReportModelFactory {
     private static ReportSummary toSummary(EvaluationResult evaluationResult) {
         Map<EvaluationStatus, Long> counts = new EnumMap<>(EvaluationStatus.class);
         for (EvaluationStatus status : EvaluationStatus.values()) {
-            counts.put(status, (long) evaluationResult.getResultsWithStatus(status).size());
+            counts.put(status, (long) evaluationResult.getResultsWithStatus(status)
+                                                      .size());
         }
         return new ReportSummary(counts, evaluationResult.getOverallStatus());
     }
