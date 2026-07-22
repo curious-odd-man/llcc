@@ -1,4 +1,4 @@
-rootProject.name = "llc"
+rootProject.name = "llcc"
 
 include("core")
 include("gradle-plugin")

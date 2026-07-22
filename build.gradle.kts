@@ -3,7 +3,7 @@ plugins {
 }
 
 allprojects {
-    group = "com.github.curious-odd-man.llc"
+    group = "com.github.curious-odd-man.llcc"
     version = "1.0.0"
 
     repositories {

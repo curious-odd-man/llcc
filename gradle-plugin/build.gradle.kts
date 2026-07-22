@@ -23,8 +23,8 @@ gradlePlugin {
 
     plugins {
         create("licenseCompatibilityChecker") {
-            id = "com.github.curiousoddman.llc"
-            implementationClass = "com.github.curiousoddman.llc.gradle.LicenseCheckerPlugin"
+            id = "com.github.curious-odd-man.llcc"
+            implementationClass = "com.github.curiousoddman.llcc.gradle.LicenseCheckerPlugin"
             displayName = "License Compatibility Checker"
             description = "Validates dependency licenses against a configurable policy."
         }

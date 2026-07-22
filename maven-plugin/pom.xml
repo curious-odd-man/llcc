@@ -4,12 +4,36 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>com.github.curiousoddman.llc</groupId>
+    <groupId>com.github.curious-odd-man.llcc</groupId>
     <artifactId>license-checker-maven-plugin</artifactId>
-    <version>${core.version}</version>
+    <version>1.0.0</version>
     <packaging>maven-plugin</packaging>
 
     <name>License Compatibility Checker Maven Plugin</name>
+    <description>A maven plugin for license compatibility checks</description>
+    <url>https://github.com/curious-odd-man/llcc</url>
+
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Vladislavs Varslavans</name>
+            <email>vlad.varslavans@gmail.com</email>
+            <organization>GitHub</organization>
+            <organizationUrl>https://github.com/</organizationUrl>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/curious-odd-man/llcc.git</connection>
+        <developerConnection>scm:git:ssh://github.com/curious-odd-man/llcc.git</developerConnection>
+        <url>https://github.com/curious-odd-man/llcc</url>
+    </scm>
 
     <properties>
         <maven.compiler.source>11</maven.compiler.source>
@@ -29,7 +53,7 @@
             having run first (locally or in CI), will fail to resolve this dependency.
         -->
         <dependency>
-            <groupId>com.github.curious-odd-man.llc</groupId>
+            <groupId>com.github.curious-odd-man.llcc</groupId>
             <artifactId>core</artifactId>
             <version>${core.version}</version>
         </dependency>
@@ -40,7 +64,7 @@
             the same `./gradlew :core:publishToMavenLocal` step as the main "core" jar above.
         -->
         <dependency>
-            <groupId>com.github.curious-odd-man.llc</groupId>
+            <groupId>com.github.curious-odd-man.llcc</groupId>
             <artifactId>core</artifactId>
             <version>${core.version}</version>
             <classifier>test-fixtures</classifier>

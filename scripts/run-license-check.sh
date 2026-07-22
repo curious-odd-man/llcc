@@ -39,7 +39,7 @@ DEST_DIR="./checkouts"
 KEEP_EXISTING=0
 CONTINUE_ON_FAILURE=0
 GRADLE_TASK="checkLicenses"
-MAVEN_PLUGIN_GOAL="com.github.curiousoddman.llc:license-checker-maven-plugin:check"
+MAVEN_PLUGIN_GOAL="com.github.curiousoddman.llcc:license-checker-maven-plugin:check"
 
 # ---------------------------------------------------------------------------
 # Helpers
