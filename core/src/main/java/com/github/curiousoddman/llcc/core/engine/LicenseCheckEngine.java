@@ -23,13 +23,14 @@ import com.github.curiousoddman.llcc.core.pack.PackVersionResolver;
 import com.github.curiousoddman.llcc.core.policy.Policy;
 import com.github.curiousoddman.llcc.core.policy.PolicyLoadException;
 import com.github.curiousoddman.llcc.core.policy.PolicyLoader;
-import com.github.curiousoddman.llcc.core.policy.UnknownLicenseAction;
 import com.github.curiousoddman.llcc.core.policy.PolicyValidationException;
+import com.github.curiousoddman.llcc.core.policy.UnknownLicenseAction;
 import com.github.curiousoddman.llcc.core.policy.YamlPolicyLoader;
-import com.github.curiousoddman.llcc.core.policypack.PolicyPack;
 import com.github.curiousoddman.llcc.core.policypack.PackIdentity;
+import com.github.curiousoddman.llcc.core.policypack.PolicyPack;
 import com.github.curiousoddman.llcc.core.policypack.PolicyPackRegistry;
 import com.github.curiousoddman.llcc.core.policypack.PolicyPackResolver;
+import com.github.curiousoddman.llcc.core.policypack.PolicyPackValidationException;
 import com.github.curiousoddman.llcc.core.policypack.ResolvedPolicyPack;
 import com.github.curiousoddman.llcc.core.report.ReportFormat;
 import com.github.curiousoddman.llcc.core.report.ReportGenerator;
@@ -37,10 +38,9 @@ import com.github.curiousoddman.llcc.core.report.ReportGeneratorFactory;
 import com.github.curiousoddman.llcc.core.report.ReportModel;
 import com.github.curiousoddman.llcc.core.report.ReportModelFactory;
 import com.github.curiousoddman.llcc.core.report.ReportPolicyPackInfo;
+import com.github.curiousoddman.llcc.core.resolution.DependencyResolutionException;
 import com.github.curiousoddman.llcc.core.resolution.DependencyResolutionRequest;
 import com.github.curiousoddman.llcc.core.resolution.DependencyResolver;
-import com.github.curiousoddman.llcc.core.policypack.PolicyPackValidationException;
-import com.github.curiousoddman.llcc.core.resolution.DependencyResolutionException;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -118,16 +118,16 @@ public final class LicenseCheckEngine {
     /**
      * Runs one full license check.
      *
-     * @throws LicenseCheckerConfigurationException                                       if {@code config} has neither/both of
-     *                                                                                    {@code policyFile}/{@code policyPack} set,
-     *                                                                                    references an unknown {@code policyPack} or
-     *                                                                                    {@code knowledgePacks} id, or lists an
-     *                                                                                    unrecognized report format
-     * @throws PolicyLoadException               if the policy file can't be read/parsed
-     * @throws PolicyValidationException         if the policy file doesn't conform to schema
-     * @throws PolicyPackValidationException if the policy pack's
-     *                                                                                    {@code extends} chain has a cycle or missing parent
-     * @throws DependencyResolutionException if dependency resolution fails
+     * @throws LicenseCheckerConfigurationException if {@code config} has neither/both of
+     *                                              {@code policyFile}/{@code policyPack} set,
+     *                                              references an unknown {@code policyPack} or
+     *                                              {@code knowledgePacks} id, or lists an
+     *                                              unrecognized report format
+     * @throws PolicyLoadException                  if the policy file can't be read/parsed
+     * @throws PolicyValidationException            if the policy file doesn't conform to schema
+     * @throws PolicyPackValidationException        if the policy pack's
+     *                                              {@code extends} chain has a cycle or missing parent
+     * @throws DependencyResolutionException        if dependency resolution fails
      */
     public EngineResult run(LicenseCheckerConfig config) {
         Objects.requireNonNull(config, "config must not be null");
@@ -144,8 +144,8 @@ public final class LicenseCheckEngine {
             discoveryAliasPolicy = policy;
             source = new FlatPolicyDecisionSource(policy);
         } else {
-            PackReference      policyPackRef      = config.getPolicyPack()
-                                                          .get();
+            PackReference policyPackRef = config.getPolicyPack()
+                                                .get();
             PolicyPackRegistry policyPackRegistry = PolicyPackRegistry.buildIn();
             PolicyPack         policyPack         = resolvePolicyPack(policyPackRegistry, policyPackRef);
             ResolvedPolicyPack resolved           = new PolicyPackResolver().resolve(policyPack, policyPackRegistry::lookup);
@@ -201,16 +201,7 @@ public final class LicenseCheckEngine {
         Optional<PolicyPack> found;
         if (ref.getVersion()
                .isPresent()) {
-            String rawVersion = ref.getVersion()
-                                   .get();
-            int    version;
-            try {
-                version = Integer.parseInt(rawVersion.trim());
-            } catch (NumberFormatException e) {
-                throw new LicenseCheckerConfigurationException(
-                        "Invalid policyPack version '" + rawVersion + "' for pack '" + ref.getId()
-                                + "': a Policy Pack version must be a plain integer.", e);
-            }
+            int version = getVersion(ref);
             found = registry.lookup(ref.getId(), version);
         } else {
             found = registry.lookup(ref.getId());
@@ -224,6 +215,18 @@ public final class LicenseCheckEngine {
                                   .distinct()
                                   .sorted()
                                   .collect(Collectors.joining(", "))));
+    }
+
+    private static int getVersion(PackReference ref) {
+        String rawVersion = ref.getVersion()
+                               .get();
+        try {
+            return Integer.parseInt(rawVersion.trim());
+        } catch (NumberFormatException e) {
+            throw new LicenseCheckerConfigurationException(
+                    "Invalid policyPack version '" + rawVersion + "' for pack '" + ref.getId()
+                            + "': a Policy Pack version must be a plain integer.", e);
+        }
     }
 
     /**
@@ -276,8 +279,8 @@ public final class LicenseCheckEngine {
         com.github.curiousoddman.llcc.core.pack.PackIdentity identity = ref.getVersion()
                                                                            .map(v -> new com.github.curiousoddman.llcc.core.pack.PackIdentity(ref.getId(), v))
                                                                            .orElseGet(() -> versionResolver.latest(ref.getId())
-                                                                                                          .orElseThrow(() ->
-                                                                                                                  new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.")));
+                                                                                                           .orElseThrow(() ->
+                                                                                                                   new LicenseCheckerConfigurationException("Unknown knowledgePacks id '" + ref + "'.")));
         try (InputStream in = source.open(identity)) {
             String yaml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             return loader.loadFromString(yaml, identity.toString());

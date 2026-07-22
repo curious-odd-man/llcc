@@ -51,8 +51,8 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
         Objects.requireNonNull(discoveredLicense, "discoveredLicense must not be null");
         Objects.requireNonNull(source, "source must not be null");
 
-        String         ga       = dependency.getCoordinates()
-                                            .toGa();
+        String ga = dependency.getCoordinates()
+                              .toGa();
         OverrideConfig override = source.overrides()
                                         .get(ga);
 
@@ -92,12 +92,9 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
         List<DependencyEvaluationResult> results = new ArrayList<>(dependencies.size());
         for (Dependency dependency : dependencies) {
             Optional<License> discovered = licenseResolver.apply(dependency);
-            if (discovered == null) {
-                throw new NullPointerException(
-                        "licenseResolver returned null for " + dependency.getCoordinates()
-                                                                         .toGav()
-                                + "; expected Optional.empty() when no license is found");
-            }
+            Objects.requireNonNull(discovered, () -> "licenseResolver returned null for " + dependency.getCoordinates()
+                                                                                                      .toGav()
+                    + "; expected Optional.empty() when no license is found");
             results.add(evaluate(dependency, discovered, source));
         }
         return new EvaluationResult(results);
@@ -157,11 +154,9 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
      * otherwise. {@code notePrefix} (an override note, if any) always stays in front either way.
      */
     private String reasonFor(Optional<RuleAttribution> attribution, String notePrefix, String generatedReason) {
-        if (attribution.isPresent()) {
-            return notePrefix + attribution.get()
-                                           .getReason();
-        }
-        return notePrefix + generatedReason;
+        return attribution.map(ruleAttribution -> notePrefix + ruleAttribution
+                                  .getReason())
+                          .orElseGet(() -> notePrefix + generatedReason);
     }
 
     private DependencyEvaluationResult unmatched(
@@ -192,10 +187,9 @@ public final class DefaultPolicyEvaluator implements PolicyEvaluator {
 
         String                    identifier  = effectiveLicense != null ? effectiveLicense.getIdentifier() : null;
         Optional<RuleAttribution> attribution = identifier != null ? source.attributionFor(identifier) : Optional.empty();
-        String reason = attribution.isPresent()
-                ? notePrefix + attribution.get()
-                                          .getReason()
-                : notePrefix + baseReason + actionExplanation;
+        String reason = attribution.map(ruleAttribution -> notePrefix + ruleAttribution
+                                           .getReason())
+                                   .orElseGet(() -> notePrefix + baseReason + actionExplanation);
 
         return new DependencyEvaluationResult(
                 dependency, effectiveLicense, status, "unknown", reason, attribution.orElse(null));
