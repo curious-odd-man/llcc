@@ -1,7 +1,7 @@
 rootProject.name = "llcc"
 
 include("core")
-include("gradle-plugin")
+include("license-checker-gradle-plugin")
 
 // NOTE: "maven-plugin" is intentionally excluded from this Gradle build.
 // It is a Maven-native module (pom.xml) so that Mojo annotation processing
