@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    id("signing")
     id("com.vanniktech.maven.publish") version "0.37.0" apply false
 }
 
@@ -14,6 +15,7 @@ allprojects {
 
 subprojects {
     apply(plugin = "java")
+    apply(plugin = "signing")
     apply(plugin = "com.vanniktech.maven.publish")
 
     java {
@@ -23,6 +25,10 @@ subprojects {
         }
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    signing {
+        useGpgCmd()
     }
 
     tasks.withType<JavaCompile> {

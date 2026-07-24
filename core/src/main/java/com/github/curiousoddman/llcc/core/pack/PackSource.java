@@ -11,7 +11,7 @@ import java.util.List;
  * Gradle dependency, Git repository (future)").
  *
  * <p>v1 ships two implementations, {@link ClasspathPackSource} (bundled
- * resources — Phases 16 & 18's built-in packs) and {@link FilesystemPackSource}
+ * resources — Phases 16 and 18's built-in packs) and {@link FilesystemPackSource}
  * (organization-published packs on disk, §11/§12). It does <b>not</b> ship
  * a Maven-repository or Gradle-dependency implementation: resolving a
  * {@code groupId:artifactId:version} coordinate to a jar and extracting
