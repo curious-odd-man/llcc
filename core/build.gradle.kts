@@ -28,15 +28,12 @@ configurations.all {
 }
 
 publishing {
-    publications {
-        create<MavenPublication>("mavenJava") {
-            from(components["java"])
-            // java-test-fixtures publishes a "test-fixtures"-classifier jar as part of the
-            // "java" component automatically; Maven's POM format just can't express the
-            // "test fixtures depend on the main jar" variant relationship, hence this warning
-            // suppression rather than an actual problem with the publication.
-            suppressPomMetadataWarningsFor("testFixturesApiElements")
-            suppressPomMetadataWarningsFor("testFixturesRuntimeElements")
-        }
+    publications.withType<MavenPublication>().configureEach {
+        // java-test-fixtures publishes a "test-fixtures"-classifier jar as part of the
+        // "java" component automatically; Maven's POM format just can't express the
+        // "test fixtures depend on the main jar" variant relationship, hence this warning
+        // suppression rather than an actual problem with the publication.
+        suppressPomMetadataWarningsFor("testFixturesApiElements")
+        suppressPomMetadataWarningsFor("testFixturesRuntimeElements")
     }
 }

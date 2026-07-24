@@ -1,5 +1,6 @@
 plugins {
     id("java")
+    id("com.vanniktech.maven.publish") version "0.37.0" apply false
 }
 
 allprojects {
@@ -13,7 +14,7 @@ allprojects {
 
 subprojects {
     apply(plugin = "java")
-    apply(plugin = "maven-publish")
+    apply(plugin = "com.vanniktech.maven.publish")
 
     java {
         toolchain {
@@ -37,5 +38,52 @@ subprojects {
 
     tasks.withType<Test> {
         useJUnitPlatform()
+    }
+
+    extensions.configure<com.vanniktech.maven.publish.MavenPublishBaseExtension> {
+        publishToMavenCentral(automaticRelease = true)
+        signAllPublications()
+
+        coordinates(project.group.toString(), project.name, project.version.toString())
+
+        pom {
+            name.set(project.name)
+            description.set(
+                when (project.name) {
+                    "core" ->
+                        "License Compatibility Checker core library"
+
+                    "license-checker-gradle-plugin" ->
+                        "License Compatibility Checker Gradle Plugin"
+
+                    else ->
+                        project.name
+                }
+            )
+
+            url.set("https://github.com/curious-odd-man/llcc")
+
+            licenses {
+                license {
+                    name.set("Apache License, Version 2.0")
+                    url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                }
+            }
+
+            developers {
+                developer {
+                    name.set("Vladislavs Varslavans")
+                    email.set("vlad.varslavans@gmail.com")
+                    organization.set("GitHub")
+                    organizationUrl.set("https://github.com/")
+                }
+            }
+
+            scm {
+                connection.set("scm:git:git://github.com/curious-odd-man/llcc.git")
+                developerConnection.set("scm:git:ssh://github.com/curious-odd-man/llcc.git")
+                url.set("https://github.com/curious-odd-man/llcc")
+            }
+        }
     }
 }
