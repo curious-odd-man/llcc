@@ -9,6 +9,7 @@
 #
 # Examples:
 
-git@github.com:example-org/service-a.git
-git@github.com:example-org/service-b.git main
-https://github.com/example-org/service-c.git release/2.x
+# maven project
+git@github.com:flyway/flyway.git
+#gradle project
+git@github.com:hibernate/hibernate-orm.git
