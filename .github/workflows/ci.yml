@@ -69,5 +69,5 @@ jobs:
           cache: maven
 
       - name: Build and test
-        working-directory: maven-plugin
+        working-directory: license-checker-maven-plugin
         run: mvn -B verify --file pom.xml -Dgpg.skip=true
