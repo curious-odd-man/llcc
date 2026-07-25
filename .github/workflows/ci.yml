@@ -1,9 +1,12 @@
 name: CI
 
 on:
-  push:
-    branches: [master]
   pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
 
 jobs:
   gradle-build:
@@ -12,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [11, 17, 21]
+        java: [ 17, 21 ]   # Gradle 9 cannot launch on JDK 11 — toolchain in build.gradle.kts still compiles to 11
     steps:
       - uses: actions/checkout@v4
 
@@ -37,26 +40,34 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [11, 17, 21]
+        java: [ 11, 17, 21 ]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK ${{ matrix.java }}
+      # Gradle 9 needs JDK 17+ to run, regardless of matrix.java — used only for the publish step
+      - name: Set up JDK 17 for Gradle publish
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
-          cache: maven
+          java-version: '17'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        
+
       - name: Make gradlew executable
         run: chmod +x ./gradlew
 
       - name: Publish core to Maven local
         run: ./gradlew :core:publishToMavenLocal --stacktrace
 
+      # Switch JAVA_HOME to the matrix JDK for the actual Maven build/test
+      - name: Set up JDK ${{ matrix.java }} for Maven build
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
       - name: Build and test
         working-directory: maven-plugin
-        run: mvn -B verify --file pom.xml
+        run: mvn -B verify --file pom.xml -Dgpg.skip=true

@@ -38,9 +38,6 @@
     <profiles>
         <profile>
             <id>deploy-to-maven</id>
-            <activation>
-                <activeByDefault>true</activeByDefault>
-            </activation>
             <build>
                 <plugins>
                     <plugin>
