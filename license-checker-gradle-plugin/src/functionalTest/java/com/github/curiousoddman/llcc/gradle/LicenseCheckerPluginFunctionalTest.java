@@ -25,7 +25,7 @@ class LicenseCheckerPluginFunctionalTest {
         Files.write(projectDir.resolve("build.gradle.kts"),
                 List.of(
                         "plugins {",
-                        "    id(\"com.github.curiousoddman.llcc\")",
+                        "    id(\"com.github.curious-odd-man.llcc\")",
                         "}"));
 
         BuildResult result = GradleRunner.create()

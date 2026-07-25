@@ -33,7 +33,7 @@ dependencies.
 
 ```kotlin
 plugins {
-    id("com.github.curiousoddman.llcc") version "1.0.0"
+    id("com.github.curious-odd-man.llcc") version "1.0.0"
 }
 
 licenseChecker {
@@ -55,7 +55,7 @@ wired in as a standard verification task).
 <build>
   <plugins>
     <plugin>
-      <groupId>com.github.curiousoddman.llcc</groupId>
+      <groupId>com.github.curious-odd-man.llcc</groupId>
       <artifactId>license-checker-maven-plugin</artifactId>
       <version>1.0.0</version>
       <configuration>
@@ -77,7 +77,7 @@ wired in as a standard verification task).
 ```
 
 ```bash
-mvn com.github.curiousoddman.llcc:license-checker-maven-plugin:1.0.0:check
+mvn com.github.curious-odd-man.llcc:license-checker-maven-plugin:1.0.0:check
 ```
 
 (or just `mvn verify`, since the `check` goal binds to the `verify` phase by

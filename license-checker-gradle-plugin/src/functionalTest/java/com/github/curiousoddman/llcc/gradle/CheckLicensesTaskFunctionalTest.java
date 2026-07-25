@@ -94,7 +94,7 @@ class CheckLicensesTaskFunctionalTest {
         StringBuilder script = new StringBuilder();
         script.append("plugins {\n")
               .append("    id(\"java\")\n")
-              .append("    id(\"com.github.curiousoddman.llcc\")\n")
+              .append("    id(\"com.github.curious-odd-man.llcc\")\n")
               .append("}\n\n");
         script.append("repositories {\n")
               .append("    maven { url = uri(\"")

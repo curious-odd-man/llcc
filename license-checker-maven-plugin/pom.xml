@@ -13,6 +13,10 @@
     <description>A maven plugin for license compatibility checks</description>
     <url>https://github.com/curious-odd-man/llcc</url>
 
+    <prerequisites>
+        <maven>3.6.3+</maven>
+    </prerequisites>
+
     <licenses>
         <license>
             <name>The Apache Software License, Version 2.0</name>
@@ -96,11 +100,11 @@
         <maven.version>3.6.3</maven.version>
         <core.version>1.0.0</core.version>
         <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
-        <maven.source.plugin.version>3.3.1</maven.source.plugin.version>
-        <maven.javadoc.plugin.version>3.10.1</maven.javadoc.plugin.version>
+        <maven.source.plugin.version>3.4.0</maven.source.plugin.version>
+        <maven.javadoc.plugin.version>3.12.0</maven.javadoc.plugin.version>
         <maven.versions.plugin.version>2.21.0</maven.versions.plugin.version>
-        <jacoco.maven.plugin.version>0.8.14</jacoco.maven.plugin.version>
-        <central-publishing-maven-plugin.version>0.10.0</central-publishing-maven-plugin.version>
+        <jacoco.maven.plugin.version>0.8.15</jacoco.maven.plugin.version>
+        <central-publishing-maven-plugin.version>0.11.0</central-publishing-maven-plugin.version>
     </properties>
 
     <dependencies>
@@ -173,12 +177,12 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-plugin-plugin</artifactId>
-                <version>3.13.1</version>
+                <version>3.15.2</version>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.5.6</version>
             </plugin>
             <plugin>
                 <groupId>org.sonatype.central</groupId>
