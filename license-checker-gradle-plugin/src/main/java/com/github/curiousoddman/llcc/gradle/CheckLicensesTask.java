@@ -17,6 +17,7 @@ import org.gradle.api.file.FileCollection;
 import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.CacheableTask;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.InputFile;
 import org.gradle.api.tasks.Optional;
@@ -51,6 +52,7 @@ import java.util.function.Function;
  * {@link GradleException}) rather than Gradle's own task-input validation, since which one is
  * required depends on the other property's value rather than being fixed.
  */
+@CacheableTask
 public abstract class CheckLicensesTask extends DefaultTask {
 
     private static final List<String> CANDIDATE_CLASSPATH_CONFIGURATIONS = List.of(
