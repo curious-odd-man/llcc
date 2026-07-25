@@ -25,6 +25,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
       - name: Build and test
         run: ./gradlew build --stacktrace
 
@@ -47,6 +50,9 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
 
       - name: Publish core to Maven local
         run: ./gradlew :core:publishToMavenLocal --stacktrace
