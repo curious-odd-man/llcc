@@ -29,6 +29,12 @@ subprojects {
 
     signing {
         useGpgCmd()
+        setRequired {
+            gradle.taskGraph.allTasks.any {
+                it.name.startsWith("publish")
+                        && !it.name.contains("MavenLocal")
+            }
+        }
     }
 
     tasks.withType<JavaCompile> {
@@ -36,6 +42,8 @@ subprojects {
     }
 
     dependencies {
+        testImplementation(gradleTestKit())
+        testImplementation(gradleApi())
         "testImplementation"(platform("org.junit:junit-bom:5.10.2"))
         "testImplementation"("org.junit.jupiter:junit-jupiter")
         "testImplementation"("org.assertj:assertj-core:3.26.3")
@@ -48,7 +56,6 @@ subprojects {
 
     extensions.configure<com.vanniktech.maven.publish.MavenPublishBaseExtension> {
         publishToMavenCentral(automaticRelease = true)
-        signAllPublications()
 
         coordinates(project.group.toString(), project.name, project.version.toString())
 
